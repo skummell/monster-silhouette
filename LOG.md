@@ -969,9 +969,30 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - New Game System Implementations Within Script !
         - Lounge Event Mode Implemented 
 
-### Nov 15-17, 2026 
+### Nov 15-18, 2026 
 
 - Victor's Design Finalized 
+
+- `custom_systems.rpy` Update!
+    - Freeze System Update!
+        - `laptop_unfocus` New Hint & Condition
+        - `open_ui` condition change from checking `computer_ui` to checking `computer_ui_mini`
+    - Game Mode System Update!
+        - `lounge_event` update 
+            - Use `excute_show_menu` on `chat_app` after the App Open Freeze to ensure exit button is disabled
+
+- `computer_ui_mini` New Screen!
+    - `computer_ui` variant 
+    - `lounge_sit` updated to open it instead of `computer_ui`
+
+- `status_bar` Screen update 
+    - Time is conditionally a button that shows `lounge_sit`:
+        - When in `computer_ui_mini` variant and all apps are closed
+
+- Narrative Script Progression
+    - Script Files Updates (not included in Repo) - `script/demo/`
+        - `demo_interludes/`
+            - `demo_interlude3.rpy` - Updated for smoother narrative transitions after Theo Chat 
 
 #### Nov 15, 2026 
 
@@ -983,3 +1004,39 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 #### Nov 17, 2026 
 
 - Documentation Patch Release (v1.2.1) 
+
+### Nov 19-27, 2026 
+
+- Concept Art Clean Up
+    - Lounge - Looking In
+    - Lounge - Seating Down
+    - Bedroom 
+
+- Final Asset Progression 
+    - Lounge - Seating Down (Completed)
+        - Backdrop
+        - Windows
+        - Wind Chime & Door (Static & Animated)
+        - Table Assembly (Three Chairs + Table + Laptop Sprite)
+    - Lounge - Looking In (Completed)
+        - Backdrop
+        - Kitchen Door 
+        - Counter Assemble (Counter + Bonsai + Paper4Menu)
+        - Top Shelf (Tea Bag Row)
+        - Bottom Shelf (Tea Cups + Tea Kettle)
+        - Table Set 
+    - Bedroom (NOT completed)
+        - Backdrop 
+        - Wardrobe
+        - Table (Table + Keyboard + Mouse + Stickies + Pencil)
+        - Clickables (Wallet Sprite + Key Sprite + ...)
+        - ....
+
+- New File: `images_def.rpy`
+    - Image Definitions (`define` for paths and `image` for displayables)
+    - Organized inside image folder & pull correct path through definitions 
+    - Easy to change 
+
+- `lounge_look` and `lounge_sit` Screen Updates 
+    - Now uses Final Assets! 
+    - Corrected Dimensions & Positioning to match final assets 

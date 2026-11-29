@@ -351,8 +351,8 @@ screen status_bar():
             add "gui/placeholders/status_bar_placeholder.svg": 
                 at fill_width(status_bar_height)
             
-            if renpy.get_screen("computer_ui") or renpy.get_screen("computer_ui_menu") or renpy.get_screen("computer_ui", "master"): 
-
+            if renpy.get_screen("computer_ui") or renpy.get_screen("computer_ui_menu") or renpy.get_screen("computer_ui", "master") or renpy.get_screen("computer_ui_mini", "master"): 
+                
                 # Logo 
                 add "#000": 
                     xysize(ui_logo_width, ui_logo_height)
@@ -365,6 +365,7 @@ screen status_bar():
 
                 # Computer UI Icons
                 if renpy.get_screen("computer_ui") or renpy.get_screen("computer_ui_menu") or renpy.get_screen("computer_ui", "master"): 
+
                     # Battery
                     add "#000": 
                         xysize(status_bar_icon_width, status_bar_icon_height)
@@ -398,13 +399,20 @@ screen status_bar():
                     style "time_text_container"
 
                     textbutton (abyss_time): 
+
                         style "time_text"
                         text_hover_color gui.hover_color
                         text_size 20
 
-                        action If(renpy.get_screen("computer_ui_menu"), Return(), None)
+                        if renpy.get_screen("computer_ui_menu"):
 
-                        tooltip "Return"
+                            action Return()
+                            tooltip "Return"
+
+                        elif renpy.get_screen("computer_ui_mini", "master") and apps_closed(): 
+
+                            action Function(show_scene, "lounge_sit")
+                            tooltip "Look up"
 
 # Status Bar Styles
 
@@ -704,7 +712,7 @@ screen app_grid():
 
     $ in_scene = False
 
-    if not renpy.get_screen("computer_ui_menu") and renpy.get_screen("computer_ui", layer="master"): 
+    if not renpy.get_screen("computer_ui_menu") and (renpy.get_screen("computer_ui", layer="master") or renpy.get_screen("computer_ui_mini", layer="master")): 
         $ in_scene = True
 
     fixed: 
@@ -1022,6 +1030,16 @@ screen computer_ui_menu():
     use computer_ui
     use status_bar
     use tooltip_hover
+
+## Computer UI Mini screen #####################################################
+##
+##
+
+screen computer_ui_mini(): 
+
+    tag game 
+
+    use computer_ui
 
 ## Computer UI screen (Custom Game Screen) #####################################
 ##
@@ -3955,20 +3973,45 @@ screen lounge_look(click_map={}):
 
         style "lounge_look"
 
-        add "images/placeholders/lounge_looking_in_backdrop_v1.png": 
+        add lounge_look_backdrop: 
             xysize(config.screen_width, config.screen_height)
 
+        # Kitchen Door 
+        fixed: 
+            
+            style "lounge_look_door"
+
+            add lounge_look_door: 
+                xysize(lounge_look_door_width, lounge_look_door_height)
+
+        # Top Wall Shelf
+        fixed: 
+
+            style "lounge_look_top_shelf"
+
+            add lounge_look_top_shelf: 
+                xysize(lounge_look_top_shelf_width, lounge_look_top_shelf_height)
+
+        # Bottom Wall Shelf
+        fixed: 
+
+            style "lounge_look_bot_shelf"
+
+            add lounge_look_bottom_shelf: 
+                xysize(lounge_look_bottom_shelf_width, lounge_look_bottom_shelf_height)
+
+        # Counter Assemble 
         fixed:
 
             style "lounge_look_counter_assemble"
 
-            add "images/placeholders/lounge_looking_in_counter_bonsai_v1.png": 
+            add lounge_look_counter_assemble: 
                 xysize(lounge_look_counter_width, lounge_look_counter_height) 
 
         $ table_interact = SetVariable("seated_in_lounge", True)
 
         use lounge_click(
-            sprite="images/placeholders/lounge_looking_in_table_chairs_v1.png", 
+            sprite=lounge_look_table_set, 
             xsize=579, ysize=348, 
             xpos=338, yalign=1.0, 
             tooltip="Sit Down", 
@@ -3979,6 +4022,22 @@ screen lounge_look(click_map={}):
 # Lounge - Looking In Styles 
 
 style lounge_look is full_screen
+
+style lounge_look_door: 
+    xysize(lounge_look_door_width, lounge_look_door_height)
+    xpos 687 
+    ypos 138 
+
+style lounge_look_bot_shelf: 
+    xysize(lounge_look_bottom_shelf_width, lounge_look_bottom_shelf_height)
+    xpos lounge_look_shelf_x
+    ypos 157
+
+style lounge_look_top_shelf: 
+    xysize(lounge_look_top_shelf_width, lounge_look_top_shelf_height)
+    xpos lounge_look_shelf_x
+    ypos 67
+
 
 style lounge_look_counter_assemble: 
     xysize(lounge_look_counter_width, lounge_look_counter_height) 
@@ -3997,51 +4056,135 @@ screen lounge_sit(click_map={}):
 
         style "lounge_sit"
 
-        add "images/placeholders/lounge_seating_down_backdrop_v1.png": 
+        add lounge_sit_backdrop: 
             xysize(config.screen_width, config.screen_height)
 
-        # Wind Chime
+        ## Wind Chime & Door Assemble 
+        fixed:
+
+            style "lounge_sit_chime_door"
+
+            add lounge_sit_chime_door: 
+                xysize(chime_door_width, chime_door_height)
+
+        ## Windows 
         fixed: 
 
-            style "lounge_sit_chime"
+            style "lounge_sit_window_1"
 
-            add "images/placeholders/lounge_seating_down_wind_chime_v1.png":
-                xysize(wind_chime_width, wind_chime_height)
+            add lounge_sit_window_1: 
+                xysize(lounge_sit_window_1_width, lounge_sit_window_1_width_height)
         
+        fixed: 
+
+            style "lounge_sit_window_2"
+
+            add lounge_sit_window_2: 
+                xysize(lounge_sit_window_2_width, lounge_sit_window_2_width_height)
+
         # Lounge Table 
         fixed: 
 
             style "lounge_sit_table_assemble"
 
-            add "images/placeholders/lounge_seating_down_table_chairs_v1.png":
-                xysize(lounge_sit_table_assemble_width, lounge_sit_table_assemble_height)
+            # Front Chair 
+            fixed: 
 
+                style "lounge_sit_front_chair"
 
-            # Laptop Sprite 
-            $ laptop_interact = Function(show_scene, "computer_ui")
+                add lounge_sit_front_chair: 
+                    xysize(lounge_sit_front_chair_width, lounge_sit_front_chair_height)
 
-            use lounge_click(
-                sprite="images/placeholders/lounge_seating_down_laptop_v1.png",
-                xsize=393, ysize=287,
-                xpos=448, ypos=101,
-                tooltip="Laptop",
-                interact=laptop_interact
-            )
+            # Left Chair 
+            fixed: 
+                style "lounge_sit_left_chair"
+
+                add lounge_sit_left_chair: 
+                    xysize(lounge_sit_left_chair_width, lounge_sit_left_chair_height)
+
+            # Right Chair 
+            fixed: 
+                style "lounge_sit_right_chair"
+
+                add lounge_sit_right_chair: 
+                    xysize(lounge_sit_right_chair_width, lounge_sit_right_chair_height)
+
+            # Table 
+            fixed: 
+                style "lounge_sit_table"
+
+                add lounge_sit_table: 
+                    xysize(lounge_sit_table_width, lounge_sit_table_height)
+
+        # Laptop Sprite 
+        $ laptop_interact = Function(show_scene, "computer_ui_mini")
+
+        use lounge_click(
+            sprite=lounge_sit_laptop_body,
+            xsize=222, ysize=161,
+            xpos=570, ypos=492, 
+            tooltip="Laptop",
+            interact=laptop_interact
+        )
+
+        # Laptop Screen 
+        fixed: 
+
+            style "lounge_laptop_screen"
+        
+            add lounge_sit_laptop_screen: 
+                xysize(lounge_laptop_screen_width, lounge_laptop_screen_height)
 
 # Lounge - Seating Down Styles 
         
 style lounge_sit is full_screen
 
-style lounge_sit_chime: 
+style lounge_sit_chime_door: 
 
-    xysize(wind_chime_width, wind_chime_height)
-    xpos 260 
+    xysize(chime_door_width, chime_door_height)
+    xpos 167
+
+style lounge_sit_window_1: 
+
+    xysize(lounge_sit_window_1_width, lounge_sit_window_1_width_height)
+    xpos 564
+    ypos lounge_sit_window_y 
+
+style lounge_sit_window_2: 
+
+    xysize(lounge_sit_window_2_width, lounge_sit_window_2_width_height)
+    xalign 1.0 
+    ypos lounge_sit_window_y
 
 style lounge_sit_table_assemble: 
-
     xysize(lounge_sit_table_assemble_width, lounge_sit_table_assemble_height)
-    xalign 1.0 
+    xpos lounge_sit_table_assemble_x
     yalign 1.0 
+
+style lounge_sit_front_chair is lounge_sit_table_assemble
+style lounge_sit_front_chair: 
+    xysize(lounge_sit_front_chair_width, lounge_sit_front_chair_height)
+    xpos lounge_sit_front_chair_x
+
+style lounge_sit_left_chair is lounge_sit_table_assemble
+style lounge_sit_left_chair: 
+    xysize(lounge_sit_left_chair_width, lounge_sit_left_chair_height)
+    xalign 0.0
+
+style lounge_sit_right_chair is lounge_sit_table_assemble
+style lounge_sit_right_chair: 
+    xysize(lounge_sit_right_chair_width, lounge_sit_right_chair_height)
+    xpos lounge_sit_right_chair_x 
+
+style lounge_sit_table is lounge_sit_table_assemble
+style lounge_sit_table: 
+    xysize(lounge_sit_table_width, lounge_sit_table_height)
+    xpos lounge_sit_table_x
+
+style lounge_laptop_screen: 
+    xysize(lounge_laptop_screen_width, lounge_laptop_screen_height)
+    xpos 588
+    ypos 508
 
 ## Lounge Click #############################################################
 ##
@@ -4063,6 +4206,9 @@ screen lounge_click(sprite, xsize, ysize, xpos=0, ypos=0, xalign=None, yalign=No
     else: 
 
         $ action = None 
+
+    if renpy.get_screen(sprite): 
+        $ sprite = Function(lambda: renpy.get_screen(sprite))
 
     imagebutton: 
 

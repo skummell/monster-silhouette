@@ -703,19 +703,66 @@ define wardrobe_panel_spacing = 20
 
 # lounge_look : width & height for containers
 
+# Kitchen Door 
+define lounge_look_door_width = 314
+define lounge_look_door_height = 463
+
+# Walls Shelves 
+define lounge_look_shelf_width = 550 
+define lounge_look_shelf_x = 64
+
+# Bottom Wall Shelf 
+define lounge_look_bottom_shelf_width = lounge_look_shelf_width
+define lounge_look_bottom_shelf_height = 83
+
+# Top Wall Shelf 
+define lounge_look_top_shelf_width = lounge_look_shelf_width
+define lounge_look_top_shelf_height = 92
+
 # Counter Assemble 
 define lounge_look_counter_width = 1182
 define lounge_look_counter_height = 421
 
 # lounge_sit : width & height for containers 
 
-# Wind Chime 
-define wind_chime_width = 34 
-define wind_chime_height = 132 
+# Chime & Door Assemble  
+define chime_door_width = 229
+define chime_door_height = 659
+
+# Windows
+define lounge_sit_window_dm = 356 
+define lounge_sit_window_y = 20
+
+# Window 1 
+define lounge_sit_window_1_width = lounge_sit_window_dm
+define lounge_sit_window_1_width_height = lounge_sit_window_dm
+
+# Window 2 
+define lounge_sit_window_2_width = 267
+define lounge_sit_window_2_width_height = lounge_sit_window_dm
 
 # Table Assemble 
-define lounge_sit_table_assemble_width = 1159 
-define lounge_sit_table_assemble_height = 507
+define lounge_sit_table_assemble_width = 690
+define lounge_sit_table_assemble_height = 378
+define lounge_sit_table_assemble_x = 311
+
+define lounge_sit_front_chair_width = 221
+define lounge_sit_front_chair_height = 378
+define lounge_sit_front_chair_x = 557 - lounge_sit_table_assemble_x
+
+define lounge_sit_left_chair_width = 193
+define lounge_sit_left_chair_height = 367
+
+define lounge_sit_right_chair_width = 184
+define lounge_sit_right_chair_height = 366
+define lounge_sit_right_chair_x = 817 - lounge_sit_table_assemble_x
+
+define lounge_sit_table_width = 623
+define lounge_sit_table_height = 176
+define lounge_sit_table_x = 349 - lounge_sit_table_assemble_x
+
+define lounge_laptop_screen_width = 190
+define lounge_laptop_screen_height = 100
 
 ################################################################################
 ## Mobile devices

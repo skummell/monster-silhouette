@@ -1449,7 +1449,8 @@ init python:
     freeze_conditions["lounge_seated"] = f'lounge_seated_condition()'
 
     # Lounge Event Conditions 
-    freeze_conditions["open_ui"] = f'computer_ui_open()'
+    freeze_conditions["open_ui"] = f'computer_ui_mini_open()'
+    freeze_conditions["laptop_unfocus"] = f'not computer_ui_mini_open()'
     
     freeze_hint = {}
 
@@ -1487,9 +1488,13 @@ init python:
 
     freeze_hint["prep_done"] = prep_done_hint
 
+    # Lounge Arrival Hints
     freeze_hint["lounge_seated"] = "Click on table or chairs to sit down."
 
+    # Lounge Event Hints 
     freeze_hint["open_ui"] = "Click on the laptop to open the Computer UI."
+
+    freeze_hint["laptop_unfocus"] = "Click on the time to look up from the Computer UI."
 
 # Freeze Hint Flag
 default _current_hint = None
@@ -1557,8 +1562,8 @@ init python:
         return active_contact == contact_name
 
     # Returns a boolean based on whether Computer UI is open inside master layer 
-    def computer_ui_open(): 
-        return renpy.get_screen("computer_ui", layer="master") is not None 
+    def computer_ui_mini_open(): 
+        return renpy.get_screen("computer_ui_mini", layer="master") is not None 
 
     ## Prep Done Condition Check 
     def prep_done_condition(): 
@@ -1567,6 +1572,16 @@ init python:
     # Lounge Seated Condition Check 
     def lounge_seated_condition(): 
         return store.seated_in_lounge
+
+    # Check if all App Screens are closed
+    def apps_closed(): 
+
+        for app_screen in valid_button_ids["app_button"]:
+
+            if app_open(app_screen): 
+                return False
+        
+        return True
 
 ################################################################################
 ## Game Mode System ############################################################
@@ -1748,6 +1763,8 @@ init python:
 
             # Freeze until Chat is open
             freeze_until("chat_app")
+
+            execute_show_app("chat_app")
 
             # Freeze until Chat Box is open
             freeze_until(_chat_contact)
