@@ -683,17 +683,114 @@ define stamp_frame_height = stamp_content_height + (stamp_frame_pad * 2)
 
 # bedroom : width & height for containers
 
-# Bookshelf Assemble
-define bookshelf_assemble_width = 342
-define bookshelf_assemble_height = 508 
-
-# Desk Setup
-define desk_setup_width = 546 
-define desk_setup_height = 432
-
 # Chair in Bedroom 
 define bedroom_chair_width = 142
 define bedroom_chair_height = 323
+
+# bedroom_bookshelf : width & height for containers & derived pos
+
+# Bookshelf Assemble
+define bookshelf_assemble_width = 342
+define bookshelf_assemble_height = 508 
+define bookshelf_assemble_x = 929
+define bookshelf_assemble_y = 17
+
+# Bookshelf Body
+define bookshelf_body_width = bookshelf_assemble_width
+define bookshelf_body_height = 426
+define bookshelf_body_y = 99 - bookshelf_assemble_y
+
+# Bookshelf Drawers 
+define bookshelf_drawer_width = 276
+define bookshelf_drawer_height = 172
+define bookshelf_drawer_x = 985 - bookshelf_assemble_x
+define bookshelf_drawer_y = 342 - bookshelf_assemble_y
+
+# Suitcase 
+define suitcase_width = 124
+define suitcase_height = 87
+define suitcase_x = 970 - bookshelf_assemble_x
+
+# Camera 
+define hand_camera_width = 30
+define hand_camera_height = 21
+define hand_camera_x = 1134 - bookshelf_assemble_x
+define hand_camera_y = 283 - bookshelf_assemble_y
+
+# Globe 
+define globe_width = 69 
+define globe_height = 86 
+define globe_x = 1064 - bookshelf_assemble_x
+define globe_y = 223 - bookshelf_assemble_y
+
+# Fox Plush 
+define fox_plush_width = 64
+define fox_plush_height = 88
+define fox_plush_x = 1193 - bookshelf_assemble_x
+define fox_plush_y = 237 - bookshelf_assemble_y
+
+# Book Stack
+define book_stack_width = 83
+define book_stack_height = 75
+define book_stack_x = 984 - bookshelf_assemble_x
+define book_stack_y = 249 - bookshelf_assemble_y
+
+# Medical Paper 
+define medical_paper_width = 63 
+define medical_paper_height = 22 
+define medical_paper_x = 1122 - bookshelf_assemble_x
+define medical_paper_y = 305 - bookshelf_assemble_y
+
+# Top Shelf (Row of Books)
+define top_bookshelf_width = 332
+define top_bookshelf_height = 85
+define top_bookshelf_y = 147 - bookshelf_assemble_y
+
+# Bookshelf Side 
+define bookshelf_side_width = 56 
+define bookshelf_side_height = bookshelf_body_height
+define bookshelf_side_y = bookshelf_body_y
+
+# bedroom_desk : width & height for containers & derived pos
+
+# Desk Setup
+define desk_setup_width = 546 
+define desk_setup_height = 430 
+define desk_setup_x = 398
+define desk_setup_y = 117
+
+# Table Base 
+define bedroom_table_width = 546
+define bedroom_table_height = 266
+define bedroom_table_y = 281 - desk_setup_y
+
+# Monitor Body 
+define bedroom_monitor_body_x = 510 - desk_setup_x
+define bedroom_monitor_body_y = 117 - desk_setup_y
+
+# Monitor Screen
+define bedroom_monitor_screen_width = 220
+define bedroom_monitor_screen_height = 122
+define bedroom_monitor_screen_x = 516 - desk_setup_x
+define bedroom_monitor_screen_y = 128 - desk_setup_y
+
+# Wallet 
+define bedroom_wallet_x = 464 - desk_setup_x
+define bedroom_wallet_y = 300 - desk_setup_y
+
+# Key 
+define bedroom_key_x = 500 - desk_setup_x
+define bedroom_key_y = 329 - desk_setup_y
+
+# Laptop Body 
+define bedroom_laptop_body_x = 766 - desk_setup_x
+define bedroom_laptop_body_y = 223 - desk_setup_y
+
+# Laptop Screen 
+define bedroom_laptop_screen_width = 110 
+define bedroom_laptop_screen_height = 60 
+define bedroom_laptop_screen_x = 775 - desk_setup_x
+define bedroom_laptop_screen_y = 232 - desk_setup_y
 
 # wardrobe_panel : panel height & width & spacing 
 

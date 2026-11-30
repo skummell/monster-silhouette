@@ -3635,15 +3635,11 @@ screen bedroom(click_map={}):
         style "bedroom"
 
         # Walls - Backdrop
-        add "images/placeholders/bedroom_walls_v1.png":
+        add bedroom_backdrop:
             xysize(config.screen_width, config.screen_height)
 
         # Bookshelf
-        fixed: 
-            style "bedroom_bookshelf_assemble"
-
-            add "images/placeholders/bedroom_bookshelf_v1.png":
-                xysize(bookshelf_assemble_width, bookshelf_assemble_height)
+        use bedroom_bookshelf(click_map)
 
         # Wardrobe - Closet Click
         if "closet" in click_map: 
@@ -3653,49 +3649,23 @@ screen bedroom(click_map={}):
             $ closet_script = None
             $ closet_interact = None
 
-        use bedroom_interactable(sprite="images/placeholders/bedroom_wardrobe_v1.png", xsize=294, ysize=470, xpos=114, ypos=62, tooltip="Wardrobe", script=closet_script, interact=closet_interact, closet_prep=True)
+        use bedroom_interactable(
+            sprite=bedroom_wardrobe, 
+            xsize=294, ysize=470, xpos=114, ypos=62, 
+            tooltip="Wardrobe", 
+            script=closet_script, interact=closet_interact, 
+            closet_prep=True
+        )
 
         # Desk + Items
-        fixed:
-            style "bedroom_desk_setup"
-
-            add "images/placeholders/bedroom_desk_v1.png":
-                xysize(desk_setup_width, desk_setup_height)
-
-            # Wallet - Wallet Click
-            if not wallet_on_person:
-                if "wallet" in click_map:
-                    $ wallet_script = click_map["wallet"]
-                else: 
-                    $ wallet_script = None
-
-                use bedroom_interactable(sprite="images/placeholders/bedroom_wallet_v1.png", xsize=37, ysize=19, xpos=67, ypos=183, tooltip="Wallet", script=wallet_script)
-
-            # Key - Key Click
-            if "key" in click_map:
-                $ key_script = click_map["key"]
-            else: 
-                $ key_script = None
-
-            use bedroom_interactable(sprite="images/placeholders/bedroom_key_v1.png", xsize=12, ysize=14, xpos=103, ypos=212, tooltip="Key", script=key_script)
-
-            # Laptop - Laptop Click
-            if not laptop_clicked:
-                if "laptop" in click_map:
-                    $ laptop_script = click_map["laptop"]
-                    $ laptop_interact = SetVariable("laptop_clicked", True)
-                else: 
-                    $ laptop_script = None
-                    $ laptop_interact = None
-            
-                use bedroom_interactable(sprite="images/placeholders/bedroom_laptop_v1.png", xsize=142, ysize=102, xpos=369, ypos=106, tooltip="Laptop", script=laptop_script, interact=laptop_interact)
+        use bedroom_desk(click_map)
 
         # Chair
         fixed: 
 
             style "bedroom_chair"
 
-            add "images/placeholders/bedroom_chair_v1.png":
+            add bedroom_chair:
                 xysize(bedroom_chair_width, bedroom_chair_height)
 
         # Bed - Bed Click
@@ -3704,30 +3674,18 @@ screen bedroom(click_map={}):
         else:
             $ bed_script = None
 
-        use bedroom_interactable(sprite="images/placeholders/bedroom_bed_v1.png", xsize=964, ysize=173, xpos=88, ypos=740, yanchor=1.0, tooltip="Bed", script=bed_script)
+        use bedroom_interactable(
+            sprite=bedroom_bed, 
+            xsize=964, ysize=160, 
+            xpos=88, ypos=config.screen_height, yanchor=1.0, 
+            tooltip="Bed", 
+            script=bed_script
+        )
 
 # Bedroom Styles 
 
 # Backdrop 
 style bedroom is full_screen
-
-# Bookshelf Assemble 
-style bedroom_bookshelf_assemble: 
-
-    xysize(bookshelf_assemble_width, bookshelf_assemble_height)
-    # Horizontal Positioning
-    xpos 928
-    # Vertical Positioning
-    ypos 17
-
-# Desk Setup 
-style bedroom_desk_setup: 
-
-    xysize(desk_setup_width, desk_setup_height)
-    # Horizontal Positioning
-    xpos 397
-    # Vertical Positioning
-    ypos 117
 
 # Chair 
 style bedroom_chair: 
@@ -3737,6 +3695,285 @@ style bedroom_chair:
     xpos 600
     # Vertical Positioning
     ypos 283
+
+## Bedroom Bookshelf ###########################################################
+## This screen renders the bookshelf in the bedroom 
+## There's a lot of layers which is why it was separated from bedroom
+## so it's easier to read
+
+screen bedroom_bookshelf(click_map={}): 
+
+    fixed: 
+            style "bedroom_bookshelf_assemble"
+
+            # Bookshelf Skeleton 
+            fixed: 
+                style "bedroom_bookshelf_body"
+
+                add bedroom_bookshelf_base: 
+                    xysize(bookshelf_body_width, bookshelf_body_height)
+
+            # Bookshelf Drawers 
+            fixed: 
+                style "bedroom_bookshelf_drawers"
+
+                add bedroom_bookshelf_drawers: 
+                    xysize(bookshelf_drawer_width, bookshelf_drawer_height)
+
+            # Suitcase 
+            fixed: 
+                style "bedroom_suitcase"
+
+                add bedroom_suitcase: 
+                    xysize(suitcase_width, suitcase_height)
+
+            # Camera
+            fixed: 
+                style "bedroom_camera"
+
+                add bedroom_camera: 
+                    xysize(hand_camera_width, hand_camera_height)
+
+            # Globe 
+            fixed: 
+                style "bedroom_globe"
+
+                add bedroom_globe: 
+                    xysize(globe_width, globe_height)
+
+            # Fox Plush 
+            fixed: 
+                style "bedroom_plush"
+
+                add bedroom_fox_plush: 
+                    xysize(fox_plush_width, fox_plush_height)
+
+            # Book Stack
+            fixed: 
+                style "bedroom_book_stack"
+
+                add bedroom_book_stack: 
+                    xysize(book_stack_width, book_stack_height)
+
+            # Medical Paper 
+            fixed: 
+                style "bedroom_medical_paper"
+
+                add bedroom_medical_paper: 
+                    xysize(medical_paper_width, medical_paper_height)
+
+            # Top Shelf (Row of Books)
+            fixed: 
+                style "bedroom_top_bookshelf"
+
+                add bedroom_bookshelf_top_shelf:
+                    xysize(top_bookshelf_width, top_bookshelf_height)
+
+            # Bookshelf Side to cover shelf 
+            fixed: 
+                style "bedroom_bookshelf_side"
+
+                add bedroom_bookshelf_side: 
+                    xysize(bookshelf_side_width, bookshelf_side_height)
+
+# Bedroom Bookshelf Styles
+
+# Bookshelf Assemble 
+style bedroom_bookshelf_assemble: 
+
+    xysize(bookshelf_assemble_width, bookshelf_assemble_height)
+    # Horizontal Positioning
+    xpos bookshelf_assemble_x
+    # Vertical Positioning
+    ypos bookshelf_assemble_y
+
+# Bookshelf Base
+style bedroom_bookshelf_body: 
+    xysize(bookshelf_body_width, bookshelf_body_height)
+    # Vertical Positioning 
+    ypos bookshelf_body_y
+
+# Bookshelf Drawers
+style bedroom_bookshelf_drawers: 
+    xysize(bookshelf_drawer_width, bookshelf_drawer_height)
+    # Horizontal Positioning 
+    xpos bookshelf_drawer_x
+    # Vertical Positioning 
+    ypos bookshelf_drawer_y
+
+# Suitcase
+style bedroom_suitcase: 
+    xysize(suitcase_width, suitcase_height)
+    # Horizontal Positioning 
+    xpos suitcase_x
+
+# Camera
+style bedroom_camera: 
+    xysize(hand_camera_width, hand_camera_height)
+    # Horizontal Positioning 
+    xpos hand_camera_x 
+    # Vertical Positioning 
+    ypos hand_camera_y 
+
+# Globe 
+style bedroom_globe: 
+    xysize(globe_width, globe_height)
+    # Horizontal Positioning 
+    xpos globe_x 
+    # Vertical Positioning 
+    ypos globe_y 
+
+# Fox Plush
+style bedroom_plush: 
+    xysize(fox_plush_width, fox_plush_height)
+    # Horizontal Positioning 
+    xpos fox_plush_x 
+    # Vertical Positioning 
+    ypos fox_plush_y 
+
+# Book Stack
+style bedroom_book_stack: 
+    xysize(book_stack_width, book_stack_height)
+    # Horizontal Positioning 
+    xpos book_stack_x
+    # Vertical Positioning 
+    ypos book_stack_y
+
+# Medical Paper
+style bedroom_medical_paper: 
+    xysize(medical_paper_width, medical_paper_height)
+    # Horizontal Positioning 
+    xpos medical_paper_x
+    # Vertical Positioning 
+    ypos medical_paper_y
+
+# Top Shelf 
+style bedroom_top_bookshelf: 
+    xysize(top_bookshelf_width, top_bookshelf_height)
+    # Vertical Positioning 
+    ypos top_bookshelf_y
+
+# Bookshelf Side 
+style bedroom_bookshelf_side: 
+    xysize(bookshelf_side_width, bookshelf_side_height)
+    # Vertical Positioning 
+    ypos bookshelf_side_y
+
+## Bedroom Desk ################################################################
+## This screen renders the desk in the bedroom 
+## There's a lot of layers which is why it was separated from bedroom
+## so it's easier to read
+
+screen bedroom_desk(click_map={}): 
+
+    fixed:
+        style "bedroom_desk_setup"
+
+        fixed: 
+
+            style "bedroom_table_base"
+
+            add bedroom_table_base:
+                xysize(bedroom_table_width, bedroom_table_height)
+
+        # Monitor - Will be turned into an interactable for Wrap Phase 
+        add bedroom_monitor_body: 
+            xsize 231 
+            ysize 196
+            xpos bedroom_monitor_body_x
+            ypos bedroom_monitor_body_y
+
+        fixed: 
+            style "bedroom_monitor_screen"
+
+            add bedroom_laptop_screen: 
+                xysize(bedroom_monitor_screen_width, bedroom_monitor_screen_height)
+
+        # Wallet - Wallet Click
+        if not wallet_on_person:
+
+            if "wallet" in click_map:
+                $ wallet_script = click_map["wallet"]
+            else: 
+                $ wallet_script = None
+
+            use bedroom_interactable(
+                sprite=bedroom_wallet,
+                xsize=37, ysize=19, 
+                xpos=bedroom_wallet_x, ypos=bedroom_wallet_y, 
+                tooltip="Wallet", 
+                script=wallet_script
+            )
+
+        # Key - Key Click
+        if "key" in click_map:
+            $ key_script = click_map["key"]
+        else: 
+            $ key_script = None
+
+        use bedroom_interactable(
+            sprite=bedroom_key, 
+            xsize=12, ysize=14, 
+            xpos=bedroom_key_x, ypos=bedroom_key_y, 
+            tooltip="Key", 
+            script=key_script
+        )
+
+        # Laptop - Laptop Click
+        if not laptop_clicked:
+            if "laptop" in click_map:
+                $ laptop_script = click_map["laptop"]
+                $ laptop_interact = SetVariable("laptop_clicked", True)
+            else: 
+                $ laptop_script = None
+                $ laptop_interact = None
+            
+            use bedroom_interactable(
+                sprite=bedroom_laptop_body, 
+                xsize=142, ysize=102, 
+                xpos=bedroom_laptop_body_x, ypos=bedroom_laptop_body_y, 
+                tooltip="Laptop", 
+                script=laptop_script, interact=laptop_interact
+            )
+
+            fixed: 
+                style "bedroom_laptop_screen"
+
+                add bedroom_laptop_screen: 
+                    xysize(bedroom_laptop_screen_width, bedroom_laptop_screen_height)
+
+# Bedroom Desk Styles 
+
+# Desk Setup 
+style bedroom_desk_setup: 
+
+    xysize(desk_setup_width, desk_setup_height)
+    # Horizontal Positioning
+    xpos desk_setup_x
+    # Vertical Positioning
+    ypos desk_setup_y
+
+# Table Base 
+style bedroom_table_base: 
+    xysize(bedroom_table_width, bedroom_table_height)
+    # Vertical Positioning 
+    ypos bedroom_table_y
+
+# Laptop Screen 
+style bedroom_laptop_screen: 
+    xysize(bedroom_laptop_screen_width, bedroom_laptop_screen_height)
+    # Horizontal Positioning
+    xpos bedroom_laptop_screen_x
+    # Vertical Positioning
+    ypos bedroom_laptop_screen_y
+
+# Monitor Screen 
+style bedroom_monitor_screen: 
+    xysize(bedroom_monitor_screen_width, bedroom_monitor_screen_height)
+    # Horizontal Positioning
+    xpos bedroom_monitor_screen_x
+    # Vertical Positioning
+    ypos bedroom_monitor_screen_y
 
 ## Bedroom Interactable Template ###############################################
 ##

@@ -1005,9 +1005,9 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 
 - Documentation Patch Release (v1.2.1) 
 
-### Nov 19-27, 2026 
+### Nov 19-29, 2026 
 
-- Concept Art Clean Up
+- Concept Art & Placeholder Clean Up
     - Lounge - Looking In
     - Lounge - Seating Down
     - Bedroom 
@@ -1016,7 +1016,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - Lounge - Seating Down (Completed)
         - Backdrop
         - Windows
-        - Wind Chime & Door (Static & Animated)
+        - Wind Chime & Door (Static & Animated - Variations)
         - Table Assembly (Three Chairs + Table + Laptop Sprite)
     - Lounge - Looking In (Completed)
         - Backdrop
@@ -1025,18 +1025,27 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Top Shelf (Tea Bag Row)
         - Bottom Shelf (Tea Cups + Tea Kettle)
         - Table Set 
-    - Bedroom (NOT completed)
+    - Bedroom (Completed)
         - Backdrop 
         - Wardrobe
         - Table (Table + Keyboard + Mouse + Stickies + Pencil)
-        - Clickables (Wallet Sprite + Key Sprite + ...)
-        - ....
+        - Clickables (Wallet Sprite + Key Sprite + Laptop Sprite + Monitor Sprite)
+        - Wall Shelf 
+        - Bookshelf 
+            - Top Shelf (Row of Books)
+            - Bottom Shelf (Stack of Books, Globe, Camera, Plush, Medical Paper)
+            - Drawers (Closed & Top Drawer Open - Variations)
 
 - New File: `images_def.rpy`
     - Image Definitions (`define` for paths and `image` for displayables)
     - Organized inside image folder & pull correct path through definitions 
     - Easy to change 
 
-- `lounge_look` and `lounge_sit` Screen Updates 
-    - Now uses Final Assets! 
-    - Corrected Dimensions & Positioning to match final assets 
+- Final Assets replacement in code
+    - `lounge_look`, `lounge_sit` & `bedroom` screens
+        - Updated to use Final Assets 
+        - Corrected Dimensions & Positioning to match final assets 
+
+- `bedroom` Screen Update 
+    - `bedroom_bookshelf` - New Screen! 
+    - `bedroom_desk` - New Screen!

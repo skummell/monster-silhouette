@@ -53,3 +53,45 @@ define lounge_sit_table = lounge_sit_path + "lounge_sit_table.png"
 ## Laptop Sprite 
 define lounge_sit_laptop_body = lounge_sit_path + "lounge_sit_laptop_body.png"
 define lounge_sit_laptop_screen = lounge_sit_path + "lounge_sit_laptop_screen_off.png"
+
+## Bedroom 
+
+define bedroom_path = background_path + "bedroom/"
+
+## Background 
+define bedroom_backdrop = bedroom_path + "bedroom_backdrop.png"
+
+## Foreground 
+define bedroom_bookshelf_base = bedroom_path + "bedroom_bookshelf_base.png"
+define bedroom_wardrobe = bedroom_path + "bedroom_wardrobe.png"
+define bedroom_table_base = bedroom_path + "bedroom_table_base.png"
+define bedroom_wall_shelf = bedroom_path + "bedroom_wall_shelf.png"
+
+## Bookshelf Content 
+define bedroom_bookshelf_path = bedroom_path + "bookshelf_content/"
+
+define bedroom_bookshelf_drawers = bedroom_bookshelf_path + "bedroom_bookshelf_drawers.png"
+define bedroom_bookshelf_drawers_a = bedroom_bookshelf_path + "bedroom_bookshelf_drawers_var1.png"
+define bedroom_suitcase = bedroom_bookshelf_path + "bedroom_suitcase.png"
+define bedroom_camera = bedroom_bookshelf_path + "bedroom_camera.png"
+define bedroom_globe = bedroom_bookshelf_path + "bedroom_globe.png"
+define bedroom_fox_plush = bedroom_bookshelf_path + "bedroom_fox_plush.png"
+define bedroom_book_stack = bedroom_bookshelf_path + "bedroom_book_stack.png"
+define bedroom_medical_paper = bedroom_bookshelf_path + "bedroom_medical_paper.png"
+define bedroom_bookshelf_top_shelf = bedroom_bookshelf_path + "bedroom_bookshelf_top_shelf.png"
+define bedroom_bookshelf_side = bedroom_bookshelf_path + "bedroom_bookshelf_side.png"
+
+## Table Content
+define bedroom_desk_path = bedroom_path + "desk_content/"
+
+define bedroom_monitor_body = bedroom_desk_path + "bedroom_monitor_body.png"
+define bedroom_monitor_screen = bedroom_desk_path + "bedroom_monitor_screen.png"
+define bedroom_wallet = bedroom_desk_path + "bedroom_wallet.png"
+define bedroom_key = bedroom_desk_path + "bedroom_key.png"
+define bedroom_laptop_body = bedroom_desk_path + "bedroom_laptop_body.png"
+define bedroom_laptop_screen = bedroom_desk_path + "bedroom_laptop_screen.png"
+
+## Frontground 
+define bedroom_chair = bedroom_path + "bedroom_chair.png"
+define bedroom_bed = bedroom_path + "bedroom_bed.png"
+
