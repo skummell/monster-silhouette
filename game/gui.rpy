@@ -683,6 +683,10 @@ define stamp_frame_height = stamp_content_height + (stamp_frame_pad * 2)
 
 # bedroom : width & height for containers
 
+# Wall Shelf in Bedroom 
+define bedroom_wall_shelf_width = 179 
+define bedroom_wall_shelf_height = 89 
+
 # Chair in Bedroom 
 define bedroom_chair_width = 142
 define bedroom_chair_height = 323

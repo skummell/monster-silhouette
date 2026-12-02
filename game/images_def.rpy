@@ -81,7 +81,7 @@ define bedroom_medical_paper = bedroom_bookshelf_path + "bedroom_medical_paper.p
 define bedroom_bookshelf_top_shelf = bedroom_bookshelf_path + "bedroom_bookshelf_top_shelf.png"
 define bedroom_bookshelf_side = bedroom_bookshelf_path + "bedroom_bookshelf_side.png"
 
-## Table Content
+## Desk Content
 define bedroom_desk_path = bedroom_path + "desk_content/"
 
 define bedroom_monitor_body = bedroom_desk_path + "bedroom_monitor_body.png"
@@ -95,3 +95,39 @@ define bedroom_laptop_screen = bedroom_desk_path + "bedroom_laptop_screen.png"
 define bedroom_chair = bedroom_path + "bedroom_chair.png"
 define bedroom_bed = bedroom_path + "bedroom_bed.png"
 
+################################################################################
+## Computer UI 
+################################################################################
+
+define computer_ui_path = "gui/computer_ui_assets/"
+
+## Home Screen
+
+define ui_home_screen_path = computer_ui_path + "home_screen/"
+
+## Status Bar 
+define status_bar_backdrop = ui_home_screen_path + "status_bar_backdrop.svg"
+
+## Status Bar Icons
+define ui_logo_icon = ui_home_screen_path + "ui_logo_icon.svg"
+define battery_icon = ui_home_screen_path + "battery_icon.svg"
+define wifi_icon = ui_home_screen_path + "wifi_icon.svg"
+define spotlight_icon = ui_home_screen_path + "spotlight_icon.svg"
+
+## Dock Icons 
+define dock_icon_default = ui_home_screen_path + "dock_icon.svg"
+define history_dock_icon = ui_home_screen_path + "history_dock_icon.svg"
+define save_load_dock_icon = ui_home_screen_path + "save_load_dock_icon.svg"
+define preferences_dock_icon = ui_home_screen_path + "preferences_dock_icon.svg"
+define endings_dock_icon = ui_home_screen_path + "endings_dock_icon.svg"
+define about_dock_icon = ui_home_screen_path + "about_dock_icon.svg"
+define help_dock_icon = ui_home_screen_path + "help_dock_icon.svg"
+
+## Power Off Icon 
+define power_off_icon = ui_home_screen_path + "power_off_icon.svg"
+
+## App Grid Icons 
+define grid_slot = ui_home_screen_path + "grid_empty_slot.svg"
+define profile_grid_icon = ui_home_screen_path + "profile_grid_icon.svg"
+define chat_grid_icon = ui_home_screen_path + "chat_grid_icon.svg" 
+define draft_grid_icon = ui_home_screen_path + "draft_grid_icon.svg" 

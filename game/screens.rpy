@@ -333,13 +333,24 @@ screen status_bar():
 
     zorder 100
 
-    # Computer UI Status Bar Logo Dimensions
-    $ ui_logo_height = 20 
-    $ ui_logo_width = 35
+    # Default Icon Dimensions for Status Bar Icons & Logos
+    $ icon_width = 40 
+    $ icon_height = 25
 
-    # Computer UI Status Bar Icon Dimensions 
-    $ status_bar_icon_width = 40
-    $ status_bar_icon_height = 20
+    # Computer UI Status Bar Logo Dimensions 
+    $ ui_logo_width = icon_width
+    $ ui_logo_height = 24
+
+    # Computer UI Status Bar Icon Dimensions  
+    # Battery Icon Dimensions
+    $ battery_icon_width = icon_width
+    $ battery_icon_height = 20
+    # Wifi Icon Dimensions
+    $ wifi_icon_width = icon_width 
+    $ wifi_icon_height = icon_height 
+    # Spotlight Icon Dimensions
+    $ spotlight_icon_width = 20 
+    $ spotlight_icon_height = icon_height 
 
     if status_bar or renpy.get_screen("computer_ui_menu"):
 
@@ -348,13 +359,13 @@ screen status_bar():
             at fill_width(status_bar_height)
             style "status_bar_frame"
 
-            add "gui/placeholders/status_bar_placeholder.svg": 
+            add status_bar_backdrop: 
                 at fill_width(status_bar_height)
             
             if renpy.get_screen("computer_ui") or renpy.get_screen("computer_ui_menu") or renpy.get_screen("computer_ui", "master") or renpy.get_screen("computer_ui_mini", "master"): 
                 
                 # Logo 
-                add "#000": 
+                add ui_logo_icon: 
                     xysize(ui_logo_width, ui_logo_height)
                     yalign 0.5
                     xpos ui_logo_left_pad
@@ -367,25 +378,25 @@ screen status_bar():
                 if renpy.get_screen("computer_ui") or renpy.get_screen("computer_ui_menu") or renpy.get_screen("computer_ui", "master"): 
 
                     # Battery
-                    add "#000": 
-                        xysize(status_bar_icon_width, status_bar_icon_height)
+                    add battery_icon: 
+                        xysize(battery_icon_width, battery_icon_height)
                         yalign 0.5 
 
                     # WiFi 
-                    add "#000":
-                        xysize(status_bar_icon_width, status_bar_icon_height)
+                    add wifi_icon:
+                        xysize(wifi_icon_width, wifi_icon_height)
                         yalign 0.5 
 
                     # Spotlight
-                    add "#000":
-                        xysize(status_bar_icon_width, status_bar_icon_height)
+                    add spotlight_icon:
+                        xysize(spotlight_icon_width, spotlight_icon_height)
                         yalign 0.5 
 
                 else: # Placeholder space for layout consistency 
 
-                    null width status_bar_icon_width height status_bar_icon_height
-                    null width status_bar_icon_width height status_bar_icon_height
-                    null width status_bar_icon_width height status_bar_icon_height
+                    null width battery_icon_width height battery_icon_height
+                    null width wifi_icon_width height wifi_icon_height
+                    null width spotlight_icon_width height spotlight_icon_height
 
                 # Date Text 
                 fixed: 
@@ -417,7 +428,8 @@ screen status_bar():
 # Status Bar Styles
 
 # Status Bar Content Frame 
-style status_bar_frame is clipped: 
+style status_bar_frame is clipped
+style status_bar_frame: 
     background None
     padding(0, 0)
     margin(0, 0)
@@ -631,24 +643,24 @@ screen navigation_dock():
             style "navigation_dock"
 
             # History - Icon Button 
-            use dock_button("history", "History")
+            use dock_button("history", "History", history_dock_icon)
 
             # Save & Load - Icon Button
-            use dock_button("save_load", "Save & Load")
+            use dock_button("save_load", "Save & Load", save_load_dock_icon)
 
             # Preferences - Icon Button 
-            use dock_button("preferences", "Preferences")
+            use dock_button("preferences", "Preferences", preferences_dock_icon)
 
             # Ending Gallery - Icon Button 
-            use dock_button("ending_gallery", "Endings")
+            use dock_button("ending_gallery", "Endings", endings_dock_icon)
 
             # About - Icon Button 
-            use dock_button("about", "About")
+            use dock_button("about", "About", about_dock_icon)
 
             # Help - Icon Button 
             if renpy.variant("pc") or renpy.variant("web") and not renpy.variant("mobile"): 
                 ## Help isn't necessary or relevant to mobile devices. 
-                use dock_button("help", "Help")
+                use dock_button("help", "Help", help_dock_icon)
     
     if _in_replay: 
         
@@ -660,7 +672,7 @@ screen navigation_dock():
 
             style "power_off_button"
 
-            idle "gui/placeholders/power_off_placeholder.svg"
+            idle power_off_icon
 
             action MainMenu()
 
@@ -695,7 +707,7 @@ style power_off_button:
 ##
 ## Template for Dock Buttons (History, Save & Load, Preferences, Endings, About, Help)
 
-screen dock_button(page_name, tooltip, dock_icon="gui/placeholders/dock_icon_placeholder.svg"):
+screen dock_button(page_name, tooltip, dock_icon=dock_icon_default):
 
     imagebutton:
 
@@ -723,33 +735,33 @@ screen app_grid():
             # Row 1 
 
             # Profile App
-            use app_button("profile_app", "Profile", in_scene)
+            use app_button("profile_app", "Profile", in_scene, profile_grid_icon)
                 
             # Chat App 
-            use app_button("chat_app", "Chat", in_scene)
+            use app_button("chat_app", "Chat", in_scene, chat_grid_icon)
 
             # Draft App 
-            use app_button("draft_app", "Draft", in_scene)
+            use app_button("draft_app", "Draft", in_scene, draft_grid_icon)
 
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
+            add grid_slot
+            add grid_slot
+            add grid_slot
 
             # Row 2
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
+            add grid_slot
+            add grid_slot
+            add grid_slot
+            add grid_slot
+            add grid_slot
+            add grid_slot
 
             # Row 3
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
-            add "gui/placeholders/grid_icon_placeholder.svg"
+            add grid_slot
+            add grid_slot
+            add grid_slot
+            add grid_slot
+            add grid_slot
+            add grid_slot
 
 # App Grid Styles
 
@@ -768,7 +780,7 @@ style app_grid:
 ## Shows app screens through appropriate method
 ## (profile_app, chat_app, draft_app)
 
-screen app_button(app_name, tooltip, in_scene=False, app_icon="gui/placeholders/grid_icon_placeholder.svg"): 
+screen app_button(app_name, tooltip, in_scene=False, app_icon=grid_slot): 
 
     imagebutton: 
 
@@ -779,14 +791,13 @@ screen app_button(app_name, tooltip, in_scene=False, app_icon="gui/placeholders/
         # Disable Button if disablers are on and screen is not Computer UI Menu
         if button_disabled(app_name):
             
-            action NullAction()
+            sensitive False
 
         else: 
             
             action If(in_scene, Function(show_app, app_name), Show(app_name))
 
         tooltip tooltip
-
 
 ## App Screen Template #########################################################
 ##
@@ -2137,10 +2148,10 @@ style freeze_hint_display_text:
 ##
 ## This is a template for Notification Buttons 
 
-screen notif_button(app_screen, app_prefix, notif_bg="gui/placeholders/light_gray_background.svg", notif_icon="gui/placeholders/grid_icon_placeholder.svg"): 
+screen notif_button(app_screen, app_prefix, notif_bg="gui/placeholders/light_gray_background.svg", notif_icon=grid_slot): 
 
-    $ icon_width = 58
-    $ icon_height = 52
+    $ icon_width = 52
+    $ icon_height = 50
 
     button: 
 
@@ -2183,11 +2194,10 @@ style notif_button is clipped
 style notif_button: 
 
     xysize(notif_button_width, notif_button_height)
-    xcenter 0.86
+    xalign 0.98
     ypos 40
 
 # Notif Button Frame 
-style notif_button_frame is clipped
 style notif_button_frame: 
 
     # Fill to Contents
@@ -2239,7 +2249,7 @@ screen chat_app_notification(msg=1):
 
     zorder 100
 
-    use notif_button("chat_app", "Chat"):
+    use notif_button("chat_app", "Chat", notif_icon=chat_grid_icon):
 
         $ notif_det = ""
 
@@ -3660,6 +3670,14 @@ screen bedroom(click_map={}):
         # Desk + Items
         use bedroom_desk(click_map)
 
+        # Wall Shelf 
+        fixed: 
+
+            style "bedroom_wall_shelf"
+
+            add bedroom_wall_shelf: 
+                xysize(bedroom_wall_shelf_width, bedroom_wall_shelf_height)
+
         # Chair
         fixed: 
 
@@ -3695,6 +3713,15 @@ style bedroom_chair:
     xpos 600
     # Vertical Positioning
     ypos 283
+
+# Wall Shelf
+style bedroom_wall_shelf: 
+
+    xysize(bedroom_wall_shelf_width, bedroom_wall_shelf_height)
+    # Horizontal Positioning
+    xpos 770
+    # Vertical Positioning
+    ypos 114
 
 ## Bedroom Bookshelf ###########################################################
 ## This screen renders the bookshelf in the bedroom 
@@ -3913,7 +3940,7 @@ screen bedroom_desk(click_map={}):
 
         use bedroom_interactable(
             sprite=bedroom_key, 
-            xsize=12, ysize=14, 
+            xsize=14, ysize=16, 
             xpos=bedroom_key_x, ypos=bedroom_key_y, 
             tooltip="Key", 
             script=key_script
@@ -4443,9 +4470,6 @@ screen lounge_click(sprite, xsize, ysize, xpos=0, ypos=0, xalign=None, yalign=No
     else: 
 
         $ action = None 
-
-    if renpy.get_screen(sprite): 
-        $ sprite = Function(lambda: renpy.get_screen(sprite))
 
     imagebutton: 
 

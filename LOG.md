@@ -1005,7 +1005,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 
 - Documentation Patch Release (v1.2.1) 
 
-### Nov 19-29, 2026 
+### Nov 18-30, 2026 
 
 - Concept Art & Placeholder Clean Up
     - Lounge - Looking In
@@ -1044,8 +1044,37 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 - Final Assets replacement in code
     - `lounge_look`, `lounge_sit` & `bedroom` screens
         - Updated to use Final Assets 
-        - Corrected Dimensions & Positioning to match final assets 
+        - Corrected Dimensions & Positioning to match final assets
 
 - `bedroom` Screen Update 
     - `bedroom_bookshelf` - New Screen! 
     - `bedroom_desk` - New Screen!
+
+- Mephisto's Silhouette Design Finalized 
+
+- Final Background Asset Adjustments for Bedroom
+    - Fixed colors to stick out again each other more cleanly
+        - Brightness Adjustments
+        - Saturation Adjustments
+        - New Colors for Key, Mattress
+    - Added missing Wall Shelf to `bedroom` screen 
+
+### Dec 1, 2026
+
+- Final Asset Progression 
+    - Computer UI (NOT Completed)
+        - Icons (Logo, Battery, Wifi, Spotlight)
+        - Grid Button Icons (Profile, Chat, Draft, Empty)
+        - Dock Button Icons (History, Save & Load, Preferences, Endings, About, Help)
+        - Power Off Button Icon
+        - Missing: 
+            - Computer UI - Home Screen Background 
+
+- Final Assets replacement in code 
+    - `status_bar`, `app_grid`, and `navigation_dock`, `app_button`, `dock_button`, `chat_notif` screens
+        - Updated to use Final Assets 
+        - Corrected Dimensions & Positioning to match final assets 
+
+- `app_button` Screen Updated 
+    - Change `action NullAction()` to `sensitive False` on button disabled status
+
