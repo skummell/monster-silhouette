@@ -330,9 +330,9 @@ define gui.frame_tile = False
 
 ## The height of horizontal bars, scrollbars, and sliders. The width of vertical
 ## bars, scrollbars, and sliders.
-define gui.bar_size = 25
-define gui.scrollbar_size = 12
-define gui.slider_size = 25
+define gui.bar_size = 16
+define gui.scrollbar_size = 16
+define gui.slider_size = 16
 
 ## True if bar images should be tiled. False if they should be linearly scaled.
 define gui.bar_tile = False
@@ -471,8 +471,8 @@ define app_exit_height = app_header_height - 4
 # meta_screen : header height, exit button width & height, content bottom padding 
 
 define meta_header_height = 58
-define meta_exit_button_width = 68
-define meta_exit_button_height = meta_header_height - 6
+define meta_exit_button_width = 50
+define meta_exit_button_height = meta_header_height - 16
 define meta_content_bottom_pad = 12
 
 # help : right padding for label, label width, label icon width & height 

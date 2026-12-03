@@ -6,8 +6,10 @@
 ################################################################################
 
 init offset = -1
-default player_endings = 0 # Track How Many Endings Have Been Reached By The Player
-default total_endings = 0 # Number Of Endings Currently Available 
+
+define total_endings = 0 # Number Of Endings Currently Available
+default persistent.player_endings = 0 # Track How Many Endings Have Been Reached By The Player 
+
 default active_contact = None # Track which Chat Contact is Open / Active
 
 # Tooltip Content Dictionary for Long Tooltips
@@ -73,24 +75,23 @@ style vbar:
 
 style scrollbar:
     ysize gui.scrollbar_size
-    base_bar Frame("gui/scrollbar/horizontal_[prefix_]bar.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
-    thumb Frame("gui/scrollbar/horizontal_[prefix_]thumb.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
+    base_bar Frame("gui/computer_ui_assets/scrollbars/horizontal_[prefix_]bar.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
+    thumb Frame("gui/computer_ui_assets/scrollbars/horizontal_[prefix_]thumb.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
 
 style vscrollbar:
     xsize gui.scrollbar_size
-    base_bar Frame("gui/scrollbar/vertical_[prefix_]bar.png", gui.vscrollbar_borders, tile=gui.scrollbar_tile)
-    thumb Frame("gui/scrollbar/vertical_[prefix_]thumb.png", gui.vscrollbar_borders, tile=gui.scrollbar_tile)
+    base_bar Frame("gui/computer_ui_assets/scrollbars/vertical_[prefix_]bar.svg", gui.vscrollbar_borders, tile=gui.scrollbar_tile) 
+    thumb Frame("gui/computer_ui_assets/scrollbars/vertical_[prefix_]thumb.svg", gui.vscrollbar_borders, tile=gui.scrollbar_tile)
 
 style slider:
     ysize gui.slider_size
-    base_bar Frame("gui/slider/horizontal_[prefix_]bar.png", gui.slider_borders, tile=gui.slider_tile)
-    thumb "gui/slider/horizontal_[prefix_]thumb.png"
+    base_bar Frame("gui/computer_ui_assets/sliders/horizontal_[prefix_]bar.svg", gui.slider_borders, tile=gui.slider_tile)
+    thumb "gui/computer_ui_assets/sliders/horizontal_[prefix_]thumb.svg"
 
 style vslider:
     xsize gui.slider_size
-    base_bar Frame("gui/slider/vertical_[prefix_]bar.png", gui.vslider_borders, tile=gui.slider_tile)
-    thumb "gui/slider/vertical_[prefix_]thumb.png"
-
+    base_bar Frame("gui/computer_ui_assets/sliders/vertical_[prefix_]bar.svg", gui.vslider_borders, tile=gui.slider_tile)
+    thumb "gui/computer_ui_assets/sliders/vertical_[prefix_]thumb.svg"
 
 style frame:
     padding gui.frame_borders.padding
@@ -362,7 +363,7 @@ screen status_bar():
             add status_bar_backdrop: 
                 at fill_width(status_bar_height)
             
-            if renpy.get_screen("computer_ui") or renpy.get_screen("computer_ui_menu") or renpy.get_screen("computer_ui", "master") or renpy.get_screen("computer_ui_mini", "master"): 
+            if is_computer_ui(): 
                 
                 # Logo 
                 add ui_logo_icon: 
@@ -375,7 +376,7 @@ screen status_bar():
                 style "status_bar_hbox"
 
                 # Computer UI Icons
-                if renpy.get_screen("computer_ui") or renpy.get_screen("computer_ui_menu") or renpy.get_screen("computer_ui", "master"): 
+                if is_computer_ui(): 
 
                     # Battery
                     add battery_icon: 
@@ -1177,7 +1178,7 @@ screen meta_screen(title, scroll=None, yinitial=0.0, spacing=0, **kwargs):
         at fill_screen
 
         # Background 
-        add "#000000"
+        add meta_screen_backdrop
 
         # Header Bar
         fixed: 
@@ -1186,7 +1187,7 @@ screen meta_screen(title, scroll=None, yinitial=0.0, spacing=0, **kwargs):
 
             style "clipped"
 
-            add "gui/placeholders/meta_screen_header.svg": 
+            add meta_header_backdrop: 
                 at fill_width(meta_header_height)
                 
             # Header Title 
@@ -1196,7 +1197,9 @@ screen meta_screen(title, scroll=None, yinitial=0.0, spacing=0, **kwargs):
             # Close Button - Returns to previous screen
             imagebutton: 
 
-                idle "gui/placeholders/meta_screen_exit_placeholder.svg"
+                idle meta_exit_idle 
+                hover meta_exit_hover
+
                 at meta_close_button
                 style "meta_close_button"
 
@@ -1209,7 +1212,7 @@ screen meta_screen(title, scroll=None, yinitial=0.0, spacing=0, **kwargs):
 
             xysize (content_width, content_height)
             
-            add "gui/placeholders/meta_screen_content_background.svg": 
+            add meta_content_area: 
                 xysize (content_width, content_height)
 
             frame:
@@ -1229,8 +1232,6 @@ style meta_header_title:
     xpos 20 
     # Top Padding
     yalign 0.5
-    # Text Color
-    color "#d6d6d6"
     # Text Size
     size 30 
 
@@ -1985,7 +1986,7 @@ screen ending_gallery():
     $ ending_lock_icon_width = 300 
     $ ending_lock_icon_height = 350
 
-    if player_endings == 0: # Zero Endings Unlcoked
+    if persistent.player_endings == 0: # Zero Endings Unlocked
         use meta_screen(_(screen_name)): 
 
             fixed:

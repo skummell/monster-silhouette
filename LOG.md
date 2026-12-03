@@ -26,7 +26,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 
 ## Log relevant files
 
-(Includes those not provided in Git Repo)
+(Includes folders & files not provided in Git Repo)
 
 (**Note:** Not all folders nor all files inside folders are named in trees. This is a log relevant ONLY overview of file trees.)
 
@@ -38,21 +38,32 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
   ├── game/
   │   ├── audio/
   │   ├── gui/
+  │   │   ├── computer_ui_assets/
+  │   │   │   ├── home_screen/
+  │   │   │   ├── meta_screen/
+  │   │   │   ├── scrollbars/
+  │   │   │   └── scrollbars/
+  │   │   └── placeholders/
   │   ├── images/
+  │   │   ├── background_assets/ 
+  │   │   │   ├── bedroom/
+  │   │   │   ├── lounge_looking_in/
+  │   │   │   └── lounge_seating_down/
+  │   │   └── placeholders/
   │   ├── script/
   │   │   └── demo/
   │   │       ├── demo_book_drafts/
-  │   │       │   └── demo_book_draft0.rpy
+  │   │       │   ├── demo_book_draft0.rpy
   │   │       │   └── demo_book_draft1.rpy
   │   │       ├── demo_choices/
-  │   │       │   └── demo_chat_volume_only_choice.rpy
-  │   │       │   └── demo_choice1.rpy
-  │   │       │   └── demo_choice2.rpy
-  │   │       │   └── demo_choice4.rpy
+  │   │       │   ├── demo_chat_volume_only_choice.rpy
+  │   │       │   ├── demo_choice1.rpy
+  │   │       │   ├── demo_choice2.rpy
+  │   │       │   ├── demo_choice4.rpy
   │   │       │   └── demo_early_day_only_choice.rpy
   │   │       ├── demo_interludes/
-  │   │       │   └── demo_interlude1.rpy
-  │   │       │   └── demo_interlude2.rpy
+  │   │       │   ├── demo_interlude1.rpy
+  │   │       │   ├── demo_interlude2.rpy
   │   │       │   └── demo_interlude3.rpy
   │   │       ├── demo_prep/
   │   │       │   ├── demo_bed_click.rpy
@@ -63,6 +74,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
   │   │       └── demo_intro.rpy
   │   ├── custom_systems.rpy
   │   ├── gui.rpy
+  │   ├── images_def.rpy
   │   ├── options.rpy 
   │   ├── screens.rpy 
   │   └── script.rpy
@@ -74,7 +86,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 ### Engine Files
 
   ```
-  renpy-8.5.3-sdk/
+  renpy-8.6.2-sdk/
   └── renpy/
       └── common/
           ├── 00gamemenu.rpy
@@ -88,6 +100,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
   Monster Silhouette/
   ├── Art Assets/
   │   ├── Concept Art/
+  │   ├── Final Assets/
   │   └── Placeholder Art/
   ├── Characters/
   ├── Game Mechanics/
@@ -1059,7 +1072,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - New Colors for Key, Mattress
     - Added missing Wall Shelf to `bedroom` screen 
 
-### Dec 1, 2026
+### Dec 1-2, 2026
 
 - Final Asset Progression 
     - Computer UI (NOT Completed)
@@ -1069,12 +1082,40 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Power Off Button Icon
         - Missing: 
             - Computer UI - Home Screen Background 
+    - Scrollbars & Sliders (Rounded Corners)
+        - Vertical & Horizontal 
+        - Match GUI colors 
+    - Meta Screen (Completed?)
+        - Header
+        - Exit Button (Idle & Hover)
+        - Background 
+            - Simple 
+            - Flat Color & Spiral 
+            - Might try patterns later
+        - Content Area Background 
+            - Currently flat color 
+            - Might make a light sketch and replace it 
 
 - Final Assets replacement in code 
-    - `status_bar`, `app_grid`, and `navigation_dock`, `app_button`, `dock_button`, `chat_notif` screens
+    - `status_bar`, `app_grid`, and `navigation_dock`, `app_button`, `dock_button`, `chat_notif`, `meta_screen` screens
         - Updated to use Final Assets 
         - Corrected Dimensions & Positioning to match final assets 
 
-- `app_button` Screen Updated 
+- `app_button` Screen Update
     - Change `action NullAction()` to `sensitive False` on button disabled status
+
+- Bugs & Fixes 
+    - Change `player_endings` to `persistent.` variable
+    - Status Bar icons show condition added to show right-hand icons for `computer_ui_mini` too 
+
+- Freeze System Update!
+    - `is_computer_ui` New Function!
+
+- `status_bar` Screen Update 
+    - Now uses `is_computer_ui` for icons conditional 
+
+- Ren'Py Engine Updated: `8.5.3` -> `8.6.2`
+    - Migrated engine-level Custom Actions ✔︎
+    - Beta test: Working as intended ✔︎
+    - No imcompatibility issues ✔︎
 

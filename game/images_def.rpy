@@ -131,3 +131,18 @@ define grid_slot = ui_home_screen_path + "grid_empty_slot.svg"
 define profile_grid_icon = ui_home_screen_path + "profile_grid_icon.svg"
 define chat_grid_icon = ui_home_screen_path + "chat_grid_icon.svg" 
 define draft_grid_icon = ui_home_screen_path + "draft_grid_icon.svg" 
+
+## Meta Screens
+
+define meta_screen_path = computer_ui_path + "meta_screen/"
+
+## Background 
+define meta_screen_backdrop = meta_screen_path + "meta_screen_backdrop.svg"
+
+## Foreground 
+define meta_content_area = meta_screen_path + "meta_content_area.svg"
+define meta_header_backdrop = meta_screen_path + "meta_header_backdrop.svg"
+
+## Exit Button
+define meta_exit_idle = meta_screen_path + "meta_exit_idle.svg"
+define meta_exit_hover = meta_screen_path + "meta_exit_hover.svg"

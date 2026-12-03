@@ -1583,6 +1583,14 @@ init python:
         
         return True
 
+    # Check whether its any variation of Computer UI 
+    def is_computer_ui(): 
+        
+        if renpy.get_screen("computer_ui") or renpy.get_screen("computer_ui_menu") or renpy.get_screen("computer_ui", "master") or renpy.get_screen("computer_ui_mini", "master"): 
+            return True 
+
+        return False 
+
 ################################################################################
 ## Game Mode System ############################################################
 ##
