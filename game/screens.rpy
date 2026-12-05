@@ -75,23 +75,23 @@ style vbar:
 
 style scrollbar:
     ysize gui.scrollbar_size
-    base_bar Frame("gui/computer_ui_assets/scrollbars/horizontal_[prefix_]bar.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
-    thumb Frame("gui/computer_ui_assets/scrollbars/horizontal_[prefix_]thumb.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
+    base_bar Frame("gui/computer_ui/scrollbars/horizontal_[prefix_]bar.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
+    thumb Frame("gui/computer_ui/scrollbars/horizontal_[prefix_]thumb.png", gui.scrollbar_borders, tile=gui.scrollbar_tile)
 
 style vscrollbar:
     xsize gui.scrollbar_size
-    base_bar Frame("gui/computer_ui_assets/scrollbars/vertical_[prefix_]bar.svg", gui.vscrollbar_borders, tile=gui.scrollbar_tile) 
-    thumb Frame("gui/computer_ui_assets/scrollbars/vertical_[prefix_]thumb.svg", gui.vscrollbar_borders, tile=gui.scrollbar_tile)
+    base_bar Frame("gui/computer_ui/scrollbars/vertical_[prefix_]bar.png", gui.vscrollbar_borders, tile=gui.scrollbar_tile) 
+    thumb Frame("gui/computer_ui/scrollbars/vertical_[prefix_]thumb.png", gui.vscrollbar_borders, tile=gui.scrollbar_tile)
 
 style slider:
     ysize gui.slider_size
-    base_bar Frame("gui/computer_ui_assets/sliders/horizontal_[prefix_]bar.svg", gui.slider_borders, tile=gui.slider_tile)
-    thumb "gui/computer_ui_assets/sliders/horizontal_[prefix_]thumb.svg"
+    base_bar Frame("gui/computer_ui/sliders/horizontal_[prefix_]bar.png", gui.slider_borders, tile=gui.slider_tile)
+    thumb "gui/computer_ui/sliders/horizontal_[prefix_]thumb.png"
 
 style vslider:
     xsize gui.slider_size
-    base_bar Frame("gui/computer_ui_assets/sliders/vertical_[prefix_]bar.svg", gui.vslider_borders, tile=gui.slider_tile)
-    thumb "gui/computer_ui_assets/sliders/vertical_[prefix_]thumb.svg"
+    base_bar Frame("gui/computer_ui/sliders/vertical_[prefix_]bar.png", gui.vslider_borders, tile=gui.slider_tile)
+    thumb "gui/computer_ui/sliders/vertical_[prefix_]thumb.png"
 
 style frame:
     padding gui.frame_borders.padding
@@ -606,28 +606,90 @@ screen navigation():
         style_prefix "navigation"
 
         xpos gui.navigation_xpos
-        yalign 0.5
+        ypos gui.navigation_ypos
 
         spacing gui.navigation_spacing
 
-        textbutton _("Start") action [Start(), Hide("computer_ui")]
-        textbutton _("Save & Load") action ShowMenu("save_load")
+        add logo
 
-        if renpy.variant("pc"):
+        # Buttons
 
-            ## The quit button is banned on iOS and unnecessary on Android and
-            ## Web.
-            textbutton _("Quit") action Quit(confirm=True)
+        vbox: 
+
+            xalign 0.5 
+            xoffset -gui.navigation_xpos
+
+            spacing 10
+
+            hbox: 
+
+                spacing 10
+
+                textbutton _("Start"):
+
+                    text_xalign 0.5
+                    
+                    action [Start(), Hide("computer_ui")]
+
+                imagebutton: 
+
+                    idle save_load_main_menu 
+
+                    action ShowMenu("save_load")
+
+                    tooltip "Load"
+
+                imagebutton: 
+
+                    idle endings_main_menu 
+
+                    action ShowMenu("ending_gallery")
+
+                    tooltip "Ending Gallery"
+
+            hbox: 
+
+                spacing 10
+
+                xsize 300
+
+                if renpy.variant("pc"):
+
+                    ## The quit button is banned on iOS and unnecessary on Android and
+                    ## Web.
+                    textbutton _("Quit"): 
+
+                        text_xalign 0.5
+                        xsize 225
+
+                        action Quit(confirm=True)
+
+                imagebutton: 
+
+                    idle preferences_main_menu 
+
+                    action ShowMenu("preferences")
+
+                    tooltip "Preferences"
+
+    use tooltip_hover
 
 style navigation_button is gui_button
 style navigation_button_text is gui_button_text
 
 style navigation_button:
-    size_group "navigation"
+    # size_group "navigation"
     properties gui.button_properties("navigation_button")
+
+    ysize 60
+
+    background Frame(text_button_main_menu)
+
+    padding (30, 10, 30, 10)
 
 style navigation_button_text:
     properties gui.text_properties("navigation_button")
+    size 30
 
 ## Navigation Dock screen ######################################################
 ## Similar to the Navigation Screen, this screen provides navigation
@@ -811,8 +873,11 @@ screen app_screen(window_width, window_height, content_width, content_height, sc
     tag app
 
     if renpy.get_screen("app", "master") and not renpy.get_screen("computer_ui_menu"):
+
         key "game_menu" action config.game_menu_action
+
     else: 
+
         key "game_menu" action Hide()
 
     window id "app": 
@@ -824,7 +889,7 @@ screen app_screen(window_width, window_height, content_width, content_height, sc
             style "app_window_content"
             xysize (window_width, window_height)
 
-            add "#000000":
+            add app_screen_backdrop:
                 xysize (window_width, window_height)
 
             # Title Bar 
@@ -835,7 +900,7 @@ screen app_screen(window_width, window_height, content_width, content_height, sc
                 style "app_main_content"
                 at app_main_content(content_width, content_height)
                 
-                add "#C8C8C8": 
+                add app_content_area: 
                     xysize(content_width, content_height)
 
                 transclude
@@ -883,7 +948,7 @@ screen app_header(window_width, screen_title):
 
         xysize(window_width, app_header_height)
 
-        add "gui/placeholders/App Title Bar Placeholder.svg": 
+        add app_header_backdrop: 
             xysize(config.screen_width, app_header_height)
 
         fixed: 
@@ -937,7 +1002,9 @@ screen app_exit(id_name):
         
         id id_name
 
-        idle "#0026ff"
+        idle app_exit_idle
+
+        hover app_exit_hover
 
         # Disable Button if disablers are on and screen is not Computer UI Menu
         if button_disabled(id_name):
@@ -999,7 +1066,7 @@ style main_menu_frame:
     xsize 280
     yfill True
 
-    background "gui/overlay/main_menu.png"
+    # background "gui/overlay/main_menu.png"
 
 style main_menu_vbox:
     xalign 1.0
@@ -2300,15 +2367,11 @@ screen profile_app():
             style "profile_info"
 
             # Info Content Area
-            add "gui/placeholders/Profile App Info Backdrop 1.svg":
+            add profile_info_backdrop:
                 xysize(profile_section_width, profile_info_height)
 
-            add "gui/placeholders/Profile App Info Backdrop 2.svg": 
-                xysize(profile_section_width, 120)
-                ypos 160 
-
             # Profile Pic
-            add "gui/placeholders/Profile App Profile Pic Placeholder.svg":
+            add abyss_stares_profile_pic:
                 xysize(profile_pic_width, profile_pic_height)
                 xpos profile_content_left_pad
                 ypos profile_pic_top_pad
@@ -2327,7 +2390,7 @@ screen profile_app():
             fixed: 
                 style "deadline_widget"
 
-                add "gui/placeholders/Profile App Deadline Widget Placeholder.svg":
+                add deadline_widget_backdrop:
                     xysize(widget_width, widget_height)
 
                 # Widget Content
@@ -2335,7 +2398,7 @@ screen profile_app():
                     style "deadline_widget_content"
 
                     # Calendar Icon Placeholder
-                    add "#5E5E5E":
+                    add calendar_icon:
                         xysize(widget_content_height, widget_content_height)
 
                     # Text Column
@@ -2377,7 +2440,7 @@ screen profile_app():
             fixed: 
                 style "wallet_tracker"
 
-                add "gui/placeholders/Profile App Wallet Tracker Background Placeholder.svg":
+                add wallet_tracker_backdrop:
                     xysize(wallet_tracker_width, profile_trackers_height)
 
                 # Wallet Tracker Content
@@ -2392,14 +2455,14 @@ screen profile_app():
                     fixed: 
                         style "wallet_tracker_map"
 
-                        add "#555":
+                        add wallet_tracker_map:
                             xysize(wallet_tracker_map_width, wallet_tracker_map_height)
 
                         vbox: 
                             style "wallet_tracker_map_spotter"
 
-                            add "#C8C8C8":
-                                xysize(wallet_tracker_spotter_size, wallet_tracker_spotter_size)
+                            add wallet_tracker_spotter:
+                                xysize(wallet_tracker_spotter_width, wallet_tracker_spotter_height)
                                 xalign 0.5
 
                             text ("Nearby" if wallet_on_person else "Home"):
@@ -2409,7 +2472,7 @@ screen profile_app():
             fixed: 
                 style "stat_tracker"
 
-                add "gui/placeholders/Profile App Stat Tracker Background Placeholder.svg":
+                add stat_tracker_backdrop:
                     xysize(stat_tracker_width, profile_trackers_height)
 
                 # Stat Tracker Content
@@ -2424,7 +2487,7 @@ screen profile_app():
                         hbox:
                             style "stat_tracker_body"
 
-                            add "#5E5E5E":
+                            add suspicion_icon:
                                 xysize(stat_tracker_row_icon_size, stat_tracker_row_icon_size)
                                 yalign 1.0
 
@@ -2451,8 +2514,8 @@ screen profile_app():
                                 text "[suspicion]":
                                     style "stat_tracker_row_value"
                             else:
-                                add "#666":
-                                    xysize(stat_tracker_row_lock_size, stat_tracker_row_lock_size)
+                                add lock_icon:
+                                    xysize(stat_tracker_row_lock_width, stat_tracker_row_lock_height)
                                     xalign 1.0
                                     yalign 0.5
 
@@ -2464,7 +2527,7 @@ screen profile_app():
                         hbox:
                             style "stat_tracker_body"
 
-                            add "#5E5E5E":
+                            add rapport_icon:
                                 xysize(stat_tracker_row_icon_size, stat_tracker_row_icon_size)
                                 yalign 1.0
 
@@ -2491,7 +2554,7 @@ screen profile_app():
                                 text "[rapport]":
                                     style "stat_tracker_row_value"
                             else:
-                                add "#666":
+                                add lock_icon:
                                     xysize(stat_tracker_row_lock_size, stat_tracker_row_lock_size)
                                     xalign 1.0
                                     yalign 0.5
@@ -2703,7 +2766,7 @@ style stat_tracker_row_bar_locked is stat_tracker_row_bar:
 # Stat Tracker Row Value Container
 style stat_tracker_row_value_container is clipped
 style stat_tracker_row_value_container:
-    xysize(stat_tracker_row_value_width, stat_tracker_row_value_height)
+    xysize(stat_tracker_row_lock_width, stat_tracker_row_lock_height)
     xalign 1.0
     yanchor 1.0
     ypos stat_tracker_icon_bottom

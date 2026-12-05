@@ -99,7 +99,7 @@ define bedroom_bed = bedroom_path + "bedroom_bed.png"
 ## Computer UI 
 ################################################################################
 
-define computer_ui_path = "gui/computer_ui_assets/"
+define computer_ui_path = "gui/computer_ui/"
 
 ## Home Screen
 
@@ -146,3 +146,65 @@ define meta_header_backdrop = meta_screen_path + "meta_header_backdrop.svg"
 ## Exit Button
 define meta_exit_idle = meta_screen_path + "meta_exit_idle.svg"
 define meta_exit_hover = meta_screen_path + "meta_exit_hover.svg"
+
+define main_menu_bg = "gui/main_menu/starting_screen_no_logo.png"
+
+## App Screens 
+
+define app_screen_path = computer_ui_path + "app_screen/"
+
+## Background 
+define app_screen_backdrop = app_screen_path + "app_bg.svg"
+
+## Foreground 
+define app_content_area = app_screen_path + "app_main_content_bg.svg"
+define app_header_backdrop = app_screen_path + "app_header_bg.svg"
+
+## Buttons
+define app_exit_idle = app_screen_path + "app_exit_idle.svg"
+define app_exit_hover = app_screen_path + "app_exit_hover.svg"
+
+## Profile App 
+
+define profile_app_path = app_screen_path + "profile_app/"
+
+## Section Backgrounds 
+define deadline_widget_backdrop = profile_app_path + "profile_app_deadline_widget_bg.svg"
+define profile_info_backdrop = profile_app_path + "profile_app_info_backdrop.svg"
+define stat_tracker_backdrop = profile_app_path + "stat_tracker_bg.svg"
+define wallet_tracker_backdrop = profile_app_path + "wallet_tracker_bg.svg"
+define wallet_tracker_map = profile_app_path + "wallet_tracker_map.svg"
+
+## Profile App Icons 
+define calendar_icon = profile_app_path + "calendar_icon.svg"
+define rapport_icon = profile_app_path + "rapport_icon.svg"
+define suspicion_icon = profile_app_path + "suspicion_icon.svg"
+define wallet_tracker_spotter = profile_app_path + "wallet_tracker_spotter.svg"
+
+## Reusable Icons 
+
+define ui_icons_path = computer_ui_path + "icons/"
+
+# Lock Icon
+define lock_icon = ui_icons_path + "lock_icon.svg"
+
+# Profile Pics
+define abyss_stares_profile_pic = ui_icons_path + "abyss_stares_profile_pic.svg"
+
+################################################################################
+## Main Menu
+################################################################################
+
+define main_menu_path = "gui/main_menu/"
+
+# Background 
+image main_menu_bg_anim = frame_anim(main_menu_path + "starting_screen", delay=0.3)
+
+# Logo 
+define logo = main_menu_path + "monster_silhouette_logo.svg"
+
+# Buttons 
+define text_button_main_menu = main_menu_path + "text_button_main_menu_bg.svg"
+define save_load_main_menu = main_menu_path + "save_load_main_menu_icon.svg"
+define endings_main_menu = main_menu_path + "endings_main_menu_icon.svg"
+define preferences_main_menu = main_menu_path + "preferences_main_menu_icon.svg"

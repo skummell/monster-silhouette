@@ -7,24 +7,6 @@
 init python: 
     import datetime
 
-# Routine Functions
-init python: 
-    # Format Player Name (First Letter Upper + Following Letters Lower)
-    def format_player_name(raw): 
-        raw = raw.strip()
-        if not raw: 
-            return ""
-        return raw[0].upper() + raw[1:].lower()
-
-    # NVL Characters 
-    def nvl_char(name, **kwargs): 
-        # Transparent "#00000000" color to avoid it printing out on nvl_window
-        return Character(name, color="#00000000", kind=nvl, **kwargs) 
-
-    def send_chat(who, what): 
-        who(what, interact=False)
-        renpy.restart_interaction()
-
 # Internal States 
 
 # Hidden Flags 

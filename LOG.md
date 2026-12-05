@@ -1072,7 +1072,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - New Colors for Key, Mattress
     - Added missing Wall Shelf to `bedroom` screen 
 
-### Dec 1-2, 2026
+### Dec 1-4, 2026
 
 - Final Asset Progression 
     - Computer UI (NOT Completed)
@@ -1095,27 +1095,59 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Content Area Background 
             - Currently flat color 
             - Might make a light sketch and replace it 
+    - Main Menu 
+        - Main Menu Background (Animated)
+        - Monster Silhouette Logo 
+        - Main Menu Text Button Backgrounds 
+        - Main Menu Icon Buttons 
+    - App Screen 
+        - Header
+        - Exit Button (Idle & Hover)
+        - Background 
+            - Simple Flat Color 
+        - Content Area Background
+            - Simple Flat Color 
+    - Profile App 
+        - Section Backgrounds (Info, Widget, Trackers, Map)
+        - Icons (Calendar, Suspicion, Rapport, Spotter)
+    - Icons 
+        - Lock Icon
+        - Profile Pics 
+            - The Abyss Stares Back
+    
 
-- Final Assets replacement in code 
-    - `status_bar`, `app_grid`, and `navigation_dock`, `app_button`, `dock_button`, `chat_notif`, `meta_screen` screens
-        - Updated to use Final Assets 
-        - Corrected Dimensions & Positioning to match final assets 
+- Final Assets replacement in code     
+    - Updated to use Final Assets 
+    - Corrected Dimensions & Positioning to match final assets
+    - Screens affected: 
+        - `status_bar`, `app_grid`, `navigation_dock`, `app_button`, `dock_button`
+        - `chat_notif`
+        - `meta_screen`
+        - `app_screen`, `app_exit`, `profile_app` 
 
 - `app_button` Screen Update
     - Change `action NullAction()` to `sensitive False` on button disabled status
-
-- Bugs & Fixes 
-    - Change `player_endings` to `persistent.` variable
-    - Status Bar icons show condition added to show right-hand icons for `computer_ui_mini` too 
 
 - Freeze System Update!
     - `is_computer_ui` New Function!
 
 - `status_bar` Screen Update 
-    - Now uses `is_computer_ui` for icons conditional 
+    - Now uses `is_computer_ui` for icons conditionals
 
 - Ren'Py Engine Updated: `8.5.3` -> `8.6.2`
     - Migrated engine-level Custom Actions ✔︎
     - Beta test: Working as intended ✔︎
     - No imcompatibility issues ✔︎
 
+- New File: `helpers.rpy`
+    - Helper Functions 
+    - Functions: 
+        - Script Routine Functions: `format_player_name`, `nvl_char` and `send_chat`
+            - Migrated from `script.rpy`
+        - By Frame Animation: `scan_folder` and `frame_anim`
+
+- Bugs & Fixes 
+    - Change `player_endings` to `persistent.` variable
+    - Status Bar icons show condition added to show right-hand icons for `computer_ui_mini` too 
+    - Changed Scrollbar & Sliders from `.svg` to `.png` to prevent `Frame()` clipping
+    - Changed animated background for Main Menu from APNG to `image` with helper functions for by frame animation

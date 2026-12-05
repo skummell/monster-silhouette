@@ -109,7 +109,7 @@ define gui.title_text_size = 50
 ## Main and Game Menus #########################################################
 
 ## The images used for the main and game menus.
-define gui.main_menu_background = "gui/main_menu.png"
+define gui.main_menu_background = "main_menu_bg_anim"
 define gui.game_menu_background = "gui/game_menu.png"
 
 
@@ -270,7 +270,9 @@ define gui.file_slot_rows = 2
 
 ## The position of the left side of the navigation buttons, relative to the left
 ## side of the screen.
-define gui.navigation_xpos = 40
+define gui.navigation_xpos = 30
+## Added 
+define gui.navigation_ypos = 50
 
 ## The vertical position of the skip indicator.
 define gui.skip_ypos = 10
@@ -282,7 +284,7 @@ define gui.notify_ypos = 45
 define gui.choice_spacing = 22
 
 ## Buttons in the navigation section of the main and game menus.
-define gui.navigation_spacing = 4
+define gui.navigation_spacing = 50
 
 ## Controls the amount of spacing between preferences.
 define gui.pref_spacing = 10
@@ -542,7 +544,8 @@ define wallet_tracker_map_width = wallet_tracker_content_width
 define wallet_tracker_map_height = wallet_tracker_content_height - wallet_tracker_title_height - wallet_tracker_title_gap
 
 # Wallet Tracker Location Pin 
-define wallet_tracker_spotter_size = 25
+define wallet_tracker_spotter_width = 25
+define wallet_tracker_spotter_height = 32
 
 # Stat Tracker Content
 define stat_tracker_pad = 15
@@ -557,6 +560,8 @@ define stat_tracker_row_height = (stat_tracker_content_height - stat_tracker_row
 define stat_tracker_row_icon_size = 40
 define stat_tracker_row_icon_gap = 10
 define stat_tracker_row_lock_size = 20
+define stat_tracker_row_lock_height = 20
+define stat_tracker_row_lock_width = 18
 
 # Stat Tracker Bars
 define stat_tracker_row_bar_height = 20
