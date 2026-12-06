@@ -1173,10 +1173,24 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - Copy & Paste, Cut, Mic, Print, Share, More, File, Gear (Idle)
             - File Icon Background, Save Status Icon Background
             - Save Status (Three Modes)
-    - More Reusable Icons 
+    - More Reusable Icons  
+        - Lock Icon (Black Version)
         - Auto Scroll Icons
             - Idle & Hover versions
             - Up & Down Icons
+        - Hint Icon 
+    - Computer UI - Lock Screen
+        - Added reusable icons (Lock Icon & Profile Icon)
+        - Missing: 
+            - Computer UI - Lock Screen Background
+    - Endings Gallery 
+        - Added Lock Icon 
+    - Freeze Hint Display & Controls Help 
+        - Added Hint Icon
+    - Dialogues & Quick Menu 
+        - Dialogue & Name Box 
+        - Dialogue Options (Default & Chat)
+        - Quick Menu Icons (Idle & Hover + Insensitive for Back and Skip buttons)
 
 - Final Assets replacement in code (Continuation)
     - Updated to use Final Assets 
@@ -1184,12 +1198,29 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - Screens affected: 
         - `chat_app`, `chat_box`, `chat_bubble`
         - `draft_file`, `draft_tools`
+        - `computer_ui_locked`
+        - `ending_gallery`
+        - `say`, `choice`, `quick_menu`
 
 - Bugs & Fixes
     - Tooltip Style for exit button inconsistent due to special style for `profile_preview`
         - Tooltip Style Override (`_tooltip_style_override`)
         - Get rid of check for `chat_app` in `tooltip_hover` for style 
         - Use `hovered` and `unhovered` inside button to override style
+    - SVG pixeling issue with exports on Affinity 
+
+- `tooltip_hover` Screen Update
+    - Bugs & Fixes (mentioned above ^)
+    - New style prefixes: 
+        - `draft_tooltip_icon`
+        - `hint_tooltip`
 
 - `draft_app` Screen Update 
     - `draft_tools_icon` - New screen!
+
+- `freeze_hint_display` Screen Update 
+    - Toggle Hint 
+    - Retractable hint 
+
+- `quick_menu` Screen Update 
+    - `qm_button` - New Screen!

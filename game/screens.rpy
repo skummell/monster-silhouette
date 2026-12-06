@@ -141,7 +141,6 @@ screen say(who, what):
         id "window"
 
         if who is not None:
-
             window:
                 id "namebox"
                 style "namebox"
@@ -149,9 +148,6 @@ screen say(who, what):
 
         text what id "what"
 
-
-    ## If there's a side image, display it above the text. Do not display on the
-    ## phone variant - there's no room.
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
 
@@ -175,7 +171,7 @@ style window:
     yalign gui.textbox_yalign
     ysize gui.textbox_height
 
-    background Image("gui/textbox.png", xalign=0.5, yalign=1.0)
+    background Image(dialogue_box, alpha=0.7, xalign=0.5)
 
 style namebox:
     xpos gui.name_xpos
@@ -184,7 +180,7 @@ style namebox:
     ypos gui.name_ypos
     ysize gui.namebox_height
 
-    background Frame("gui/namebox.png", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
+    background Image(name_box, alpha=0.7, xalign=gui.name_xalign)
     padding gui.namebox_borders.padding
 
 style say_label:
@@ -244,31 +240,78 @@ style input:
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#choice
 
-screen choice(items):
-    style_prefix "choice"
+## Variable to track the current menu style
+default menu_style = "default"
 
-    vbox:
-        for i in items:
-            textbutton i.caption action i.action
+screen choice(items):
+
+    if menu_style == "chat":
+        $ prefix = "chat_choice"
+
+    else: 
+        $ prefix = "choice"
+
+    frame: 
+        style prefix + "_frame"
+
+        vbox:
+
+            style prefix + "_vbox"
+
+            for i in items:
+                textbutton i.caption action i.action style prefix + "_button"
 
 
 style choice_vbox is vbox
 style choice_button is button
 style choice_button_text is button_text
 
-style choice_vbox:
-    xalign 0.5
-    ypos 270
-    yanchor 0.5
+style choice_frame: 
+    background None 
 
+    xalign 0.5
+    ypos 250
+
+style chat_choice_frame is choice_frame: 
+    background Image(chat_choices_backdrop, alpha=0.9)
+    xysize(chat_choice_frame_width, chat_choice_frame_height)
+    ypos 400
+    xpos 750
+
+style choice_vbox:
+    yalign 0.65
+    xalign 0.5 
     spacing gui.choice_spacing
 
-style choice_button is default:
+style chat_choice_vbox is choice_vbox: 
+    spacing choice_button_spacing
+    padding (10, 10)
+
+## Standard Choice Button Style
+style choice_button:
     properties gui.button_properties("choice_button")
+    xalign 0.5
+    yalign 0.5
+
+    xysize (gui.choice_button_width, 100)
+    background Frame(dialogue_choice, alpha=0.9)
+    hover_background Frame(dialogue_choice_hover, alpha=0.9)
+
+## Chat Choice Button Style
+style chat_choice_button:
+    xysize (480, 30)
+    background Frame(chat_dialogue_choice, alpha=0.9)
+    hover_background Frame(chat_dialogue_choice_hover, alpha=0.9)
 
 style choice_button_text is default:
-    properties gui.text_properties("choice_button")
 
+    properties gui.text_properties("choice_button")
+    text_align 0.5
+    yalign 0.5
+
+style chat_choice_button_text is choice_button_text: 
+    size 15
+    yalign 0.5
 
 ## Quick Menu screen ###########################################################
 ##
@@ -282,19 +325,35 @@ screen quick_menu():
 
     if quick_menu:
 
+        fixed: 
+            style_prefix "quick"
+            style "quick_menu_right"
+            yalign 0.85
+
+            use qm_button(ui_icon, ui_icon_hover, ShowHome("computer_ui_menu"), "Menu")
+
+        ## Back, Skip, Auto
         hbox:
             style_prefix "quick"
             style "quick_menu"
+            
+            use qm_button(back_qm_icon, back_qm_icon_hover, Rollback(), "Back", back_qm_icon_insensitive)
+            
+            use qm_button(skip_qm_icon, skip_qm_icon_hover, Skip(), "Skip", skip_qm_icon_insensitive, alternate=Skip(fast=True, confirm=True))
+                
+            use qm_button(auto_qm_icon, auto_qm_icon_hover, Preference("auto-forward", "toggle"), "Auto")
+            
 
-            textbutton _("Back") action Rollback()
-            textbutton _("History") action ShowMenu('history')
-            textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            textbutton _("Save & Load") action ShowMenu('save_load')
-            textbutton _("Q.Save") action QuickSave()
-            textbutton _("Q.Load") action QuickLoad()
-            textbutton _("Prefs") action ShowMenu('preferences')
+        ## History, Save & Load, Preferences
+        hbox:
+            style_prefix "quick"
+            style "quick_menu_right"
+            
+            use qm_button(history_qm_icon, history_qm_icon_hover, ShowMenu('history'), "History")
 
+            use qm_button(save_load_qm_icon, save_load_qm_icon_hover, ShowMenu('save_load'), "Save & Load")
+                
+            use qm_button(preferences_qm_icon, preferences_qm_icon_hover, ShowMenu('preferences'), "Preferences")
 
 ## This code ensures that the quick_menu (status_bar & freeze_hint_display) screen(s) is displayed in-game, whenever
 ## the player has not explicitly hidden the interface.
@@ -312,8 +371,14 @@ style quick_button is default
 style quick_button_text is button_text
 
 style quick_menu:
-    xalign 0.5
-    yalign 1.0
+    xalign 0.0
+    yalign qm_yalign
+    spacing qm_button_spacing
+    xoffset qm_button_offset
+
+style quick_menu_right is quick_menu: 
+    xalign 1.0 
+    xoffset -(qm_button_offset)
 
 style quick_button:
     properties gui.button_properties("quick_button")
@@ -321,6 +386,24 @@ style quick_button:
 style quick_button_text:
     properties gui.text_properties("quick_button")
 
+screen qm_button(idle, hover, action, tooltip=None, insensitive=None, alternate=None): 
+
+    imagebutton: 
+
+        idle Image(idle, alpha=0.7)
+
+        hover Image(hover, alpha=0.7)
+
+        if insensitive:
+            insensitive insensitive
+        
+        if alternate: 
+            action action alternate alternate
+        else: 
+            action action
+
+        if tooltip: 
+            tooltip tooltip
 
 ################################################################################
 ## Main and Game Menu Screens
@@ -556,7 +639,7 @@ style tooltip_frame:
 # Tooltip Text (Default Style)
 style tooltip_text: 
     size 14 
-    color "#C8C8C8"
+    color gui.text_color
     bold True
     # Center Horizontally
     xalign 0.5
@@ -571,7 +654,7 @@ style profile_preview_frame:
 
 style profile_preview_text:
     size 10
-    color "#000000"
+    color gui.interface_text_color
     xalign 0.0
     textalign 0.0
     layout "tex"
@@ -598,10 +681,18 @@ style wardrobe_select_text is tooltip_text:
     layout "tex"
 
 # Draft Tooltip 
-style draft_tool_icon_frame is tooltip_frame:
+style draft_tooltip_icon_frame is tooltip_frame:
     background gui.muted_color
 
-style draft_tool_icon_text is tooltip_text
+style draft_tooltip_icon_text is tooltip_text
+
+# Hint Tooltip 
+style hint_tooltip_frame is tooltip_frame: 
+    background gui.accent_color
+
+style hint_tooltip_text is tooltip_text: 
+    color gui.interface_text_color
+    bold False
 
 ## Navigation screen ###########################################################
 ##
@@ -1280,8 +1371,6 @@ screen meta_screen(title, scroll=None, yinitial=0.0, spacing=0, **kwargs):
                 at meta_close_button
                 style "meta_close_button"
 
-                tooltip "Exit"
-
                 action Return()
 
         # Main Content Area 
@@ -1300,8 +1389,6 @@ screen meta_screen(title, scroll=None, yinitial=0.0, spacing=0, **kwargs):
 
                 use scrollable_content(scroll, yinitial, spacing, **kwargs): 
                     transclude
-    
-    use tooltip_hover
 
 # Meta Screen Styles
 
@@ -2019,7 +2106,7 @@ screen controls_help():
         fixed: 
             style "help_icon"
 
-            add "#000" xysize(label_icon_width, label_icon_height) yalign 0.5 xalign 1.0
+            add hint_icon_idle xysize(label_icon_width, label_icon_height) yalign 0.5 xalign 1.0
 
         text _("Click for a hint when available.")
 
@@ -2076,7 +2163,7 @@ screen ending_gallery():
                 vbox: 
                     style "ending_gallery_zero_vbox"
 
-                    add "#000": 
+                    add lock_icon_black: 
                         xysize(ending_lock_icon_width, ending_lock_icon_height)
                         xalign 0.5
 
@@ -2195,36 +2282,49 @@ style exit_disabled_warning_text:
 ## This screen displays a hint for the player in order to end a freeze and 
 ## move on with the story
 
+default _hint_expanded = False
+
 screen freeze_hint_display():
 
-    zorder 150 
+    zorder 150
 
-    if not renpy.get_screen("computer_ui_menu") and _current_hint is not None: 
-        
-        frame: 
+    if not renpy.get_screen("computer_ui_menu") and _current_hint is not None:
+
+        fixed:
             style "freeze_hint_display_frame"
 
-            text "{b}Hint:{/b} [_current_hint]": 
-                style "freeze_hint_display_text"
+            # Lightbulb Button
+            imagebutton:
+                idle hint_icon_idle
+                hover hint_icon_hover
+
+                action ToggleVariable("_hint_expanded")
+
+                hovered SetVariable("_tooltip_style_override", "hint_tooltip")
+                unhovered SetVariable("_tooltip_style_override", None)
+
+                tooltip "Toggle Hint"
+
+            # Hint Text (only when expanded)
+            if _hint_expanded:
+                frame:
+                    style "hint_text_frame"
+                    text "{b}Hint:{/b} [_current_hint]":
+                        style "freeze_hint_display_text"
 
 # Freeze Hint Display Styles 
 
 # Freeze Hint Display Frame
-style freeze_hint_display_frame: 
-
-    background gui.muted_color
-    # Left Padding
+style freeze_hint_display_frame:
+    background None
     xpos 40
-    # Top Padding 
-    ypos status_bar_height + 2 
+    ypos status_bar_height + 2
 
 # Freeze Hint Display Text
-style freeze_hint_display_text: 
-
-    size 16
-    color gui.hover_color
-    xalign 0.5
-    textalign 0.5
+style hint_text_frame:
+    background gui.muted_color
+    xpos 30  # offset from icon
+    ypos 0
 
 ## Notif Button Template #######################################################
 ##
@@ -3434,10 +3534,10 @@ screen draft_tools():
                         style "mode_switch_icons"
 
                         # Edit Icon
-                        use draft_tool_icon(edit_icon_idle, style="edit_icon", tooltip="Edit Mode", selected_idle=edit_icon_selected, selected=True)
+                        use draft_tool_icon(edit_icon_idle, style="edit_icon", tooltip="Edit Mode", selected_idle=edit_icon_selected)
                             
                         # Read Icon
-                        use draft_tool_icon(read_icon_idle, style="read_icon", tooltip="View Mode", selected_idle=read_icon_selected)
+                        use draft_tool_icon(read_icon_idle, style="read_icon", tooltip="View Mode", selected_idle=read_icon_selected, selected=True)
 
                     # Misc Icons
                     hbox: 
@@ -3578,6 +3678,9 @@ style option_icons:
 ## Draft Tools Icon Template ###################################################
 ## 
 ## A screen that displays Draft App Tool Icons as a button with hover events
+##
+## Note: Some icons will gain functionality in the official game.
+## But they do nothing in the Demo. 
 
 screen draft_tool_icon(idle="#C8C8C8", style="toolbar_icon", tooltip=None, settings=False, text=None, selected_idle=None, selected=None):
          
@@ -3592,7 +3695,7 @@ screen draft_tool_icon(idle="#C8C8C8", style="toolbar_icon", tooltip=None, setti
             text_size 14
             text_xalign 0.5
 
-            hovered SetVariable("_tooltip_style_override", "draft_tool_icon")
+            hovered SetVariable("_tooltip_style_override", "draft_tooltip_icon")
             unhovered SetVariable("_tooltip_style_override", None)
 
             action NullAction() 
@@ -3618,7 +3721,7 @@ screen draft_tool_icon(idle="#C8C8C8", style="toolbar_icon", tooltip=None, setti
 
             style style
 
-            hovered SetVariable("_tooltip_style_override", "draft_tool_icon")
+            hovered SetVariable("_tooltip_style_override", "draft_tooltip_icon")
             unhovered SetVariable("_tooltip_style_override", None)
 
             action NullAction()
@@ -4651,7 +4754,7 @@ screen computer_ui_locked():
                         xysize(profile_lock_container_width, profile_lock_inner_height)
 
                         # Profile Pic
-                        add "#000":
+                        add abyss_stares_profile_pic:
                             xysize(profile_lock_inner_width, profile_lock_inner_height)
                             xalign 0.5
                             
@@ -4660,7 +4763,7 @@ screen computer_ui_locked():
                             style "computer_ui_locked_name"
                             
                     # Lock
-                    add "#000": 
+                    add lock_icon_black: 
                         xysize(locked_icon_width, locked_icon_height)
                         xalign 0.5
 
@@ -4888,6 +4991,7 @@ style notify_frame:
 
 style notify_text:
     properties gui.text_properties("notify")
+    color gui.text_color
 
 
 ## NVL screen ##################################################################

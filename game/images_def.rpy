@@ -244,6 +244,10 @@ define up_icon_hover = ui_icons_path + "up_icon_hover.svg"
 define down_icon_idle = ui_icons_path + "down_icon_idle.svg"
 define down_icon_hover = ui_icons_path + "down_icon_hover.svg"
 
+# Hint Icon 
+define hint_icon_idle = ui_icons_path + "hint_icon_idle.svg"
+define hint_icon_hover = ui_icons_path + "hint_icon_hover.svg"
+
 # Profile Pics
 define abyss_stares_profile_pic = ui_icons_path + "abyss_stares_profile_pic.svg"
 define and_profile_pic = ui_icons_path + "and_profile_pic.svg"
@@ -268,3 +272,48 @@ define text_button_main_menu = main_menu_path + "text_button_main_menu_bg.svg"
 define save_load_main_menu = main_menu_path + "save_load_main_menu_icon.svg"
 define endings_main_menu = main_menu_path + "endings_main_menu_icon.svg"
 define preferences_main_menu = main_menu_path + "preferences_main_menu_icon.svg"
+
+################################################################################
+## Dialogue & Choices
+################################################################################
+
+define dialogue_path = "gui/dialogue/"
+
+# Backdrops
+define dialogue_box = dialogue_path + "dialogue_box.svg"
+define name_box = dialogue_path + "name_box.svg"
+define chat_choices_backdrop = dialogue_path + "chat_choices_backdrop.svg"
+
+# Dialogue Choice Buttons
+define dialogue_choice = dialogue_path + "dialogue_choice.svg"
+define dialogue_choice_hover = dialogue_path + "dialogue_choice_hover.svg"
+define chat_dialogue_choice = dialogue_path + "chat_dialogue_option.svg"
+define chat_dialogue_choice_hover = dialogue_path + "chat_dialogue_option_hover.svg"
+
+################################################################################
+## Quick Menu
+################################################################################
+
+define quick_menu_path = "gui/quick_menu/"
+
+# Computer UI Icon
+define ui_icon = quick_menu_path + "ui_icon.svg"
+define ui_icon_hover = quick_menu_path + "ui_icon_hover.svg"
+
+# Auto & Back & Skip Icons
+define back_qm_icon = quick_menu_path + "back_qm_icon.svg"
+define back_qm_icon_hover = quick_menu_path + "back_qm_icon_hover.svg"
+define back_qm_icon_insensitive = quick_menu_path + "back_qm_icon_insensitive.svg"
+define skip_qm_icon = quick_menu_path + "skip_qm_icon.svg"
+define skip_qm_icon_hover = quick_menu_path + "skip_qm_icon_hover.svg"
+define skip_qm_icon_insensitive = quick_menu_path + "skip_qm_icon_insensitive.svg"
+define auto_qm_icon = quick_menu_path + "auto_qm_icon.svg"
+define auto_qm_icon_hover = quick_menu_path + "auto_qm_icon_hover.svg"
+
+# History, Save & Preferences Icons
+define history_qm_icon = quick_menu_path + "history_qm_icon.svg"
+define history_qm_icon_hover = quick_menu_path + "history_qm_icon_hover.svg"
+define save_load_qm_icon = quick_menu_path + "save_load_qm_icon.svg"
+define save_load_qm_icon_hover = quick_menu_path + "save_load_qm_icon_hover.svg"
+define preferences_qm_icon = quick_menu_path + "preferences_qm_icon.svg"
+define preferences_qm_icon_hover = quick_menu_path + "preferences_qm_icon_hover.svg"
