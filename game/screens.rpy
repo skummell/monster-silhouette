@@ -500,6 +500,8 @@ transform fill_width(height=38):
 ## This screen is used to display tooltips when hovering over buttons and other elements 
 ## that have tooltips defined.
 
+default _tooltip_style_override = None
+
 screen tooltip_hover():
 
     zorder 200
@@ -508,20 +510,19 @@ screen tooltip_hover():
     $ tooltip = GetTooltip()
 
     # Tooltip Style
-    if not renpy.get_screen("computer_ui_menu"):
-        if renpy.get_screen("chat_app", "master") or renpy.get_screen("chat_app"):
-            $ style_prefix = "profile_preview"
-        elif renpy.get_screen("wardrobe_panel", "master"):
+    if _tooltip_style_override: 
+        $ style_prefix = _tooltip_style_override
+
+    elif not renpy.get_screen("menu"):
+        if renpy.get_screen("wardrobe_panel", "master"):
             $ style_prefix = "wardrobe_select"
         elif renpy.get_screen("bedroom", "master"):
             $ style_prefix = "bedroom_tooltip"
         else:
             $ style_prefix = "tooltip"
+
     else:
-        if renpy.get_screen("chat_app"):
-            $ style_prefix = "profile_preview"
-        else:
-            $ style_prefix = "tooltip"
+        $ style_prefix = "tooltip"
     
     if tooltip: 
 
@@ -540,7 +541,7 @@ screen tooltip_hover():
 
 # Tooltip Frame (Default Style)
 style tooltip_frame: 
-    background "#5E5E5E"
+    background gui.idle_color
     # Horizontal Padding 
     xpadding 12 
     # Vertical Padding
@@ -556,6 +557,7 @@ style tooltip_frame:
 style tooltip_text: 
     size 14 
     color "#C8C8C8"
+    bold True
     # Center Horizontally
     xalign 0.5
     textalign 0.5
@@ -594,6 +596,12 @@ style wardrobe_select_text is tooltip_text:
     yalign 1.0
     textalign 0.0
     layout "tex"
+
+# Draft Tooltip 
+style draft_tool_icon_frame is tooltip_frame:
+    background gui.muted_color
+
+style draft_tool_icon_text is tooltip_text
 
 ## Navigation screen ###########################################################
 ##
@@ -1015,6 +1023,8 @@ screen app_exit(id_name):
         
             action Hide()
 
+        tooltip "Exit"
+
 # App Exit Styles
 
 # App Exit Button
@@ -1270,6 +1280,8 @@ screen meta_screen(title, scroll=None, yinitial=0.0, spacing=0, **kwargs):
                 at meta_close_button
                 style "meta_close_button"
 
+                tooltip "Exit"
+
                 action Return()
 
         # Main Content Area 
@@ -1288,6 +1300,8 @@ screen meta_screen(title, scroll=None, yinitial=0.0, spacing=0, **kwargs):
 
                 use scrollable_content(scroll, yinitial, spacing, **kwargs): 
                     transclude
+    
+    use tooltip_hover
 
 # Meta Screen Styles
 
@@ -2819,7 +2833,7 @@ screen chat_app():
             fixed: 
                 style "contact_panel"
             
-                add "gui/placeholders/Contact Panel Background Placeholder.svg":
+                add contact_panel_backdrop:
                     xysize(contact_panel_width, contact_panel_height)
 
                 fixed: 
@@ -2831,25 +2845,25 @@ screen chat_app():
                     use scrollable_content("vpgrid", spacing=contact_panel_gap, scrollbars=None, vp_width=contact_panel_content_width, vp_height=contact_panel_content_height): 
 
                         # And (Theo) - Contact Button 
-                        use contact_button("And", tooltip=tooltip_content["chat_t"])
+                        use contact_button("And", avatar=and_profile_pic, tooltip=tooltip_content["chat_t"])
 
                         # At You (Victor) - Contact Button 
-                        use contact_button("At You", tooltip=tooltip_content["chat_v"])
+                        use contact_button("At You", avatar=at_you_profile_pic, tooltip=tooltip_content["chat_v"])
 
                         # Golden Manager - Contact Button 
-                        use contact_button("Golden Manager", tooltip=tooltip_content["chat_l"])
+                        use contact_button("Golden Manager", avatar=golden_manager_profile_pic, tooltip=tooltip_content["chat_l"])
 
                         # The Abyss Stares Back (Player) - Contact Button 
-                        use contact_button("The Abyss Stares Back", tooltip=tooltip_content["chat_c"])
+                        use contact_button("The Abyss Stares Back", avatar=abyss_stares_profile_pic, tooltip=tooltip_content["chat_c"])
 
                         # Stare Into The Abyss - Contact Button
-                        use contact_button("Stare Into The Abyss", tooltip=tooltip_content["chat_m"])
+                        use contact_button("Stare Into The Abyss", avatar=stare_into_profile_pic, tooltip=tooltip_content["chat_m"])
 
             # Chat Box
             fixed: 
                 style "chat_box"
 
-                add "gui/placeholders/Chat Box Background Placeholder.svg":
+                add chat_box_backdrop:
                     xysize(chat_box_width, chat_box_height)
 
                 if active_contact: 
@@ -2901,6 +2915,9 @@ screen contact_button(name, avatar="#808080", tooltip=None):
 
         style "contact_button"
 
+        hovered SetVariable("_tooltip_style_override", "profile_preview")
+        unhovered SetVariable("_tooltip_style_override", None)
+
         if tooltip: 
             tooltip tooltip
 
@@ -2913,7 +2930,7 @@ screen contact_button(name, avatar="#808080", tooltip=None):
 
             action SetVariable("active_contact", name), If(_in_chat_block, false=Function(nvl_clear))
 
-        add "gui/placeholders/Contact Item Background.svg": 
+        add contact_item_backdrop: 
             xysize(contact_button_width, contact_button_height)
 
         # Contact Button Content 
@@ -2931,12 +2948,14 @@ screen contact_button(name, avatar="#808080", tooltip=None):
 
                 text name
 
-        if online: 
+        if online or name == "The Abyss Stares Back": 
             $ online_status = "online"
             $ color = gui.accent_color
+            $ dot = status_online_dot
         else: 
             $ online_status = "offline"
             $ color = gui.idle_color
+            $ dot = status_offline_dot
 
         # Online Status Text Container 
         fixed: 
@@ -2945,7 +2964,7 @@ screen contact_button(name, avatar="#808080", tooltip=None):
             add "#000": 
                 xysize (contact_status_width, contact_status_height)
 
-            add "gui/placeholders/Profile App Profile Pic Placeholder.svg": # Make dot color based on 'color' with final asset
+            add dot:
                 xysize(online_status_dot_width, online_status_dot_height)
                 yalign 0.5
                 xpos contact_status_xpad
@@ -3075,7 +3094,6 @@ screen chat_box(contact):
 
         
         add "gui/placeholders/Keyboard Bubble.svg":
-            ypos 5
             xysize(chat_box_key_width, chat_box_key_height)
 
 # Chat Box Styles 
@@ -3127,7 +3145,7 @@ screen chat_bubble(who, what):
 
         xalign xalign
 
-        background Frame(bubble, 4, 4, 4, 4)
+        background Frame(bubble, 12, 12, 12, 12)
 
         # Chat Bubble Text Container
         fixed: 
@@ -3311,7 +3329,9 @@ screen draft_file(log_name="epilogue", book_title="To Be Or Not To Be", book_abr
             # Scroll to top 
             imagebutton: 
 
-                idle "#000"
+                idle up_icon_idle 
+                hover up_icon_hover
+
                 style "scroll_button"
 
                 action Function(scroll_top, draft_adj)
@@ -3321,7 +3341,9 @@ screen draft_file(log_name="epilogue", book_title="To Be Or Not To Be", book_abr
             # Scroll to bottom 
             imagebutton: 
 
-                idle "#000"
+                idle down_icon_idle
+                hover down_icon_hover 
+
                 style "scroll_button"
 
                 action Function(scroll_bottom, draft_adj)
@@ -3360,6 +3382,7 @@ style draft_title_text:
 style auto_scroll_hbox: 
     # Scooch to the right 
     xalign 1.0 
+    xoffset -6
     # Center vertically 
     yalign 0.5 
     # Spacing between auto scroll buttons 
@@ -3390,14 +3413,14 @@ screen draft_tools():
 
     fixed: 
         xysize(draft_window_width, draft_window_height - app_header_height)
-        ypos app_header_height
+        ypos app_header_height + 1
         clipping True
 
         # Top Toolbar
         fixed: 
             style "toolbar"
 
-            add "gui/placeholders/Draft Toolbar Placeholder.svg": 
+            add draft_toolbar_backdrop: 
                 xysize (draft_toolbar_width, draft_toolbar_height)
 
             frame: 
@@ -3411,109 +3434,49 @@ screen draft_tools():
                         style "mode_switch_icons"
 
                         # Edit Icon
-                        imagebutton: 
-                            idle "#000"
-                            style "edit_icon"
-
-                            action NullAction()
-
-                            tooltip "Edit Mode"
+                        use draft_tool_icon(edit_icon_idle, style="edit_icon", tooltip="Edit Mode", selected_idle=edit_icon_selected, selected=True)
                             
                         # Read Icon
-                        imagebutton: 
-                            idle "#000"
-                            style "read_icon"
-
-                            action NullAction()
-
-                            tooltip "View Mode"
+                        use draft_tool_icon(read_icon_idle, style="read_icon", tooltip="View Mode", selected_idle=read_icon_selected)
 
                     # Misc Icons
                     hbox: 
                         style "misc_icons"
 
                         # Clipboard Icon
-                        imagebutton: 
-                            idle "#000"
-                            style "cp_icon"
-
-                            action NullAction()
-
-                            tooltip "Copy & Paste"
+                        use draft_tool_icon(cp_icon, style="cp_icon", tooltip="Copy & Paste")
                         
                         # Scissor Icon 
-                        imagebutton:
-                            idle "#000"
-                            style "cut_icon"
-
-                            action NullAction()
-
-                            tooltip "Cut"
+                        use draft_tool_icon(cut_icon, style="cut_icon", tooltip="Cut")
 
                         # Microphone Icon 
-                        imagebutton:
-                            idle "#000"
-                            style "mic_icon"
-
-                            action NullAction()
-
-                            tooltip "Voice Recordings"
+                        use draft_tool_icon(mic_icon, style="mic_icon", tooltip="Voice Recordings")
 
                         # Printer Icon 
-                        imagebutton:
-                            idle "#000"
-                            style "print_icon"
-
-                            action NullAction()
-
-                            tooltip "Print"
+                        use draft_tool_icon(print_icon, style="print_icon", tooltip="Print")
 
                         # Airplane Icon
-                        imagebutton: 
-                            idle "#000"
-                            style "share_icon"
-
-                            action NullAction()
-
-                            tooltip "Share"
+                        use draft_tool_icon(share_icon, style="share_icon", tooltip="Share")
 
                         # Three Dots Icon 
-                        imagebutton: 
-                            idle "#000"
-                            style "more_icon"
-
-                            action NullAction()
-
-                            tooltip "Expand Toolbar Options"
+                        use draft_tool_icon(more_icon, style="more_icon", tooltip="Expand Toolbar Options")
                         
                     # Open Files Icons
                     hbox: 
                         style "open_files_icons"
 
                         # Folder Icon 
-                        imagebutton: 
-                            idle "#000"
-                            style "folder_icon"
-
-                            action NullAction()
-
-                            tooltip "Choose Folder"
+                        use draft_tool_icon(folder_icon, style="folder_icon", tooltip="Choose Folder")
 
                         # File Icon 
-                        imagebutton: 
-                            idle "#000"
-                            style "file_icon"
-
-                            action NullAction()
-
-                            tooltip "Choose File"
+                        use draft_tool_icon(file_icon_backdrop, style="file_icon", text="tbontb_epilogue", tooltip="Choose File")
                         
 
         # Bottom Settings Bar
         fixed: 
             style "settings_bar"
 
-            add "gui/placeholders/Draft Settings Bar Placeholder.svg": 
+            add draft_settings_bar_backdrop: 
                 xysize (draft_settings_bar_width, draft_settings_bar_height)
 
             frame: 
@@ -3527,48 +3490,24 @@ screen draft_tools():
                         style "save_icons"
 
                         # Save Mode Icon
-                        imagebutton: 
-                            idle "#c8c8c8"
-                            style "save_mode_icon"
-
-                            action NullAction()
-
-                            tooltip "Save Mode"
+                        use draft_tool_icon(save_mode_icon_backdrop, style="save_mode_icon", text="Auto", tooltip="Save Mode", settings=True)
 
                         # Save Status Icon 
-                        imagebutton: 
-                            idle "#c8c8c8"
-                            style "save_status_icon"
-
-                            action NullAction()
-
-                            tooltip "Save Status"
+                        use draft_tool_icon(save_status_saved_icon, style="save_status_icon", tooltip="Save Status", settings=True)
 
                     # Star Icons
                     hbox: 
                         style "star_icons"
 
                         # Star Icon 
-                        imagebutton: 
-                            idle "#c8c8c8"
-                            style "starred_icon"
-
-                            action NullAction()
-
-                            tooltip "Bookmark"
+                        use draft_tool_icon(starred_icon_idle, style="starred_icon", tooltip="Bookmark", settings=True, selected_idle=starred_icon_selected, selected=True)
 
                     # Settings Icons
                     hbox: 
                         style "option_icons"
 
                         # Gear Icon
-                        imagebutton: 
-                            idle "#c8c8c8"
-                            style "gear_icon"
-
-                            action NullAction()
-
-                            tooltip "Settings"
+                        use draft_tool_icon(gear_icon, style="gear_icon", tooltip="Settings", settings=True)
 
 # Draft Tools Styles 
 
@@ -3576,7 +3515,7 @@ screen draft_tools():
 style toolbar is clipped
 style toolbar: 
     xsize draft_toolbar_width
-    ysize 30 # Change to draft_toolbar_height once placeholder is gone and value is fixed in variable
+    ysize draft_toolbar_height
 
 style settings_bar is toolbar: 
     ysize draft_settings_bar_height 
@@ -3588,70 +3527,13 @@ style toolbar_frame:
     xysize(draft_toolbar_content_width, draft_toolbar_content_height)
     padding (0, 0, 0, 0)
     xalign 0.5
+    yalign 0.5
     background None
 
 style settings_bar_frame is toolbar_frame
 style settings_bar_frame: 
 
     xysize(draft_settings_bar_content_width, draft_settings_bar_content_height)
-
-# Toolbar Icons 
-style toolbar_icon: 
-    xsize 18
-    ysize 20
-
-style edit_icon is toolbar_icon
-
-style read_icon is toolbar_icon
-style read_icon: 
-    xsize 30
-
-style cp_icon is toolbar_icon
-
-style cut_icon is toolbar_icon
-style cut_icon: 
-    xsize 25
-
-style mic_icon is toolbar_icon
-style mic_icon: 
-    xsize 16
-
-style print_icon is toolbar_icon
-style print_icon: 
-    xsize 27
-
-style share_icon is toolbar_icon
-style share_icon: 
-    xsize 22
-
-style more_icon is toolbar_icon
-style more_icon: 
-    xsize 20
-
-style folder_icon is toolbar_icon
-
-style file_icon is toolbar_icon
-style file_icon: 
-    xsize 60
-
-# Settings Icons 
-style settings_icon: 
-    xsize 20
-    ysize 20
-
-style save_mode_icon is settings_icon
-style save_mode_icon: 
-    xsize 80
-
-style save_status_icon is settings_icon
-
-style starred_icon is settings_icon
-style starred_icon: 
-    xysize(22, 22)
-
-style gear_icon is settings_icon
-style gear_icon: 
-    xysize(30, 30)
 
 # Toolbar Icon Tuples
 style toolbar_icon_tuple: 
@@ -3692,6 +3574,116 @@ style star_icons:
 style option_icons is settings_icon_tuple
 style option_icons: 
     xalign 1.0
+
+## Draft Tools Icon Template ###################################################
+## 
+## A screen that displays Draft App Tool Icons as a button with hover events
+
+screen draft_tool_icon(idle="#C8C8C8", style="toolbar_icon", tooltip=None, settings=False, text=None, selected_idle=None, selected=None):
+         
+    if text: 
+        textbutton _(text): 
+
+            background idle
+
+            style style
+
+            text_color gui.interface_text_color
+            text_size 14
+            text_xalign 0.5
+
+            hovered SetVariable("_tooltip_style_override", "draft_tool_icon")
+            unhovered SetVariable("_tooltip_style_override", None)
+
+            action NullAction() 
+
+            if tooltip: 
+
+                tooltip tooltip
+
+    else: 
+
+        imagebutton: 
+            idle idle
+
+            if selected_idle: 
+                
+                selected_idle selected_idle
+
+                if selected: 
+                    selected selected
+
+                else: 
+                    selected False
+
+            style style
+
+            hovered SetVariable("_tooltip_style_override", "draft_tool_icon")
+            unhovered SetVariable("_tooltip_style_override", None)
+
+            action NullAction()
+
+            if tooltip: 
+
+                tooltip tooltip
+
+## Draft Tool Icon Styles 
+
+# Toolbar Icons 
+style toolbar_icon: 
+    xsize 22
+    ysize 20
+
+style edit_icon is toolbar_icon
+style edit_icon: 
+    xsize 15
+
+style read_icon is toolbar_icon
+style read_icon:
+    xsize 38
+
+style cp_icon is toolbar_icon
+style cp_icon:
+    xsize 18
+
+style cut_icon is toolbar_icon
+
+style mic_icon is toolbar_icon
+style mic_icon: 
+    xsize 11
+
+style print_icon is toolbar_icon
+
+style share_icon is toolbar_icon
+
+style more_icon is toolbar_icon
+style more_icon: 
+    xsize 20
+
+style folder_icon is toolbar_icon
+
+style file_icon is toolbar_icon
+style file_icon: 
+    xsize 120
+
+# Settings Icons 
+style settings_icon: 
+    xsize 20
+    ysize 20
+
+style save_mode_icon is settings_icon
+style save_mode_icon: 
+    xsize 80
+
+style save_status_icon is settings_icon
+
+style starred_icon is settings_icon
+style starred_icon: 
+    xysize(22, 22)
+
+style gear_icon is settings_icon
+style gear_icon: 
+    xysize(30, 30)
 
 ################################################################################
 ## Special Game Mode screens

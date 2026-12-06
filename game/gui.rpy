@@ -623,7 +623,7 @@ define chat_box_bubble_content_height = chat_box_content_height - chat_box_conte
 
 # Chat Box Keyboard
 define chat_box_key_width = 500
-define chat_box_key_height = 40
+define chat_box_key_height = 35
 
 # chat_bubble : width & text height 
 
@@ -661,7 +661,7 @@ define draft_content_height = 480
 
 # Draft Toolbar
 define draft_toolbar_width = draft_window_width
-define draft_toolbar_height = 50  # CHANGE TO 30 Later when placeholder is replaced
+define draft_toolbar_height = 30
 
 # Draft Toolbar Content 
 define draft_toolbar_content_width = 680

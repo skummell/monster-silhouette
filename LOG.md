@@ -1095,28 +1095,32 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Content Area Background 
             - Currently flat color 
             - Might make a light sketch and replace it 
-    - Main Menu 
+    - Main Menu (Completed)
         - Main Menu Background (Animated)
         - Monster Silhouette Logo 
         - Main Menu Text Button Backgrounds 
         - Main Menu Icon Buttons 
-    - App Screen 
+    - App Screen (Completed)
         - Header
         - Exit Button (Idle & Hover)
         - Background 
             - Simple Flat Color 
         - Content Area Background
             - Simple Flat Color 
-    - Profile App 
+    - Profile App (Completed)
         - Section Backgrounds (Info, Widget, Trackers, Map)
         - Icons (Calendar, Suspicion, Rapport, Spotter)
     - Icons 
         - Lock Icon
         - Profile Pics 
             - The Abyss Stares Back
-    
+            - And 
+            - At You 
+            - Golden Manager 
+            - Stare Into The Abyss
+    - All subject to changes 
 
-- Final Assets replacement in code     
+- Final Assets replacement in code
     - Updated to use Final Assets 
     - Corrected Dimensions & Positioning to match final assets
     - Screens affected: 
@@ -1151,3 +1155,41 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - Status Bar icons show condition added to show right-hand icons for `computer_ui_mini` too 
     - Changed Scrollbar & Sliders from `.svg` to `.png` to prevent `Frame()` clipping
     - Changed animated background for Main Menu from APNG to `image` with helper functions for by frame animation
+
+### Dec 5, 2026 
+
+- Final Asset Progression (Continuation)
+    - Chat App (Completed)
+        - Profile Pics (Icons)
+        - Section Backdrops (Contact Panel, Contact Button, Chat Box, Chat Box Header)
+            - Simple Flat Color
+        - Elements (Bubbles: Sent, Receive, Keyboard)
+            - Simple Flat Color
+    - Draft App (Completed)
+        - Section Backdrops (Toolbar, Settings Bar)
+            - Simple Flat Color 
+        - Tool Icons 
+            - Edit, Read, Starred (Idle & Selected)
+            - Copy & Paste, Cut, Mic, Print, Share, More, File, Gear (Idle)
+            - File Icon Background, Save Status Icon Background
+            - Save Status (Three Modes)
+    - More Reusable Icons 
+        - Auto Scroll Icons
+            - Idle & Hover versions
+            - Up & Down Icons
+
+- Final Assets replacement in code (Continuation)
+    - Updated to use Final Assets 
+    - Corrected Dimensions & Positioning to match final assets
+    - Screens affected: 
+        - `chat_app`, `chat_box`, `chat_bubble`
+        - `draft_file`, `draft_tools`
+
+- Bugs & Fixes
+    - Tooltip Style for exit button inconsistent due to special style for `profile_preview`
+        - Tooltip Style Override (`_tooltip_style_override`)
+        - Get rid of check for `chat_app` in `tooltip_hover` for style 
+        - Use `hovered` and `unhovered` inside button to override style
+
+- `draft_app` Screen Update 
+    - `draft_tools_icon` - New screen!

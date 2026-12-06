@@ -181,15 +181,75 @@ define rapport_icon = profile_app_path + "rapport_icon.svg"
 define suspicion_icon = profile_app_path + "suspicion_icon.svg"
 define wallet_tracker_spotter = profile_app_path + "wallet_tracker_spotter.svg"
 
+## Chat App 
+
+define chat_app_path = app_screen_path + "chat_app/"
+
+## Section Backgrounds 
+define chat_box_backdrop = chat_app_path + "chat_box_backdrop.svg"
+define chat_box_header_backdrop = chat_app_path + "chat_box_header.svg"
+define contact_panel_backdrop = chat_app_path + "contact_panel_backdrop.svg"
+define contact_item_backdrop = chat_app_path + "contact_item_backdrop.svg"
+
+## Additional Elements 
+define chat_bubble_sent = chat_app_path + "chat_bubble_sent.svg"
+define chat_bubble_receive = chat_app_path + "chat_bubble_receive.svg"
+define keyboard_bubble = chat_app_path + "keyboard_bubble.svg"
+define status_offline_dot = chat_app_path + "status_offline.svg"
+define status_online_dot = chat_app_path + "status_online.svg"
+
+## Draft App 
+
+define draft_app_path = app_screen_path + "draft_app/"
+
+## Section Backgrounds
+define draft_settings_bar_backdrop = draft_app_path + "draft_settings_bar_backdrop.svg"
+define draft_toolbar_backdrop = draft_app_path + "draft_toolbar_backdrop.svg"
+
+## Draft Icons
+## Text Icon Backdrops
+define file_icon_backdrop = draft_app_path + "file_icon_bg.svg"
+define save_mode_icon_backdrop = draft_app_path + "save_mode_icon_bg.svg"
+## Toolbar Icons
+define edit_icon_idle = draft_app_path + "edit_icon_idle.svg"
+define edit_icon_selected = draft_app_path + "edit_icon_selected.svg"
+define read_icon_idle = draft_app_path + "read_icon_idle.svg"
+define read_icon_selected = draft_app_path + "read_icon_selected.svg"
+define cp_icon = draft_app_path + "cp_icon.svg"
+define cut_icon = draft_app_path + "cut_icon.svg"
+define mic_icon = draft_app_path + "mic_icon.svg"
+define print_icon = draft_app_path + "print_icon.svg"
+define share_icon = draft_app_path + "share_icon.svg"
+define more_icon = draft_app_path + "more_icon.svg"
+define folder_icon = draft_app_path + "folder_icon.svg"
+## Settings Icons
+define save_status_outdated_icon = draft_app_path + "save_status_outdated_icon.svg"
+define save_status_load_icon = draft_app_path + "save_status_load_icon.svg"
+define save_status_saved_icon = draft_app_path + "save_status_saved_icon.svg"
+define starred_icon_idle = draft_app_path + "starred_icon_idle.svg"
+define starred_icon_selected = draft_app_path + "starred_icon_selected.svg"
+define gear_icon = draft_app_path + "gear_icon.svg"
+
 ## Reusable Icons 
 
 define ui_icons_path = computer_ui_path + "icons/"
 
 # Lock Icon
 define lock_icon = ui_icons_path + "lock_icon.svg"
+define lock_icon_black = ui_icons_path + "lock_icon_black.svg"
+
+# Auto Scroll Icons 
+define up_icon_idle = ui_icons_path + "up_icon_idle.svg"
+define up_icon_hover = ui_icons_path + "up_icon_hover.svg"
+define down_icon_idle = ui_icons_path + "down_icon_idle.svg"
+define down_icon_hover = ui_icons_path + "down_icon_hover.svg"
 
 # Profile Pics
 define abyss_stares_profile_pic = ui_icons_path + "abyss_stares_profile_pic.svg"
+define and_profile_pic = ui_icons_path + "and_profile_pic.svg"
+define at_you_profile_pic = ui_icons_path + "at_you_profile_pic.svg"
+define golden_manager_profile_pic = ui_icons_path + "golden_manager_profile_pic.svg"
+define stare_into_profile_pic = ui_icons_path + "stare_into_profile_pic.svg"
 
 ################################################################################
 ## Main Menu
