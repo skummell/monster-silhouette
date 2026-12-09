@@ -1282,8 +1282,11 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - Starting Screen Background 
         - Missing tail added
 
-- `app_exit` Screeen Update 
+- `app_exit` Screen Update 
     - Change `action NullAction()` to `sensitive False` on button disabled status
+
+- `wardrobe_panel` Screen Update
+    - Change content area into grid 
 
 - Bugs & Fixes
     - Tooltip hover style delay from Quick Menu to Screen (?)
@@ -1305,3 +1308,35 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Home Screen 
         - Lock Screen 
         - Loading Screen 
+
+### Dec 9, 2026 
+
+- Bugs & Fixes
+    - Changed animated sprite for Chime Door variation from APNG to `image` with by frame animation
+    - `say` screen persists on ShowHome call before first show_scene
+        - Fixes: 
+            - Engine File Modification (`00gamemenu.rpy`)
+            - Hide window (primary `say` render hide and show method)
+                - Add `_window = False` to `_home_menu` label pre-steps
+                - On `context_dynamic("_window")`
+        - Considered `ui.clear()` - Not needed
+            - Only clears layers set by `ui.layer()`
+            - `renpy.call_in_new_context()` clears layers automatically
+            
+- Final Assets replacement in code (Continuation) 
+    - Updated to use Final Assets 
+    - Corrected Dimensions & Positioning to match final assets
+    - Screens affected: 
+        - `input` 
+
+- `script.rpy` minor update
+    - `fourth_wall` New character!
+
+- Fourth Wall Dialogue implementation & visuals 
+    - Script now uses Fourth Wall character for input loop feedback
+    - `fourth_wall` - New Screen!
+        - Visuals 
+        - Handles rendering of dialogue 
+
+- Comment Docs updated for `custom_systems.rpy`
+    

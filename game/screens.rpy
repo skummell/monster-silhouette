@@ -197,6 +197,30 @@ style say_dialogue:
 
     adjust_spacing False
 
+## Fourth Wall screen ##########################################################
+##
+## Custom Say Screen for Fourth Wall
+
+screen fourth_wall(who, what): 
+    
+    frame: 
+        style "fourth_wall"
+        
+        text what id "what"
+
+style fourth_wall: 
+    background Frame(input_box, input_box_borders)
+
+    xalign 0.5
+    yalign 0.5 
+    padding input_box_pad
+
+style fourth_wall_text is default
+style fourth_wall_text: 
+    xpos 0 
+    ypos 0
+    color gui.fourth_wall_text
+
 ## Input screen ################################################################
 ##
 ## This screen is used to display renpy.input. The prompt parameter is used to
@@ -208,28 +232,75 @@ style say_dialogue:
 ## https://www.renpy.org/doc/html/screen_special.html#input
 
 screen input(prompt):
+    
     style_prefix "input"
 
-    window:
+    fixed:
 
-        vbox:
-            xanchor gui.dialogue_text_xalign
-            xpos gui.dialogue_xpos
-            xsize gui.dialogue_width
-            ypos gui.dialogue_ypos
+        ## Title / Prompt
+        frame:
 
-            text prompt style "input_prompt"
-            input id "input"
+            style "input_title"
 
-style input_prompt is default
+            text prompt
 
+        ## Input
+        frame:
+
+            style "input_content"
+
+            vbox: 
+
+                spacing 6
+
+                input id "input"
+
+                add Solid("#C8C8C8") xsize input_underline_width ysize 2
+
+    ## window:
+
+    ##    vbox:
+    ##        xanchor gui.dialogue_text_xalign
+    ##        xpos gui.dialogue_xpos
+    ##        xsize gui.dialogue_width
+    ##        ypos gui.dialogue_ypos
+
+    ##        text prompt style "input_prompt"
+    ##        input id "input"
+
+style input_text is default 
+
+style input_text: 
+    xsize input_width
+    xalign 0.5 
+
+style input_prompt is input_text
 style input_prompt:
-    xalign gui.dialogue_text_xalign
     properties gui.text_properties("input_prompt")
 
+style input is input_text
 style input:
-    xalign gui.dialogue_text_xalign
-    xmaximum gui.dialogue_width
+    color player_color
+    adjust_spacing False
+
+style input_container: 
+    xsize input_width
+    xalign 0.5
+
+style input_title is input_container
+style input_title: 
+    background Frame(input_title, input_title_borders)
+    
+    ypos input_title_ypos
+    padding input_title_pad
+
+style input_content is input_container
+style input_content: 
+    background Frame(input_box, input_title_borders)
+
+    ypos input_ypos
+    padding input_box_pad
+
 
 
 ## Choice screen ###############################################################

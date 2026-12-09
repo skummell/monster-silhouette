@@ -68,6 +68,12 @@ define gui.interface_text_color = '#000'
 define gui.fourth_wall_color = "#663535"
 define gui.fourth_wall_text = "#8B1A1A"
 
+## Character Colors 
+define player_color = "#7B231D"
+define mephisto_color = "#005AFF"
+define victor_color = "#4F8111"
+define theo_color = "#890095"
+
 # Note: Change arbritary colors "####" to use gui. defined colors in screens and script later.
 
 ## Fonts and Font Sizes ########################################################
@@ -441,6 +447,21 @@ define gui.language = "unicode"
 ################################################################################
 ## Positioning & Sizing Shared Config for Screen Styles
 ################################################################################
+
+# input : width, positioning, padding & borders
+ 
+define input_width = 658
+define input_title_ypos = 150
+define input_ypos = 460
+define input_pad_lr = 32
+
+define input_title_borders = Borders(24, 20, 24, 20)   # Frame slices (l, t, r, b)
+define input_title_pad = (input_pad_lr, 14)                      # inner padding
+
+define input_box_borders = Borders(24, 18, 24, 18)
+define input_box_pad = (input_pad_lr, 10)
+
+define input_underline_width = input_width - (input_pad_lr * 2)
 
 # quick_menu : offset, spacing, yalign
 

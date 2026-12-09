@@ -60,7 +60,9 @@ init offset = -1
 ##          change from regular script progression to a specific game mode with its own rules and conditions
 ##          
 ##          Game Modes
-##              Prep Phase - A game mode for the start of every day, before entering the main part of the day's script 
+##              Prep Phase      - A game mode for the start of every day, before entering the main part of the day's script 
+##              Lounge Arrival  - A game mode that transitions the player's arrival at the tea lounge to the main lounge narrative
+##              Lounge Event    - A game mode for narrative events that occur once seated in the tea lounge
 ##
 ##
 ## (Note: Statements are intended for usage in script files.)
@@ -104,6 +106,8 @@ init offset = -1
 ##                                           prep_phase "click_script_1" ... "click_script_n"
 ##      lounge_arrival    ""            - activates Lounge Arrival Game Mode and feeds click scripts to lounge_look scene
 ##                                        supports click_scripts but does not require them 
+##      lounge_event      ""            - activates Lounge Event Game Mode and feeds click scripts to lounge_sit scene 
+##                                        supports click_scripts but does not require them 
 ##
 ##
 ## Game System Functions: 
@@ -144,6 +148,9 @@ init offset = -1
 ##      contact_open               (contact_name)              - returns a boolean on whether the contact_name is the current active_contact or not
 ##      prep_done_condition        ()                          - returns a boolean on whether the prep phase complete conditions are met or not
 ##      lounge_seated_condition    ()                          - returns a boolean on whether the lounge arrival complete conditions are met or not
+##      computer_ui_mini_open      ()                          - returns a boolean on whether the computer_ui_mini screen is currently open on the master layer
+##      app_closed                 ()                          - returns a boolean on whether all app screens are currently closed
+##      is_computer_ui             ()                          - returns a boolean on whether any variation of the Computer UI is currently open
 ##  Game Mode System Utility Functions
 ##    Prep Phase Game Mode Utility Functions
 ##      open_wardrobe              (click_map)                 - shows wardrobe panel on scene (master layer) and sets Bedroom Button Disabler =True
@@ -151,7 +158,7 @@ init offset = -1
 ##      call_prep_script           (label)                     - calls label script in new context and sets Bedroom Button Disabler on and off
 ##      call_prep_closet_script    (label)                     - calls label script in new context and sets Closet Button Disabler on and off
 ##      get_clothing_info          (sprite_name)               - returns category and flag as clothing info for sprite_name
-##      get_same_category_clothing (sprite_name)               - returns flags for all sprite_names in the same category as sprite_name except sprite_name itself
+##      get_same_category_flags (sprite_name)                  - returns flags for all sprite_names in the same category as sprite_name except sprite_name itself
 ##      
 ##
 ## (Note: Debugger Functions are intended for usage in console.)
@@ -1605,13 +1612,37 @@ init python:
 ##      "narration 3" 
 ##      "narration 4"
 ##
-##      prep_phase "click_script_1" "click_script_2" ... "click_script_n" # Begins prep phase
-##                                                                       # Feed click scripts (labels)
-##                                                                       # Only ends at prep_done 
-##                                                                         condition = True
+##      prep_phase "click_script_1" ... "click_script_n" # Begins prep phase
+##                                                       # Feed click scripts (labels)
+##                                                       # Only ends at prep_done_condition 
+##                                                       # = True
 ##
 ##      "narration 5" # Only plays after prep phase is completed (prep_done condition = True)
 ##      "narration 6"
+##
+##      show_scene "lounge_look" # Lounge interactability off
+##
+##      "narration 1b"
+##      "narration 2b"
+##
+##
+##      lounge_arrival ""   # Begins lounge arrival transition 
+##                          # Feed click scripts (labels) - optional 
+##                          # Only ends at lounge_seated_condition
+##                          # = True 
+##                          # Switches to lounge_sit scene 
+##      
+##      "narration 1c"
+##      "narration 2c"
+##      "narration 3c"
+##      
+##      char "dialogue 1"
+##      char "dialogue 2"
+##      
+##      lounge_event ""     # Triggers lounge event based on current script conditions
+##                          # Feed click scripts (labels) - optional
+##                          # Only ends at the triggered event's last freeze condition 
+##
 
 ## Game Mode System Variables 
 
@@ -1764,6 +1795,7 @@ init python:
         # Show Lounge - Seating Down Scene again with click_map
         show_scene("lounge_sit", click_map=click_map)
 
+        # Chat Event
         if _in_chat_block: 
 
             # Freeze until Computer UI is open

@@ -40,7 +40,8 @@ define lounge_sit_backdrop = lounge_sit_path + "lounge_sit_backdrop.png"
 
 ## Foreground 
 define lounge_sit_chime_door = lounge_sit_path + "lounge_sit_chime_door.png"
-define lounge_sit_chime_door_animated = lounge_sit_path + "lounge_sit_chime_door_animated.png"
+image lounge_sit_chime_door_animated = frame_anim(lounge_sit_path + "chime_door", delay=0.2)
+
 define lounge_sit_window_1 = lounge_sit_path + "lounge_sit_window_1.png"
 define lounge_sit_window_2 = lounge_sit_path + "lounge_sit_window_2.png"
 
