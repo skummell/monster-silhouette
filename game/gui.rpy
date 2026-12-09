@@ -65,7 +65,7 @@ define gui.text_color = '#C8C8C8'
 define gui.interface_text_color = '#000'
 
 ## Fourth Wall break colors 
-define gui.fourth_wall_color = "#FF0000" # Change this to a matching background muted red or something 
+define gui.fourth_wall_color = "#663535"
 define gui.fourth_wall_text = "#8B1A1A"
 
 # Note: Change arbritary colors "####" to use gui. defined colors in screens and script later.
@@ -103,8 +103,10 @@ define gui.label_text_size = 24
 define gui.notify_text_size = 16
 
 ## The size of the game's title.
-define gui.title_text_size = 50
+define gui.title_text_size = 15
 
+## (Added) The size of the game's version
+define gui.version_text_size = 16
 
 ## Main and Game Menus #########################################################
 
@@ -814,9 +816,24 @@ define bedroom_laptop_screen_y = 232 - desk_setup_y
 
 # wardrobe_panel : panel height & width & spacing 
 
-define wardrobe_panel_width = 420 
-define wardrobe_panel_height = 320
-define wardrobe_panel_spacing = 20 
+# Sprite Sizing
+define wardrobe_cell_w = 155
+define wardrobe_cell_h_bottom = 155
+define wardrobe_cell_h_top = 210
+
+# Spacing (Padding & Gap)
+define wardrobe_panel_spacing = 15
+
+# Horizontal
+# [Padding * 2 (each side)] + [Spaces between sprites * 1 (number of sprites - 1)] + [Width of sprite * 2 (number of sprites)]
+define wardrobe_panel_width = (wardrobe_panel_spacing * 2) + (wardrobe_panel_spacing * 1) + (wardrobe_cell_w * 2)
+
+# Vertical
+# [Padding * 2 (each side)] + [Spaces between sprites * 1 (number of sprites - 1)] + [Width of Bottom + Top sprites]
+define wardrobe_panel_height = (wardrobe_panel_spacing * 2) + (wardrobe_panel_spacing * 1) + (wardrobe_cell_h_bottom + wardrobe_cell_h_top) + 60
+
+# Grid 
+define wardrobe_grid_w = wardrobe_panel_width - 2 * wardrobe_panel_spacing
 
 # lounge_look : width & height for containers
 
@@ -880,6 +897,19 @@ define lounge_sit_table_x = 349 - lounge_sit_table_assemble_x
 
 define lounge_laptop_screen_width = 190
 define lounge_laptop_screen_height = 100
+
+# Sihouette by Door
+define silhouette_by_door_width = 125 
+define silhouette_by_door_height = 325
+
+# Props 
+define drink_m_width = 55
+define drink_m_height = 70
+
+define drink_p_width = 65
+define drink_p_height = 82
+
+# Character Sprites
 
 ################################################################################
 ## Mobile devices

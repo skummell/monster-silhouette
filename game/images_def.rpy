@@ -54,6 +54,9 @@ define lounge_sit_table = lounge_sit_path + "lounge_sit_table.png"
 define lounge_sit_laptop_body = lounge_sit_path + "lounge_sit_laptop_body.png"
 define lounge_sit_laptop_screen = lounge_sit_path + "lounge_sit_laptop_screen_off.png"
 
+# Silhouette 
+define silhouette_by_door = lounge_sit_path + "mephisto_silhouette_by_lounge_door.png"
+
 ## Bedroom 
 
 define bedroom_path = background_path + "bedroom/"
@@ -163,6 +166,7 @@ define app_header_backdrop = app_screen_path + "app_header_bg.svg"
 ## Buttons
 define app_exit_idle = app_screen_path + "app_exit_idle.svg"
 define app_exit_hover = app_screen_path + "app_exit_hover.svg"
+define app_exit_insensitive = app_screen_path + "app_exit_insensitive.svg"
 
 ## Profile App 
 
@@ -193,7 +197,7 @@ define contact_item_backdrop = chat_app_path + "contact_item_backdrop.svg"
 
 ## Additional Elements 
 define chat_bubble_sent = chat_app_path + "chat_bubble_sent.svg"
-define chat_bubble_receive = chat_app_path + "chat_bubble_receive.svg"
+define chat_bubble_received = chat_app_path + "chat_bubble_receive.svg"
 define keyboard_bubble = chat_app_path + "keyboard_bubble.svg"
 define status_offline_dot = chat_app_path + "status_offline.svg"
 define status_online_dot = chat_app_path + "status_online.svg"
@@ -290,6 +294,10 @@ define dialogue_choice_hover = dialogue_path + "dialogue_choice_hover.svg"
 define chat_dialogue_choice = dialogue_path + "chat_dialogue_option.svg"
 define chat_dialogue_choice_hover = dialogue_path + "chat_dialogue_option_hover.svg"
 
+# Input
+define input_title = dialogue_path + "input_title.svg"
+define input_box = dialogue_path + "input_box.svg" 
+
 ################################################################################
 ## Quick Menu
 ################################################################################
@@ -304,11 +312,16 @@ define ui_icon_hover = quick_menu_path + "ui_icon_hover.svg"
 define back_qm_icon = quick_menu_path + "back_qm_icon.svg"
 define back_qm_icon_hover = quick_menu_path + "back_qm_icon_hover.svg"
 define back_qm_icon_insensitive = quick_menu_path + "back_qm_icon_insensitive.svg"
+
 define skip_qm_icon = quick_menu_path + "skip_qm_icon.svg"
 define skip_qm_icon_hover = quick_menu_path + "skip_qm_icon_hover.svg"
 define skip_qm_icon_insensitive = quick_menu_path + "skip_qm_icon_insensitive.svg"
+define skip_qm_icon_selected = quick_menu_path + "skip_qm_icon_selected.svg"
+
 define auto_qm_icon = quick_menu_path + "auto_qm_icon.svg"
 define auto_qm_icon_hover = quick_menu_path + "auto_qm_icon_hover.svg"
+define auto_qm_icon_insensitive = quick_menu_path + "auto_qm_icon_insensitive.svg"
+define auto_qm_icon_selected = quick_menu_path + "auto_qm_icon_selected.svg"
 
 # History, Save & Preferences Icons
 define history_qm_icon = quick_menu_path + "history_qm_icon.svg"
@@ -317,3 +330,54 @@ define save_load_qm_icon = quick_menu_path + "save_load_qm_icon.svg"
 define save_load_qm_icon_hover = quick_menu_path + "save_load_qm_icon_hover.svg"
 define preferences_qm_icon = quick_menu_path + "preferences_qm_icon.svg"
 define preferences_qm_icon_hover = quick_menu_path + "preferences_qm_icon_hover.svg"
+
+################################################################################
+## Prop Sprites
+################################################################################
+
+define prop_path = "images/prop_assets/"
+
+# Drinks 
+define drink_m1 = prop_path + "drink_m1.png"
+define drink_p1 = prop_path + "drink_p1.png"
+
+# Medical Papers 
+define ombra_hospital_appointment_page_1 = prop_path + "ombra_hospital_appointment_page_1.png"
+define ombra_hospital_appointment_page_2 = prop_path + "ombra_hospital_appointment_page_2.png"
+
+# Wooden Carvings 
+define dog_carving = prop_path + "dog_carving.png"
+
+################################################################################
+## Clothing Sprites 
+################################################################################
+
+define clothing_sprite_path = "images/clothing_sprites/"
+
+# Tops 
+define dress_shirt = clothing_sprite_path + "dress_shirt.png"
+define thin_turtle_neck = clothing_sprite_path + "thin_turtle_neck.png"
+
+# Bottoms 
+define lightweight_cargo_pants = clothing_sprite_path + "lightweight_cargo_pants.png"
+define dress_jeans = clothing_sprite_path + "dress_jeans.png"
+
+################################################################################
+## Character Sprites
+################################################################################
+
+define char_sprite_path = "images/char_sprites/"
+
+# Victor 
+image victor = char_sprite_path + "victor_default.png"
+image victor smile = char_sprite_path + "victor_smile.png"
+image victor confused = char_sprite_path + "victor_confused.png"
+image victor laugh = char_sprite_path + "victor_laugh.png"
+image victor worry = char_sprite_path + "victor_worry.png"
+
+# Mephisto
+image mephisto = char_sprite_path + "mephisto_default.png" 
+image mephisto grin = char_sprite_path + "mephisto_grin.png"
+image mephisto serious = char_sprite_path + "mephisto_serious.png"  
+image mephisto curious = char_sprite_path + "mephisto_curious.png" 
+image mephisto eerie = char_sprite_path + "mephisto_eerie.png" 

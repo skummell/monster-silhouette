@@ -270,16 +270,16 @@ style choice_frame:
     background None 
 
     xalign 0.5
-    ypos 250
+    yalign 0.5
 
 style chat_choice_frame is choice_frame: 
     background Image(chat_choices_backdrop, alpha=0.9)
     xysize(chat_choice_frame_width, chat_choice_frame_height)
-    ypos 400
+    ypos 480
     xpos 750
 
 style choice_vbox:
-    yalign 0.65
+    yalign 0.5
     xalign 0.5 
     spacing gui.choice_spacing
 
@@ -330,30 +330,50 @@ screen quick_menu():
             style "quick_menu_right"
             yalign 0.85
 
-            use qm_button(ui_icon, ui_icon_hover, ShowHome("computer_ui_menu"), "Menu")
+            use qm_button(
+                idle=ui_icon, hover=ui_icon_hover, 
+                action=ShowHome("computer_ui_menu"), tooltip="Menu"
+            )
 
         ## Back, Skip, Auto
         hbox:
             style_prefix "quick"
             style "quick_menu"
             
-            use qm_button(back_qm_icon, back_qm_icon_hover, Rollback(), "Back", back_qm_icon_insensitive)
+            use qm_button(
+                idle=back_qm_icon, hover=back_qm_icon_hover, insensitive=back_qm_icon_insensitive,
+                action=Rollback(), tooltip="Back"
+            )
             
-            use qm_button(skip_qm_icon, skip_qm_icon_hover, Skip(), "Skip", skip_qm_icon_insensitive, alternate=Skip(fast=True, confirm=True))
+            use qm_button(
+                idle=skip_qm_icon, hover=skip_qm_icon_hover, insensitive=skip_qm_icon_insensitive, selected=skip_qm_icon_selected,
+                action=Skip(), tooltip="Skip", alternate=Skip(fast=True, confirm=True)
+            )
                 
-            use qm_button(auto_qm_icon, auto_qm_icon_hover, Preference("auto-forward", "toggle"), "Auto")
+            use qm_button(
+                idle=auto_qm_icon, hover=auto_qm_icon_hover, selected=auto_qm_icon_selected,
+                action=Preference("auto-forward", "toggle"), tooltip="Auto"
+            )
             
-
         ## History, Save & Load, Preferences
         hbox:
             style_prefix "quick"
             style "quick_menu_right"
             
-            use qm_button(history_qm_icon, history_qm_icon_hover, ShowMenu('history'), "History")
+            use qm_button(
+                idle=history_qm_icon, hover=history_qm_icon_hover, 
+                action=ShowMenu('history'), tooltip="History"
+            )
 
-            use qm_button(save_load_qm_icon, save_load_qm_icon_hover, ShowMenu('save_load'), "Save & Load")
+            use qm_button(
+                idle=save_load_qm_icon, hover=save_load_qm_icon_hover, 
+                action=ShowMenu('save_load'), tooltip="Save & Load"
+            )
                 
-            use qm_button(preferences_qm_icon, preferences_qm_icon_hover, ShowMenu('preferences'), "Preferences")
+            use qm_button(
+                idle=preferences_qm_icon, hover=preferences_qm_icon_hover, 
+                action=ShowMenu('preferences'), tooltip="Preferences"
+            )
 
 ## This code ensures that the quick_menu (status_bar & freeze_hint_display) screen(s) is displayed in-game, whenever
 ## the player has not explicitly hidden the interface.
@@ -386,7 +406,7 @@ style quick_button:
 style quick_button_text:
     properties gui.text_properties("quick_button")
 
-screen qm_button(idle, hover, action, tooltip=None, insensitive=None, alternate=None): 
+screen qm_button(idle, hover, action, tooltip=None, insensitive=None, selected=None, alternate=None): 
 
     imagebutton: 
 
@@ -396,6 +416,9 @@ screen qm_button(idle, hover, action, tooltip=None, insensitive=None, alternate=
 
         if insensitive:
             insensitive insensitive
+
+        if selected: 
+            selected_idle selected
         
         if alternate: 
             action action alternate alternate
@@ -596,15 +619,7 @@ screen tooltip_hover():
     if _tooltip_style_override: 
         $ style_prefix = _tooltip_style_override
 
-    elif not renpy.get_screen("menu"):
-        if renpy.get_screen("wardrobe_panel", "master"):
-            $ style_prefix = "wardrobe_select"
-        elif renpy.get_screen("bedroom", "master"):
-            $ style_prefix = "bedroom_tooltip"
-        else:
-            $ style_prefix = "tooltip"
-
-    else:
+    else: 
         $ style_prefix = "tooltip"
     
     if tooltip: 
@@ -1105,10 +1120,12 @@ screen app_exit(id_name):
 
         hover app_exit_hover
 
+        insensitive app_exit_insensitive
+
         # Disable Button if disablers are on and screen is not Computer UI Menu
         if button_disabled(id_name):
 
-            action NullAction()
+            sensitive False 
 
         else: 
         
@@ -1122,7 +1139,6 @@ screen app_exit(id_name):
 style app_exit_button: 
     xysize(app_exit_width, app_exit_height)
     xpos 10 # Left padding
-
 
 ## Main Menu screen ############################################################
 ##
@@ -1461,13 +1477,15 @@ screen about():
 
             add Solid("#000000") xysize (config.screen_width, 2)
 
-            text _("\nYou are currently playing {b}Monster Silhouette Demo{/b} ([config.version!t]).\n")
+            text "\nYou are currently playing {b}[config.name!t] — [gui.version_title!t]{/b} {size=16}({i}[config.version!t]{/i}){/size}.\n"
 
             text _("\nMade with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n[renpy.license!t]")
 
 
 style about_label is gui_label
-style about_label_text is gui_label_text
+
+style about_label_text is gui_label_text: 
+    bold True 
 style about_text is gui_text
 
 style about_text: 
@@ -3138,7 +3156,7 @@ screen chat_box(contact):
 
         style "chat_box_header"
 
-        add "gui/placeholders/Chat Box Header.svg": 
+        add chat_box_header_backdrop: 
             xysize(chat_box_header_width, chat_box_header_height)
 
         text contact: 
@@ -3192,8 +3210,7 @@ screen chat_box(contact):
         style "chat_box_keyboard"
         clipping True
 
-        
-        add "gui/placeholders/Keyboard Bubble.svg":
+        add keyboard_bubble:
             xysize(chat_box_key_width, chat_box_key_height)
 
 # Chat Box Styles 
@@ -3234,7 +3251,7 @@ style chat_box_keyboard:
 screen chat_bubble(who, what): 
 
     $ is_sent = (who == chat_c.name)
-    $ bubble = "gui/placeholders/Chat Bubble (Sent).svg" if is_sent else "gui/placeholders/Chat Bubble (Receive).svg"
+    $ bubble = chat_bubble_sent if is_sent else chat_bubble_received
     $ bubble_text_color = "#000" if is_sent else "#C8C8C8"
     $ xalign = 1.0 if is_sent else 0
 
@@ -4165,7 +4182,7 @@ style bedroom_monitor_screen:
 ##
 ## A screen template for interactable objects in the bedroom scene.
 
-screen bedroom_interactable(sprite, xsize, ysize, xpos, ypos, xanchor=0.0, yanchor=0.0, tooltip=None, script=None, interact=None, closet_prep=False):
+screen bedroom_interactable(sprite, xsize, ysize, xpos, ypos, hover_sprite=None, xanchor=0.0, yanchor=0.0, tooltip=None, script=None, interact=None, closet_prep=False):
 
     if script: 
 
@@ -4185,6 +4202,13 @@ screen bedroom_interactable(sprite, xsize, ysize, xpos, ypos, xanchor=0.0, yanch
     imagebutton: 
 
         idle sprite 
+
+        if hover_sprite: 
+
+            hover hover_sprite
+
+        hovered SetVariable("_tooltip_style_override", "bedroom_tooltip")
+        unhovered SetVariable("_tooltip_style_override", None)
 
         xysize(xsize, ysize)
 
@@ -4216,12 +4240,9 @@ screen bedroom_interactable(sprite, xsize, ysize, xpos, ypos, xanchor=0.0, yanch
 
                 action action 
 
-# Delete later
-image wardrobe_option = Transform("gui/placeholders/Chat Bubble (Receive).svg", xsize=180, ysize=120)
-image wardrobe_option_selected = Transform("gui/placeholders/Chat Bubble (Sent).svg", xsize=180, ysize=120)
-
 ## Wardrobe Panel ##############################################################
 ##
+
 ## Panel Screen for Closet Click in Bedroom Prep Phase 
 
 screen wardrobe_panel(click_map={}): 
@@ -4229,10 +4250,10 @@ screen wardrobe_panel(click_map={}):
     modal True 
 
     # Change into hover img for each button later (with each buttons selected variable conditional)
-    $ hover_dress_shirt = "wardrobe_option" if not semiformal_top else "wardrobe_option_selected"
-    $ hover_turtle_neck = "wardrobe_option" if not contour_top else "wardrobe_option_selected"
-    $ hover_cargo_pants = "wardrobe_option" if not many_pockets else "wardrobe_option_selected"
-    $ hover_dress_jeans = "wardrobe_option" if not heavy_pants else "wardrobe_option_selected"
+    $ hover_dress_shirt = dress_shirt if not semiformal_top else "#000"
+    $ hover_turtle_neck = thin_turtle_neck if not contour_top else "#000"
+    $ hover_cargo_pants = lightweight_cargo_pants if not many_pockets else "#000"
+    $ hover_dress_jeans = dress_jeans if not heavy_pants else "#000"
 
     frame: 
         style "wardrobe_panel_frame"
@@ -4240,17 +4261,16 @@ screen wardrobe_panel(click_map={}):
         # Background 
         add "#C8C8C8":
             xysize(wardrobe_panel_width, wardrobe_panel_height)
-            xalign 0.5 
-            yalign 0.5
 
         vbox: 
 
-            hbox:
-                style "wardrobe_panel_hbox"
+            grid 2 2: 
 
-                ## Tops (Left Column)
-                vbox:
-                    style "wardrobe_panel_vbox"
+                style "wardrobe_panel_grid"
+
+                fixed: 
+
+                    style "wardrobe_panel_cell_t"
 
                     ## Top Option 1 - Dress Shirt (Semiformal)
                     if "dress_shirt" in click_map:
@@ -4259,9 +4279,14 @@ screen wardrobe_panel(click_map={}):
                         $ dress_shirt_script = None
 
                     use clothing_sprite(
-                        "dress_shirt", "wardrobe_option", hover_dress_shirt, "wardrobe_option_selected", 
-                        dress_shirt_script, tooltip_content["dress_shirt"]
+                        sprite_name="dress_shirt", 
+                        idle=dress_shirt, hover=hover_dress_shirt, selected="#C8C8C8", 
+                        script=dress_shirt_script, tooltip=tooltip_content["dress_shirt"]
                     )
+
+                fixed: 
+
+                    style "wardrobe_panel_cell_t"
 
                     ## Top Option 2 - Turtle Neck (Contour)
                     if "turtle_neck" in click_map:
@@ -4270,14 +4295,14 @@ screen wardrobe_panel(click_map={}):
                         $ turtle_neck_script = None
 
                     use clothing_sprite(
-                        "thin_turtle_neck", "wardrobe_option", hover_turtle_neck, "wardrobe_option_selected", 
-                        turtle_neck_script, tooltip_content["thin_turtle_neck"]
+                        sprite_name="thin_turtle_neck", 
+                        idle=thin_turtle_neck, hover=hover_turtle_neck, selected="#C8C8C8", 
+                        script=turtle_neck_script, tooltip=tooltip_content["thin_turtle_neck"]
                     )
-                    
+                
+                fixed: 
 
-                ## Bottoms (Right Column)
-                vbox:
-                    style "wardrobe_panel_vbox"
+                    style "wardrobe_panel_cell_b"
 
                     ## Bottom Option 1 - Cargo Pants (Many Pockets)
                     if "cargo_pants" in click_map:
@@ -4286,9 +4311,14 @@ screen wardrobe_panel(click_map={}):
                         $ cargo_pants_script = None
 
                     use clothing_sprite(
-                        "lightweight_cargo_pants", "wardrobe_option", hover_cargo_pants, "wardrobe_option_selected", 
-                        cargo_pants_script, tooltip_content["lightweight_cargo_pants"]
+                        sprite_name="lightweight_cargo_pants", 
+                        idle=lightweight_cargo_pants, hover=hover_cargo_pants, selected="#C8C8C8", 
+                        script=cargo_pants_script, tooltip=tooltip_content["lightweight_cargo_pants"]
                     )
+
+                fixed:
+
+                    style "wardrobe_panel_cell_b"
 
                     ## Bottom Option 2 - Dress Jeans (Heavy Pants)
                     if "dress_jeans" in click_map:
@@ -4297,8 +4327,9 @@ screen wardrobe_panel(click_map={}):
                         $ dress_jeans_script = None
 
                     use clothing_sprite(
-                        "dress_jeans", "wardrobe_option", hover_dress_jeans, "wardrobe_option_selected", 
-                        dress_jeans_script, tooltip_content["dress_jeans"]
+                        sprite_name="dress_jeans", 
+                        idle=dress_jeans, hover=hover_dress_jeans, selected="#C8C8C8", 
+                        script=dress_jeans_script, tooltip=tooltip_content["dress_jeans"]
                     )
 
             ## Done Button
@@ -4332,9 +4363,19 @@ style wardrobe_panel_hbox:
     # Spacing between Columns
     spacing wardrobe_panel_spacing
 
-# Wardrobe Panel Column 
-style wardrobe_panel_vbox: 
+# Wardrobe Panel Grid 
+style wardrobe_panel_grid: 
     spacing wardrobe_panel_spacing
+
+# Wardrobe Cell 
+style wardrobe_panel_cell: 
+    xsize wardrobe_cell_w
+
+style wardrobe_panel_cell_b is wardrobe_panel_cell: 
+    ysize wardrobe_cell_h_bottom 
+
+style wardrobe_panel_cell_t is wardrobe_panel_cell: 
+    ysize wardrobe_cell_h_top
 
 # Wradrobe Panel Dressed Button
 style wardrobe_panel_dressed_button: 
@@ -4346,7 +4387,7 @@ style wardrobe_panel_dressed_button:
 ## A screen that displays the wardrobe clothing sprite as a button for the player 
 ## to click on in the bedroom scene.
 
-screen clothing_sprite(sprite_name, idle_sprite, hover_sprite, selected_sprite, script, tooltip=None):
+screen clothing_sprite(sprite_name, idle, hover, selected, script, tooltip=None):
 
     $ category, flag = get_clothing_info(sprite_name)
 
@@ -4363,11 +4404,14 @@ screen clothing_sprite(sprite_name, idle_sprite, hover_sprite, selected_sprite, 
         $ action = (disable_flags, flag_selected, selected_category, call_script)
 
     imagebutton: 
-        idle idle_sprite
-        hover hover_sprite
-        selected_idle selected_sprite
+        idle idle
+        hover hover
+        selected_idle selected
 
         selected eval(flag)
+
+        hovered SetVariable("_tooltip_style_override", "wardrobe_select")
+        unhovered SetVariable("_tooltip_style_override", None)
 
         if tooltip:
             tooltip tooltip
@@ -4490,22 +4534,31 @@ screen lounge_sit(click_map={}):
             add lounge_sit_chime_door: 
                 xysize(chime_door_width, chime_door_height)
 
-        ## Windows 
         fixed: 
 
-            style "lounge_sit_window_1"
+            style "silhouette_by_door"
 
-            add lounge_sit_window_1: 
-                xysize(lounge_sit_window_1_width, lounge_sit_window_1_width_height)
-        
-        fixed: 
+            add silhouette_by_door: 
+                xysize(silhouette_by_door_width, silhouette_by_door_height)
 
-            style "lounge_sit_window_2"
+        ## Windows
+        fixed:  
 
-            add lounge_sit_window_2: 
-                xysize(lounge_sit_window_2_width, lounge_sit_window_2_width_height)
+            fixed: 
 
-        # Lounge Table 
+                style "lounge_sit_window_1"
+
+                add lounge_sit_window_1: 
+                    xysize(lounge_sit_window_1_width, lounge_sit_window_1_width_height)
+            
+            fixed: 
+
+                style "lounge_sit_window_2"
+
+                add lounge_sit_window_2: 
+                    xysize(lounge_sit_window_2_width, lounge_sit_window_2_width_height)
+
+        ## Lounge Table 
         fixed: 
 
             style "lounge_sit_table_assemble"
@@ -4539,7 +4592,26 @@ screen lounge_sit(click_map={}):
                 add lounge_sit_table: 
                     xysize(lounge_sit_table_width, lounge_sit_table_height)
 
-        # Laptop Sprite 
+        ## Drink Sprites
+        fixed: 
+            
+            # Mephisto's Drink
+            fixed:
+
+                style "lounge_sit_drink_m"
+
+                add drink_m1: 
+                    xysize(drink_m_width, drink_m_height)
+
+            # Player Character's Drink 
+            fixed: 
+
+                style "lounge_sit_drink_p"
+
+                add drink_p1: 
+                    xysize(drink_p_width, drink_p_height)
+
+        ## Laptop Sprite 
         $ laptop_interact = Function(show_scene, "computer_ui_mini")
 
         use lounge_click(
@@ -4550,7 +4622,7 @@ screen lounge_sit(click_map={}):
             interact=laptop_interact
         )
 
-        # Laptop Screen 
+        ## Laptop Screen 
         fixed: 
 
             style "lounge_laptop_screen"
@@ -4566,6 +4638,11 @@ style lounge_sit_chime_door:
 
     xysize(chime_door_width, chime_door_height)
     xpos 167
+
+style silhouette_by_door:
+    xysize(silhouette_by_door_width, silhouette_by_door_height)
+    xpos 360
+    ypos 260
 
 style lounge_sit_window_1: 
 
@@ -4604,6 +4681,16 @@ style lounge_sit_table:
     xysize(lounge_sit_table_width, lounge_sit_table_height)
     xpos lounge_sit_table_x
 
+style lounge_sit_drink_m: 
+    xysize(drink_m_width, drink_m_height)
+    xpos 500
+    ypos 519
+
+style lounge_sit_drink_p:
+    xysize(drink_p_width, drink_p_height)
+    xpos 822
+    ypos 552
+
 style lounge_laptop_screen: 
     xysize(lounge_laptop_screen_width, lounge_laptop_screen_height)
     xpos 588
@@ -4615,7 +4702,7 @@ style lounge_laptop_screen:
 ## Lounge - Looking In Scene
 ## Lounge - Seating Down Scene 
 
-screen lounge_click(sprite, xsize, ysize, xpos=0, ypos=0, xalign=None, yalign=None, xanchor=0.0, yanchor=0.0, tooltip=None, interact=None, script=None): 
+screen lounge_click(sprite, xsize, ysize, sprite_hover=None, xpos=0, ypos=0, xalign=None, yalign=None, xanchor=0.0, yanchor=0.0, tooltip=None, interact=None, script=None): 
 
     if interact: 
 
@@ -4633,6 +4720,10 @@ screen lounge_click(sprite, xsize, ysize, xpos=0, ypos=0, xalign=None, yalign=No
     imagebutton: 
 
         idle sprite 
+
+        if sprite_hover: 
+
+            hover sprite_hover
 
         xysize(xsize, ysize)
 
@@ -4675,9 +4766,6 @@ screen lounge_click(sprite, xsize, ysize, xpos=0, ypos=0, xalign=None, yalign=No
             if action: 
 
                 action action 
-
-
-
 
 ################################################################################
 ## Cosmetic Screens

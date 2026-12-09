@@ -21,13 +21,14 @@ define config.name = _("Monster Silhouette")
 ## Determines if the title given above is shown on the main menu screen. Set
 ## this to False to hide the title.
 
-define gui.show_name = False # Changed 
+define gui.show_name = True
 
 
 ## The version of the game.
 
-define config.version = "0.1-beta"
+define config.version = "0.1.0-beta"
 
+define gui.version_title = "Demo Closed Beta"
 
 ## Text that is placed on the game's about screen. Place the text between the
 ## triple-quotes, and leave a blank line between paragraphs.
@@ -42,10 +43,9 @@ Perhaps a source inspiration will come along to help you out.
 
 {size=22}{b}Official Channels{/b}{/size}
 
-{a=https://github.com/skummell/monster-silhouette}Source Code{/a}
+{a=https://github.com/skummell/monster-silhouette}Project Source Code{/a}
 
-{a=https://skummell.github.io/monster-silhouette}Source Code Documentation{/a}
-
+{a=https://skummell.github.io/monster-silhouette}Project Source Code Documentation{/a}
 
 {b}Thanks for playing!{/b}
 
@@ -56,7 +56,7 @@ Perhaps a source inspiration will come along to help you out.
 ##
 ## Overwrite Escape Key to prevent going to old broken Save Menu. 
 
-define config.game_menu_action = ShowHome("computer_ui_menu", _zorder=1)
+define config.game_menu_action = ShowHome("computer_ui_menu")
 
 ## Save Delete Key Configuration ###############################################
 ##

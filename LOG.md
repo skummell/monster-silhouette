@@ -1224,3 +1224,84 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 
 - `quick_menu` Screen Update 
     - `qm_button` - New Screen!
+
+### Dec 6-8, 2026 
+
+- Final Asset Progression (Continuation)
+    - Props 
+        - Drink Sprites 
+            - Player Character Drink 1
+            - Mephisto Drink 1
+        - Medical Paper Close Up (Page 1-2)
+        - Dog Wooden Carving 
+    - Lounge - Seating Down Additions 
+        - Silhouette By Door 
+    - Character Sprites
+        - Mephisto (5 Expressions)
+            - Default / Neutral 
+            - Grin (Amused / Interested)
+            - Subdued (Serious / Measured)
+            - Curious (Surprised / Intrigued)
+            - Eerie Smile
+        - Victor (5 Expressions)
+            - Default / Calm 
+            - Warm Smile (Pleased)
+            - Confused / Doubtful 
+            - Happy / Laughing
+            - Worried / Concerned 
+    - Clothing Sprites 
+        - Dress Shirt
+        - Thin Turtle Neck  
+        - Lightweight Cargo Pants
+        - Dress Pants
+    - Dialogue Additions 
+        - Input Title Backdrop
+        - Input Box Backdrop
+    - Quick Menu Additions 
+        - Insensitive Variation for Auto 
+        - Selected Varitaions for Auto & Skip
+    - App Screen Addition 
+        - Insensitive Variation for Exit Button
+
+- Missing Asset replacements added to code 
+    - Screens affected: 
+        - `chat_box` 
+        - `chat_bubble` 
+    - Assets added:
+        - `chat_box_header_backdrop`
+        - `keyboard_bubble`, `chat_bubble_sent`, `chat_bubble_received`
+
+- Final Assets replacement in code (Continuation)
+    - Updated to use Final Assets 
+    - Corrected Dimensions & Positioning to match final assets
+    - Screens affected: 
+        - `lounge_sit`, `wardrobe_panel`
+        - `app_exit`, `quick_menu` 
+
+- Final Asset Fixes: 
+    - Starting Screen Background 
+        - Missing tail added
+
+- `app_exit` Screeen Update 
+    - Change `action NullAction()` to `sensitive False` on button disabled status
+
+- Bugs & Fixes
+    - Tooltip hover style delay from Quick Menu to Screen (?)
+        - Occurs due to button turning `insensitive` 
+            - Thus failing to trigger `unhovered` event
+        - Buttons that turn `insensitive` while hovering them all use default style
+        - Fix: 
+            - `tooltip_hover` Screen Update 
+                - No longer detects screens to determine style 
+                - `_tooltip_style_override` or default style only 
+            - All interactables that use hover styles: 
+                - Added `hovered` and `unhovered` events
+                - Style set through `_tooltip_style_override` on `hovered`
+                - Reset in `unhovered`
+
+- Final Asset Initial Haul Completed!
+    - May still get updates & variations for assets before Public Demo Release
+    - If there's times will update with backgrounds for: 
+        - Home Screen 
+        - Lock Screen 
+        - Loading Screen 

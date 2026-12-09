@@ -57,10 +57,10 @@ default day = 1
 # Declare characters used by this game. The color argument colorizes the
 # name of the character.
 
-define m = Character("Mephisto", color="#0000ff")
+define m = Character("Mephisto", color="#005AFF")
 define t = Character("Theo", color="#890095")
-define v = Character("Victor", color="#009500")
-define c = Character("[player_name]", color="#950000")
+define v = Character("Victor", color="#4F8111")
+define c = Character("[player_name]", color="#7B231D")
 
 define chat_t = nvl_char("And")
 define chat_c = nvl_char("The Abyss Stares Back")
@@ -79,6 +79,7 @@ label start:
     # Warning Screen 
 
     # Black Screen 
+    scene black
 
     # Disable All Buttons 
     disable_all
