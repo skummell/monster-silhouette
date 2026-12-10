@@ -625,7 +625,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 ### Oct 22-24, 2026 
 
 - Debugging Prep Phase Game Mode
-    - Issues & Fixes
+    - Bugs & Fixes
         - Freeze Breaks 
             - Call Scripts in new context 
             - New issue : Closing off `wardrobe_panel` early
@@ -1400,3 +1400,55 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - New Game System Implementations Within Script !
             - Fourth Wall Character Implemented!
             - Sprite System Implemented!
+
+### Dec 10, 2026 
+
+- Narrative Script Progression 
+    - Script Files Updates (not included in Repo) - `script/demo/`
+        - `demo_interludes/`
+            - `demo_interlude2.rpy` - Updated
+            - `demo_interlude3.rpy` - Updated 
+        - `demo_choices/`
+            - `demo_early_day_only_choice.rpy` - Updated
+            - `demo_choice4.rpy` - Updated
+    - Game System Implementations Within Script
+        - New Game System Implementations Within Script !
+            - Sprite System Implemented & Updated
+
+- Sprite System Update!
+    - Character Sprite Handling
+        - Sprite image name convention: 
+            - Character tagging: character_name + "_sprite"
+            - Emotion tagging: 
+                - Emotional descriptor : char_tag descriptor
+                - Default sprite : char_tag default
+            - Example: 
+                - `image victor_sprite default` - Default
+                - `image mephisto_sprite grin` - Grin as descriptor
+        - If no descriptor specified or invalid uses: `char_tag default`
+        - Automatic positioning
+        - Persistence storage
+    - New Variables! 
+        - `sprite_character` - Dictionary for persistent character sprites
+        - `sprite_pos_order` - Dictionary mapping positioning order for auto positioning
+        - `sprite_pos_xpos` - Dictionary mapping `pos` values to `xalign`
+        - `_sprite_transform` - Transform for sprite positioning
+    - New Functions!
+        - `_snapshot_persistent` - Stores persistent character sprite info in `sprite_character`
+        - `_next_sprite_position` - Determines next available sprite position when `pos` on auto
+        - `_sprite_tag` - Attaches `_sprite` suffix to `tag` if it doesn't already have it
+    - New Statements!
+        - `show_char` - Show character sprites & manage positioning and persistentance
+            - Automatic positioning in order if no `pos` specified
+            - Registers `persistent=True` sprites in `sprite_character`
+            - Shows character sprite at `pos` in `master` layer as normal
+        - `hide_char` - Hide character sprites & clear persistence
+            - Clears character sprite from persistentance list `sprite_character`
+            - Hides character sprite 
+
+- Scene System Update!
+    - Integrate Sprite System into Scene System 
+    - `show_scene` - Updated function
+        - Restores persistent sprites in `sprite_character`
+        - Except when on a `is_computer_ui` screen 
+

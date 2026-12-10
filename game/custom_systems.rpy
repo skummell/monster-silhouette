@@ -659,8 +659,16 @@ init python:
     ## Acts like a classic scene and clears master layer to replace 
     ## previous scenes and prevent endless stacking
     def show_scene(screen_name, **kwargs):
+        snapshot = _snapshot_persistent()
         renpy.scene(layer="master") # Clear Layer
         renpy.show_screen(screen_name, _layer="master", **kwargs) 
+
+        if not is_computer_ui(): 
+            for tag, s in snapshot.items(): 
+                renpy.show(
+                    " ".join((tag,) + s["attributes"]), 
+                    at_list=[_sprite_transform(s["pos"])]
+                )
 
     ## Show a screen above the current scene on the scene (master) layer
     ## and below the dialogue (say screen, which is on a layer above scene)
@@ -742,6 +750,25 @@ define sprite_variants = {
 default bedroom_bookshelf_drawers = sprite_variants["bedroom_bookshelf_drawers"]["default"]
 default lounge_sit_chime_door = sprite_variants["lounge_sit_chime_door"]["default"]
 
+## Persistent Character Sprites 
+## key: image tag, value: {"attributes": tuple, "pos": str}
+default sprite_character = {}
+
+## Position slot order for auto-assignment
+define sprite_pos_order = ["left", "right", "middle"]
+
+## Position to xalign mapping 
+define sprite_pos_xpos = { 
+    "left": 0, 
+    "middle": 0.5, 
+    "right": 1.0,
+}
+
+# Transform
+transform _sprite_transform(pos): 
+    xalign sprite_pos_xpos[pos]
+    yalign 1.0 
+
 ## Sprite System Statements 
 python early: 
 
@@ -792,6 +819,52 @@ python early:
         execute=execute_set_sprite,
     )
 
+    ## show_char "tag" "attr1" "attr2" persistent False position "left"
+    def parse_show_char(lex):
+        tag = lex.string()
+        attrs = []
+        persistent = True
+        pos = None
+
+        while not lex.eol():
+            try:
+                attrs.append(lex.string())
+            except:
+                key = lex.name()
+                if key == "persistent":
+                    persistent = lex.name() == "True"
+                elif key == "position":
+                    pos = lex.string()
+                else:
+                    lex.error(f"show_char: unknown keyword '{key}'")
+
+        return (tag, attrs, persistent, pos)
+    
+    def execute_show_char(info): 
+        tag, attrs, persistent, pos = info 
+        show_char(tag, *attrs, persistent=persistent, pos=pos)
+
+    renpy.register_statement( 
+        name="show_char", 
+        parse=parse_show_char, 
+        execute=execute_show_char
+    )
+
+    ## hide_char "tag"
+    def parse_hide_char(lex): 
+        tag = lex.string() 
+        lex.eol() 
+        return tag 
+
+    def execute_hide_char(tag): 
+        hide_char(tag)
+
+    renpy.register_statement( 
+        name="hide_char", 
+        parse=parse_hide_char, 
+        execute=execute_hide_char
+    )
+
 ## Sprite System Functions 
 init python: 
 
@@ -830,6 +903,79 @@ init python:
 
         # Set sprite_name current variation sprite 
         setattr(store, sprite_name, value)
+
+    ## Snapshot persistent sprites 
+    def _snapshot_persistent(): 
+        snapshot = {}
+        
+        for tag, state in sprite_character.items(): 
+
+            if renpy.showing(tag): 
+                state["attributes"] = tuple(renpy.get_attributes(tag) or state["attributes"])
+
+            snapshot[tag] = { 
+                "attributes": state["attributes"], 
+                "pos": state["pos"], 
+            }
+
+        return snapshot
+
+    ## Next available position slot 
+    def _next_sprite_position(): 
+        occupied = {state["pos"] for state in sprite_character.values()}
+
+        for pos in sprite_pos_order: 
+            if pos not in occupied: 
+                return pos
+
+        return sprite_pos_order[-1]
+
+    ## Put _sprite suffix if missing 
+    def _sprite_tag(tag): 
+        if not tag.endswith("_sprite"): 
+            tag = tag + "_sprite"
+
+        return tag 
+
+    ## Show a character sprite (and register if persistent)
+    def show_char(tag, *attrs, persistent=True, pos=None): 
+
+        tag = _sprite_tag(tag)
+
+        if pos is None: 
+            if tag in sprite_character: 
+                pos = sprite_character[tag]["pos"]
+
+            else: 
+                pos = _next_sprite_position()
+        
+        if not attrs: 
+            attrs = ("default",)
+
+        if persistent: 
+            sprite_character[tag] = {
+                "attributes": tuple(attrs), 
+                "pos": pos, 
+            }
+
+        else: 
+            sprite_character.pop(tag, None)
+
+        renpy.show(
+            " ".join((tag,) + attrs), 
+            at_list=[_sprite_transform(pos)]
+        )
+
+    ## Hide a character sprite and unregister it 
+    def hide_char(tag): 
+        
+        tag = _sprite_tag(tag)
+
+        sprite_character.pop(tag, None)
+
+        if renpy.showing(tag): 
+            renpy.hide(tag)
+        
 
 ################################################################################
 ## Button Disabler System ######################################################

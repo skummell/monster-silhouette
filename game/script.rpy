@@ -57,9 +57,9 @@ default day = 1
 # Declare characters used by this game. The color argument colorizes the
 # name of the character.
 
-define m = Character("Mephisto", color=mephisto_color)
+define m = Character("Mephisto", color=mephisto_color, image="mephisto_sprite")
 define t = Character("Theo", color=theo_color)
-define v = Character("Victor", color=victor_color, image="victor")
+define v = Character("Victor", color=victor_color, image="victor_sprite")
 define c = Character("[player_name]", color=player_color)
 
 define chat_t = nvl_char("And")
