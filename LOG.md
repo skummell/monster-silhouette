@@ -955,7 +955,6 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Loung Arrival Game Mode Updated 
             - `click_map` support
             - Now shows `lounge_sit` after freeze ends
-            
         - Lounge Event Game Mode - New Game Mode!
             - 1. Enable Lounge Clicks 
             - 2. Open `lounge_sit` scene with optional `click_map`
@@ -1322,21 +1321,82 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Considered `ui.clear()` - Not needed
             - Only clears layers set by `ui.layer()`
             - `renpy.call_in_new_context()` clears layers automatically
-            
-- Final Assets replacement in code (Continuation) 
-    - Updated to use Final Assets 
-    - Corrected Dimensions & Positioning to match final assets
-    - Screens affected: 
-        - `input` 
+    - Animation jumps to last frame with `set_sprite` 
+        - `st` driven Animation fails to reset across displayable swaps
+        - Fresh instances inherit accumulated `st` from render node
+        - Affected: 
+            - `helpers.rpy`
+                - `frame_anim` - Updated function 
+                - `_FrameAnimator` - New Class!
+            - Sprite System
+                - `set_sprite` - Updated function
+        - Fixes: 
+            - `Animation` → `Transform` - bypasses `st`
+            - Track time via `time.time()` with `birth` on the instance
+            - Factory refresh to create fresh animation per `set_sprite`
+                - `lounge_sit_chime_door_animated`: 
+                    - `image` → function that returns `frame_anim`
+            - `set_sprite` invokes callable variants
+            - Guarded `prediction`
+            - New Bug: Pickling Error
+                - Fixes: 
+                    - Make `frame_anim` return global `class` on `Transform`
+                        - Class instance is picklable
+                        - Preserves state in class instance
 
-- `script.rpy` minor update
-    - `fourth_wall` New character!
-
-- Fourth Wall Dialogue implementation & visuals 
-    - Script now uses Fourth Wall character for input loop feedback
+- Fourth Wall Implementation
+    - Dialogue Implementation
+    - `script.rpy` minor update
+        - `fourth_wall` - New character!
     - `fourth_wall` - New Screen!
         - Visuals 
         - Handles rendering of dialogue 
 
-- Comment Docs updated for `custom_systems.rpy`
-    
+- `wardrobe_panel` screen update 
+    - Fixed up style to fit and adapt to sprites better 
+    - `wardrobe_item` - New Screen! 
+
+- Major File Update: `custom_systems.rpy`
+    - Comment Docs updated
+    - New Functions! 
+        - `show_sprite(sprite_name)`
+        - `hide_sprite(sprite_name)`
+        - `set_sprite(sprite_name, variant=None)`
+    - New Statements!
+        - All Sprite System Custom Statements (Check below ↓)
+
+- Sprite System 
+    - Sprite Management for sprites embedded in interactable scenes 
+    - Handle Visibility and Sprite Variants
+    - Variables: 
+        - `sprite_status` - Dictionary for elegible sprites with visibility boolean
+        - `sprite_variants` - Dictionary for elegible sprites mapped variant names to their image definitions
+        - `bedroom_bookshelf_drawers` - Current variant for Bookshelf Drawers sprite in Bedroom
+        - `lounge_sit_chime_door` - Current variant for Chime Door sprite in Lounge Sit
+    - Custom Statements:
+        - `show_sprite "sprite_name`
+        - `hide_sprite "sprite_name`
+        - `set_sprite "sprite_name" "variant"`
+
+- Updated Final Assets
+    - Thin Turtle Neck sprite replacement 
+        - Sprite didn't match script description 
+        - Old sprite saved for future wardrobe expansion
+
+- Final Assets replacement in code (Continuation) 
+    - Updated to use Final Assets 
+    - Corrected Dimensions & Positioning to match final assets
+    - Implemented Sprite System
+    - Screens affected: 
+        - `input`
+        - `bedroom_bookshelf`, `lounge_sit` 
+
+- Narrative Script Progression 
+    - Script Files Updates (not included in Repo) - `script/demo/`
+        - `demo_intro.rpy` - Now uses Fourth Wall character for input loop feedback
+        - `demo_interludes/`
+            - `demo_interlude1.rpy` - Updated logical freeze order
+    - Game System Implementations Within Script
+        - New Game System Implementations Within Script !
+            - Fourth Wall Character Implemented!
+            - Sprite System Implemented!

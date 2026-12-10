@@ -764,6 +764,7 @@ style wardrobe_select_text is tooltip_text:
     xalign 0.0
     yalign 1.0
     textalign 0.0
+    bold False
     layout "tex"
 
 # Draft Tooltip 
@@ -4030,11 +4031,13 @@ screen bedroom_bookshelf(click_map={}):
                     xysize(book_stack_width, book_stack_height)
 
             # Medical Paper 
-            fixed: 
-                style "bedroom_medical_paper"
+            if sprite_status["bedroom_medical_paper"]: 
 
-                add bedroom_medical_paper: 
-                    xysize(medical_paper_width, medical_paper_height)
+                fixed: 
+                    style "bedroom_medical_paper"
+
+                    add bedroom_medical_paper: 
+                        xysize(medical_paper_width, medical_paper_height)
 
             # Top Shelf (Row of Books)
             fixed: 
@@ -4313,18 +4316,17 @@ screen bedroom_interactable(sprite, xsize, ysize, xpos, ypos, hover_sprite=None,
 
 ## Wardrobe Panel ##############################################################
 ##
-
+##
 ## Panel Screen for Closet Click in Bedroom Prep Phase 
 
 screen wardrobe_panel(click_map={}): 
 
     modal True 
 
-    # Change into hover img for each button later (with each buttons selected variable conditional)
-    $ hover_dress_shirt = dress_shirt if not semiformal_top else "#000"
-    $ hover_turtle_neck = thin_turtle_neck if not contour_top else "#000"
-    $ hover_cargo_pants = lightweight_cargo_pants if not many_pockets else "#000"
-    $ hover_dress_jeans = dress_jeans if not heavy_pants else "#000"
+    $ dress_shirt_script = click_map["dress_shirt"] if "dress_shirt" in click_map else None
+    $ turtle_neck_script = click_map["turtle_neck"] if "turtle_neck" in click_map else None
+    $ cargo_pants_script = click_map["cargo_pants"] if "cargo_pants" in click_map else None 
+    $ dress_jeans_script = click_map["dress_jeans"] if "dress_jeans" in click_map else None
 
     frame: 
         style "wardrobe_panel_frame"
@@ -4333,87 +4335,50 @@ screen wardrobe_panel(click_map={}):
         add "#C8C8C8":
             xysize(wardrobe_panel_width, wardrobe_panel_height)
 
-        vbox: 
+        grid 2 2: 
 
-            grid 2 2: 
+            style "wardrobe_panel_grid"
 
-                style "wardrobe_panel_grid"
+            ## First Row (Tops)
 
-                fixed: 
+            ## Top Option 1 - Dress Shirt (Semiformal)
+            use wardrobe_item(
+                sprite_name="dress_shirt", top=True, 
+                script=dress_shirt_script
+            )
 
-                    style "wardrobe_panel_cell_t"
+            ## Top Option 2 - Turtle Neck (Contour)
+            use wardrobe_item(
+                sprite_name="thin_turtle_neck", top=True, 
+                script=turtle_neck_script
+            )
 
-                    ## Top Option 1 - Dress Shirt (Semiformal)
-                    if "dress_shirt" in click_map:
-                        $ dress_shirt_script = click_map["dress_shirt"]
-                    else: 
-                        $ dress_shirt_script = None
+            ## Second Row (Bottoms)
 
-                    use clothing_sprite(
-                        sprite_name="dress_shirt", 
-                        idle=dress_shirt, hover=hover_dress_shirt, selected="#C8C8C8", 
-                        script=dress_shirt_script, tooltip=tooltip_content["dress_shirt"]
-                    )
+            ## Bottom Option 1 - Cargo Pants (Many Pockets)
+            use wardrobe_item(
+                sprite_name="lightweight_cargo_pants", top=False, 
+                script=cargo_pants_script
+            )
 
-                fixed: 
+            ## Bottom Option 2 - Dress Jeans (Heavy Pants)
+            use wardrobe_item(
+                sprite_name="dress_jeans", top=False, 
+                script=dress_jeans_script
+            )
 
-                    style "wardrobe_panel_cell_t"
+        ## Done Button
+        textbutton "Dressed":
+            style "wardrobe_panel_dressed_button"
 
-                    ## Top Option 2 - Turtle Neck (Contour)
-                    if "turtle_neck" in click_map:
-                        $ turtle_neck_script = click_map["turtle_neck"]
-                    else: 
-                        $ turtle_neck_script = None
+            sensitive (top_selected and bottom_selected)
 
-                    use clothing_sprite(
-                        sprite_name="thin_turtle_neck", 
-                        idle=thin_turtle_neck, hover=hover_turtle_neck, selected="#C8C8C8", 
-                        script=turtle_neck_script, tooltip=tooltip_content["thin_turtle_neck"]
-                    )
+            if button_disabled("closet_busy"): 
+                action NullAction()
                 
-                fixed: 
-
-                    style "wardrobe_panel_cell_b"
-
-                    ## Bottom Option 1 - Cargo Pants (Many Pockets)
-                    if "cargo_pants" in click_map:
-                        $ cargo_pants_script = click_map["cargo_pants"]
-                    else:
-                        $ cargo_pants_script = None
-
-                    use clothing_sprite(
-                        sprite_name="lightweight_cargo_pants", 
-                        idle=lightweight_cargo_pants, hover=hover_cargo_pants, selected="#C8C8C8", 
-                        script=cargo_pants_script, tooltip=tooltip_content["lightweight_cargo_pants"]
-                    )
-
-                fixed:
-
-                    style "wardrobe_panel_cell_b"
-
-                    ## Bottom Option 2 - Dress Jeans (Heavy Pants)
-                    if "dress_jeans" in click_map:
-                        $ dress_jeans_script = click_map["dress_jeans"]
-                    else:
-                        $ dress_jeans_script = None
-
-                    use clothing_sprite(
-                        sprite_name="dress_jeans", 
-                        idle=dress_jeans, hover=hover_dress_jeans, selected="#C8C8C8", 
-                        script=dress_jeans_script, tooltip=tooltip_content["dress_jeans"]
-                    )
-
-            ## Done Button
-            textbutton "Dressed":
-                style "wardrobe_panel_dressed_button"
-                sensitive (top_selected and bottom_selected)
-
-                if button_disabled("closet_busy"): 
-                    action NullAction()
-                
-                else:
-                    if "dressed" in click_map:
-                        action (SetVariable("closet_clicked", True), Function(close_wardrobe), Function(call_prep_script, click_map["dressed"]))
+            else:
+                if "dressed" in click_map:
+                    action (SetVariable("closet_clicked", True), Function(close_wardrobe), Function(call_prep_script, click_map["dressed"]))
 
 # Wardrobe Panel Styles 
 
@@ -4421,44 +4386,73 @@ screen wardrobe_panel(click_map={}):
 style wardrobe_panel_frame is clipped
 style wardrobe_panel_frame: 
     xysize(wardrobe_panel_width, wardrobe_panel_height)
-    # Center 
+    # Center Horizontally
     xalign 0.5
-    yalign 0.5
-    padding(wardrobe_panel_spacing, wardrobe_panel_spacing)
+    yalign 0.15
     background None
-
-# Wardrobe Panel Content Container 
-style wardrobe_panel_hbox is clipped
-style wardrobe_panel_hbox: 
-    xysize(380, 260)
-    # Spacing between Columns
-    spacing wardrobe_panel_spacing
 
 # Wardrobe Panel Grid 
 style wardrobe_panel_grid: 
-    spacing wardrobe_panel_spacing
-
-# Wardrobe Cell 
-style wardrobe_panel_cell: 
-    xsize wardrobe_cell_w
-
-style wardrobe_panel_cell_b is wardrobe_panel_cell: 
-    ysize wardrobe_cell_h_bottom 
-
-style wardrobe_panel_cell_t is wardrobe_panel_cell: 
-    ysize wardrobe_cell_h_top
+    xysize(wardrobe_grid_w, wardrobe_grid_h)
+    # Center Horizontally
+    xalign 0.5
+    yalign 0.2
+    xspacing wardrobe_panel_spacing
+    yspacing -(wardrobe_panel_spacing * 2)
 
 # Wradrobe Panel Dressed Button
 style wardrobe_panel_dressed_button: 
     # Push to bottom
     yalign 1.0
 
+## Wardrobe Item #############################################################
+##
+## A screen that displays the wardrobe clothing sprite as cell with an interactable
+## button through clothing_sprite
+
+screen wardrobe_item(sprite_name, script, top=True): 
+
+    # Grab sprite image definitions
+    $ idle = getattr(store, sprite_name)
+    # $ hover = getattr(store, sprite_name + "_hover")
+    # $ selected = getattr(store, sprite_name + "_selected")
+
+    fixed: 
+
+        if top: 
+            style "wardrobe_panel_cell_t" 
+        
+        else: 
+            style "wardrobe_panel_cell_b"
+
+        use clothing_sprite( 
+            sprite_name=sprite_name, top=top,
+            idle=idle, hover="#000", selected="#C8C8C8",
+            script=script, tooltip=tooltip_content[sprite_name]
+        )
+
+# Wardrobe Item Styles 
+
+# Wardrobe Cell 
+style wardrobe_panel_cell: 
+    xsize wardrobe_cell_w
+
+# Bottoms Cell
+style wardrobe_panel_cell_b is wardrobe_panel_cell
+style wardrobe_panel_cell_b: 
+    ysize wardrobe_cell_h_bottom 
+
+# Tops Cell
+style wardrobe_panel_cell_t is wardrobe_panel_cell
+style wardrobe_panel_cell_t: 
+    ysize wardrobe_cell_h_top
+
 ## Clothing Sprite #############################################################
 ##
 ## A screen that displays the wardrobe clothing sprite as a button for the player 
 ## to click on in the bedroom scene.
 
-screen clothing_sprite(sprite_name, idle, hover, selected, script, tooltip=None):
+screen clothing_sprite(sprite_name, idle, hover, selected, script, top=True, tooltip=None):
 
     $ category, flag = get_clothing_info(sprite_name)
 
@@ -4478,6 +4472,13 @@ screen clothing_sprite(sprite_name, idle, hover, selected, script, tooltip=None)
         idle idle
         hover hover
         selected_idle selected
+
+        xsize wardrobe_cell_w
+
+        if top: 
+            ysize wardrobe_cell_h_top
+        else: 
+            ysize wardrobe_cell_h_bottom
 
         selected eval(flag)
 
@@ -4605,12 +4606,15 @@ screen lounge_sit(click_map={}):
             add lounge_sit_chime_door: 
                 xysize(chime_door_width, chime_door_height)
 
-        fixed: 
+        ## Silhouette By Door
+        if sprite_status["lounge_sit_silhouette_by_door"]:
+            
+            fixed: 
 
-            style "silhouette_by_door"
+                style "silhouette_by_door"
 
-            add silhouette_by_door: 
-                xysize(silhouette_by_door_width, silhouette_by_door_height)
+                add silhouette_by_door: 
+                    xysize(silhouette_by_door_width, silhouette_by_door_height)
 
         ## Windows
         fixed:  
@@ -4667,20 +4671,24 @@ screen lounge_sit(click_map={}):
         fixed: 
             
             # Mephisto's Drink
-            fixed:
+            if sprite_status["lounge_sit_drink_m"]:
 
-                style "lounge_sit_drink_m"
+                fixed:
 
-                add drink_m1: 
-                    xysize(drink_m_width, drink_m_height)
+                    style "lounge_sit_drink_m"
+
+                    add drink_m1: 
+                        xysize(drink_m_width, drink_m_height)
 
             # Player Character's Drink 
-            fixed: 
+            if sprite_status["lounge_sit_drink_p"]:
+                
+                fixed: 
 
-                style "lounge_sit_drink_p"
+                    style "lounge_sit_drink_p"
 
-                add drink_p1: 
-                    xysize(drink_p_width, drink_p_height)
+                    add drink_p1: 
+                        xysize(drink_p_width, drink_p_height)
 
         ## Laptop Sprite 
         $ laptop_interact = Function(show_scene, "computer_ui_mini")

@@ -839,22 +839,23 @@ define bedroom_laptop_screen_y = 232 - desk_setup_y
 
 # Sprite Sizing
 define wardrobe_cell_w = 155
-define wardrobe_cell_h_bottom = 155
-define wardrobe_cell_h_top = 210
+define wardrobe_cell_h_bottom = 210
+define wardrobe_cell_h_top = 155
 
 # Spacing (Padding & Gap)
 define wardrobe_panel_spacing = 15
 
 # Horizontal
-# [Padding * 2 (each side)] + [Spaces between sprites * 1 (number of sprites - 1)] + [Width of sprite * 2 (number of sprites)]
+# [Padding * 2 (each side)] + [Spaces between sprites * 1 (number of sprites in row - 1)] + [Width of sprite * 2 (number of sprites)]
 define wardrobe_panel_width = (wardrobe_panel_spacing * 2) + (wardrobe_panel_spacing * 1) + (wardrobe_cell_w * 2)
 
 # Vertical
-# [Padding * 2 (each side)] + [Spaces between sprites * 1 (number of sprites - 1)] + [Width of Bottom + Top sprites]
-define wardrobe_panel_height = (wardrobe_panel_spacing * 2) + (wardrobe_panel_spacing * 1) + (wardrobe_cell_h_bottom + wardrobe_cell_h_top) + 60
+# [Padding * 2 (each side)] + [Spaces between sprites * 1 (number of sprites in column - 1)] + [Height of Bottom + Top sprites] + [Space for Dressed Button]
+define wardrobe_panel_height = (wardrobe_panel_spacing * 2) + (wardrobe_panel_spacing * 1) + (wardrobe_cell_h_bottom + wardrobe_cell_h_top) + 20
 
 # Grid 
-define wardrobe_grid_w = wardrobe_panel_width - 2 * wardrobe_panel_spacing
+define wardrobe_grid_w = wardrobe_panel_width - (wardrobe_panel_spacing)
+define wardrobe_grid_h = wardrobe_panel_height - (wardrobe_panel_spacing)
 
 # lounge_look : width & height for containers
 

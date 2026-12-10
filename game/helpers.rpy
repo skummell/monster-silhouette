@@ -21,6 +21,7 @@ init python:
 init python:
     import os
     import re
+    import time
 
     def scan_frames(folder, prefix="frame_", extension=".png"):
         """
@@ -58,16 +59,44 @@ init python:
         found.sort()  # sort by the captured integer, not by string
         return ["%s/%s" % (folder_rel, name) for _, name in found]
 
-    def frame_anim(frames_or_folder, delay=1.0, loop=False,
-                   prefix="frame_", extension=".png"):
-        """
-        frames_or_folder : either a folder path (string) relative to game/
-                        — auto-scanned via scan_frames()
-                        — or a pre-built list of frame paths.
-        delay  : seconds between frames (float, or list matching len(frames)).
-        loop   : if False (default), stops on the last frame.
-        prefix, extension : forwarded to scan_frames() when a folder is passed.
-        """
+    # Picklable class at the global scope
+    class _FrameAnimator:
+        def __init__(self, images, delays, total_time, loop):
+            self.images = images
+            self.delays = delays
+            self.total_time = total_time
+            self.loop = loop
+            self.birth = None
+
+        def __call__(self, trans, st, at):
+            if renpy.predicting():
+                trans.child = self.images[0]
+                return 0.0
+
+            if self.birth is None:
+                self.birth = time.time()
+
+            local_st = time.time() - self.birth
+            t = (local_st % self.total_time) if self.loop else min(local_st, self.total_time - 0.001)
+
+            # Find the current frame index
+            elapsed = 0.0
+            idx = len(self.images) - 1
+            for i, d in enumerate(self.delays):
+                if t < elapsed + d:
+                    idx = i
+                    break
+                elapsed += d
+
+            trans.child = self.images[idx]
+
+            # Return time until next frame
+            if self.loop or local_st < self.total_time:
+                return max(0.016, (elapsed + self.delays[idx]) - local_st)
+            return None
+
+    # Factory function
+    def frame_anim(frames_or_folder, delay=1.0, loop=False, prefix="frame_", extension=".png"):
         if isinstance(frames_or_folder, str):
             frames = scan_frames(frames_or_folder, prefix=prefix, extension=extension)
         else:
@@ -78,17 +107,10 @@ init python:
         else:
             delays = [float(d) for d in delay]
             if len(delays) != len(frames):
-                raise ValueError(
-                    "Per-frame delay list must match the number of frames "
-                    "(got %d delays for %d frames)." % (len(delays), len(frames))
-                )
+                raise ValueError(f"Got {len(delays)} delays for {len(frames)} frames.")
 
-        args = []
-        for f, d in zip(frames, delays):
-            args.append(f)
-            args.append(d)
+        total_time = sum(delays)
+        images = [renpy.display.im.Image(f) for f in frames]
 
-        if not loop:
-            args.pop()  # odd arg count → Animation stops on the last image
-
-        return Animation(*args)
+        # Returns a Transform using the picklable class instance
+        return Transform(function=_FrameAnimator(images, delays, total_time, loop))

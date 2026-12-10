@@ -59,7 +59,7 @@ default day = 1
 
 define m = Character("Mephisto", color=mephisto_color)
 define t = Character("Theo", color=theo_color)
-define v = Character("Victor", color=victor_color)
+define v = Character("Victor", color=victor_color, image="victor")
 define c = Character("[player_name]", color=player_color)
 
 define chat_t = nvl_char("And")

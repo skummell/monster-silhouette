@@ -29,6 +29,18 @@ init offset = -1
 ##      Scene System
 ##          make use of screens as scenes
 ##
+##      Sprite System 
+##          manange screen embedded sprites through conditionals and variations
+##          
+##          Show/Hide Sprites 
+##              Toggle visibility of sprites 
+##              Refer to 'sprite_status' dict for valid sprites and visibility values
+##
+##          Variant Sprites 
+##              Change sprite from one variation to another 
+##              Refer to 'sprite_variants' dict for valid sprites
+##              Each sprite has a variable for current variant (matches keys of dict)
+##
 ##      Button Disabler System 
 ##          disable button functionality
 ##              Valid Button IDs includes all buttons that can be disabled
@@ -65,6 +77,7 @@ init offset = -1
 ##              Lounge Event    - A game mode for narrative events that occur once seated in the tea lounge
 ##
 ##
+##
 ## (Note: Statements are intended for usage in script files.)
 ##
 ## List of Statements currently registered: 
@@ -87,6 +100,13 @@ init offset = -1
 ##      show_notif       "notif_screen" - show a notification screen on the scene layer (above current scene or show_scene)
 ##                                        supports kwargs 
 ##                                           show_notif "notif_screen" kwarg "value"
+##  Sprite System Statements 
+##      show_sprite     "sprite_name"   - show a show/hide sprite 
+##      hide_sprite     "sprite_name"   - hide a show/hide sprite
+##      set_sprite      "sprite_name"   - set a variant sprite's image 
+##                                        variant defaults to "default"
+##                                        match a variant from sprite_variants for successful swap
+##                                           set_sprite "sprite_name" "variant"
 ##  Button Disabler System Statements
 ##      disable_global                  - disable ALL buttons (that can be disabled) with global disabler override 
 ##      enable_global                   - disable global disabler (button status now dependent on button type and id disablers)
@@ -136,6 +156,14 @@ init offset = -1
 ##      show_notif                 (screen_name, **kwargs)     - show a notif screen on scene (master layer) on top of current scene 
 ##                                                               input validation with valid_notif_screens 
 ##                                                               if notif_screen is already showing hides it first 
+##  Sprite System Utility Functions 
+##      show_sprite                (sprite_name)               - set a show/hide sprite visibility flag to show 
+##                                                               input validation with sprite_status
+##      hide_sprite                (sprite_name)               - set a show/hide sprite visibility flag to hide 
+##                                                               input validation with sprite_status
+##      set_sprite                 (sprite_name, variant=None) - set a variant sprite's image
+##                                                               input validation with sprite_variants
+##                                                               uses default at no or invalid variant
 ##  Button Disabler System Utility Functions 
 ##      button_disabled            (button=None, report=False) - returns a boolean on whether buttons are globally disabled, 
 ##                                                               a specific button type is disabled or 
@@ -664,6 +692,146 @@ init python:
         renpy.show_screen(screen_name, _layer="master", **kwargs) 
 
 ################################################################################
+## Sprite System ###############################################################
+## 
+## Manage screen imbedded sprites that are only conditionally present or 
+## that have visual variations 
+## 
+## Usage Format: 
+##      
+##      set_sprite "lounge_sit_chime_door" "animated" # Changes chime_door to animated version
+##                                                      in Lounge - Seating Down
+##      
+##      "narration 1"
+##      "narration 2"
+##
+##      show_sprite "lounge_sit_drink_m" # Shows Mephisto's Drink in Lounge - Seating Down
+##
+##      "narration 3"
+##
+##      m "dialogue 1"
+##      m "dialogue 2"
+##
+##      hide_sprite "lounge_sit_drink_m" # Hides Mephisto's Drink
+##
+
+## Sprite System Variables 
+
+## Show / Hide Sprite State 
+default sprite_status = { 
+    "bedroom_medical_paper": False, 
+    "lounge_sit_drink_m": False, 
+    "lounge_sit_drink_p": False,
+    "lounge_sit_silhouette_by_door": False,
+}
+
+## Variant Sprite Variation Mapping 
+define sprite_variants = {
+    "bedroom_bookshelf_drawers": { 
+        "default": bedroom_bookshelf_drawers_def, 
+        "open": bedroom_bookshelf_drawers_a, 
+    }, 
+
+    "lounge_sit_chime_door": { 
+        "default": lounge_sit_chime_door_static, 
+        "animated": lounge_sit_chime_door_animated,
+    },
+}
+
+## Current Variant Sprite 
+default bedroom_bookshelf_drawers = sprite_variants["bedroom_bookshelf_drawers"]["default"]
+default lounge_sit_chime_door = sprite_variants["lounge_sit_chime_door"]["default"]
+
+## Sprite System Statements 
+python early: 
+
+    ## show_sprite "sprite_name"
+    ## hide_sprite "sprite_name"
+    def parse_sprite_name(lex): 
+        sprite_name = lex.string()
+        lex.eol()
+        return sprite_name 
+
+    def execute_show_sprite(sprite_name): 
+        show_sprite(sprite_name) 
+    
+    renpy.register_statement(
+        name="show_sprite",
+        parse=parse_sprite_name,
+        execute=execute_show_sprite,
+    )
+
+    def execute_hide_sprite(sprite_name): 
+        hide_sprite(sprite_name)
+
+    renpy.register_statement(
+        name="hide_sprite", 
+        parse=parse_sprite_name, 
+        execute=execute_hide_sprite,
+    )
+
+    ## set_sprite "sprite_name" "variant"
+    ## set_sprite "sprite_name" ""
+    def parse_set_sprite(lex): 
+        sprite_name = lex.string()
+
+        if lex.eol(): 
+            return (sprite_name, None)
+
+        variant = lex.string()
+        lex.eol()
+        return (sprite_name, variant)
+
+    def execute_set_sprite(info): 
+        sprite_name, variant = info
+        set_sprite(sprite_name, variant)
+
+    renpy.register_statement(
+        name="set_sprite",
+        parse=parse_set_sprite,
+        execute=execute_set_sprite,
+    )
+
+## Sprite System Functions 
+init python: 
+
+    ## Show a conditional (show/hide) sprite 
+    def show_sprite(sprite_name): 
+        if sprite_name not in sprite_status: 
+            print(f"show_sprite: '{sprite_name}' is not a valid show/hide sprite.")
+            return 
+
+        sprite_status[sprite_name] = True
+
+    ## Hide a conditional (show/hide) sprite 
+    def hide_sprite(sprite_name): 
+        if sprite_name not in sprite_status: 
+            print(f"hide_sprite: '{sprite_name}' is not a valid show/hide sprite.")
+            return 
+
+        sprite_status[sprite_name] = False
+
+    ## Set a variant sprite's image
+    ## If variant is None or invalid takes it as "default"
+    def set_sprite(sprite_name, variant=None): 
+        if sprite_name not in sprite_variants: 
+            print(f"set_sprite: '{sprite_name}' is not a valid show/hide sprite.")
+            return 
+
+        # Variations of sprite_name
+        variations = sprite_variants[sprite_name]
+
+        if variant is None or variant not in variations: 
+            variant = "default"
+        
+        value = variations[variant]
+        if callable(value) and not isinstance(value, str):  
+            value = value()
+
+        # Set sprite_name current variation sprite 
+        setattr(store, sprite_name, value)
+
+################################################################################
 ## Button Disabler System ######################################################
 ##
 ## Tracks, disables and enables buttons that can be disabled
@@ -738,8 +906,8 @@ default disable_buttons = False
 
 # Universally disable buttons for a specific type
 default disabled_button_types = { 
-    "app_exit": False,          # App Exit buttons
-    "app_button": False,        # App buttons
+    "app_exit": False,           # App Exit buttons
+    "app_button": False,         # App buttons
     "contact_button": False,     # Contact buttons
     "prep_busy": False,          # Bedroom Interactables
     "closet_busy": False,        # Wardrobe Interactables

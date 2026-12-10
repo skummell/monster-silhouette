@@ -5,7 +5,7 @@
 ## Allowing for the images to remain neatly organized inside of the image/
 ## folder while also being easily replaced in code usage 
 
-init offset = -1
+init offset = -2
 
 ################################################################################
 ## Backgrounds
@@ -39,8 +39,11 @@ define lounge_sit_path = background_path + "lounge_seating_down/"
 define lounge_sit_backdrop = lounge_sit_path + "lounge_sit_backdrop.png"
 
 ## Foreground 
-define lounge_sit_chime_door = lounge_sit_path + "lounge_sit_chime_door.png"
-image lounge_sit_chime_door_animated = frame_anim(lounge_sit_path + "chime_door", delay=0.2)
+define lounge_sit_chime_door_static = lounge_sit_path + "lounge_sit_chime_door.png"
+
+init python: 
+    def lounge_sit_chime_door_animated():
+        return frame_anim(lounge_sit_path + "chime_door", delay=0.2)
 
 define lounge_sit_window_1 = lounge_sit_path + "lounge_sit_window_1.png"
 define lounge_sit_window_2 = lounge_sit_path + "lounge_sit_window_2.png"
@@ -74,8 +77,9 @@ define bedroom_wall_shelf = bedroom_path + "bedroom_wall_shelf.png"
 ## Bookshelf Content 
 define bedroom_bookshelf_path = bedroom_path + "bookshelf_content/"
 
-define bedroom_bookshelf_drawers = bedroom_bookshelf_path + "bedroom_bookshelf_drawers.png"
+define bedroom_bookshelf_drawers_def = bedroom_bookshelf_path + "bedroom_bookshelf_drawers.png"
 define bedroom_bookshelf_drawers_a = bedroom_bookshelf_path + "bedroom_bookshelf_drawers_var1.png"
+
 define bedroom_suitcase = bedroom_bookshelf_path + "bedroom_suitcase.png"
 define bedroom_camera = bedroom_bookshelf_path + "bedroom_camera.png"
 define bedroom_globe = bedroom_bookshelf_path + "bedroom_globe.png"
