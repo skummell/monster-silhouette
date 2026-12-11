@@ -22,6 +22,8 @@ Monster Silhouette © 2026 SkumMell
 
 **Source Code Docs is now live on GitHub Pages! [Check it out now!](https://skummell.github.io/monster-silhouette/)**
 
+**Project Page now live on [itch.io](https://skummell.itch.io/monster-silhouette)!**
+
 The Demo for Monster Silhouette is currently being built. 
 <br>
 Progress can be observed through this repository. 
@@ -32,9 +34,11 @@ Track development timeline through the [Build Log](LOG.md) & repository [commits
 
 ### Demo
 
-Demo Script & Concept Arts are fully completed. 
+Nearing completion for Closed Beta of Demo.
 <br>
-Currently in the process of coding everything. 
+First version of Final Assets fully implemented.
+<br>
+In the process of coding remaining script and last systems. 
 
 ### Full Game
 
@@ -109,7 +113,8 @@ It only includes Project Files (`.rpy`) & Source Code Documentation, and does no
 
 The Demo hasn't been released yet. 
 <br>
-Game will be hosted on [itch.io](https://itch.io/) once it does. (Project Page Coming Soon!)
+Game will be hosted on **itch.io** once it does.
+[Project Page](https://skummell.itch.io/monster-silhouette) is now live! 
 
 ## Licensing 
 
