@@ -1413,10 +1413,14 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - `demo_early_day_only_choice.rpy` - Updated
             - `demo_choice4.rpy` - Updated
             - `demo_choice5.rpy` - New File!
+            - `demo_high_suspicion_only_choice.rpy` - New File!
+            - `demo_choice6.rpy` - New File! 
     - Dialogue Implementation in Progress
         - Day 1 - Fourth Interlude 
-            - Stopped right before Suspicion Only Choice
+            - Stopped right before Seventh Choice
         - Day 1 - Fifth Choice
+        - Day 1 - High Suspicion Only Choice
+        - Day 1 - Sixth Choice 
     - Game System Implementations Within Script
         - New Game System Implementations Within Script !
             - Sprite System Implemented & Updated
@@ -1459,3 +1463,11 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Restores persistent sprites in `sprite_character`
         - Except when on a `is_computer_ui` screen 
 
+- Bugs & Fixes: 
+    - App Exit disable timing issues 
+        - App Exit Disabling Update
+        - Freeze System Update
+            - Disable Exit Button on App Open freezes
+            - Enable Exit Button on App Close freezes     
+        - Game Mode System (Lounge Arrival Mode) Update
+            - No more `execute_show_app` to cover for exit disabling

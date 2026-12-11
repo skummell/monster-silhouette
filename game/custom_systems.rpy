@@ -1870,6 +1870,15 @@ init python:
 
         _window_hide()
 
+        # If App Open freeze (disable exit)
+        if flag_name.endswith("_app"): 
+            app_exit_button = app_to_exit[flag_name]
+            disable_id(app_exit_button)
+        
+        # If App Exit freeze (enable exit)
+        elif flag_name in app_to_exit.values(): 
+            enable_id(flag_name)
+
         ## Set Current Hint 
         hint_source = freeze_hint.get(flag_name)
         store._current_hint = hint_source() if callable(hint_source) else hint_source
@@ -2134,8 +2143,6 @@ init python:
 
             # Freeze until Chat is open
             freeze_until("chat_app")
-
-            execute_show_app("chat_app")
 
             # Freeze until Chat Box is open
             freeze_until(_chat_contact)
