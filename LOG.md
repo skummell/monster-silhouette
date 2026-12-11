@@ -1407,15 +1407,22 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - Script Files Updates (not included in Repo) - `script/demo/`
         - `demo_interludes/`
             - `demo_interlude2.rpy` - Updated
-            - `demo_interlude3.rpy` - Updated 
+            - `demo_interlude3.rpy` - Updated
+            - `demo_interlude4.rpy` - New File!
         - `demo_choices/`
             - `demo_early_day_only_choice.rpy` - Updated
             - `demo_choice4.rpy` - Updated
+            - `demo_choice5.rpy` - New File!
+    - Dialogue Implementation in Progress
+        - Day 1 - Fourth Interlude 
+            - Stopped right before Suspicion Only Choice
+        - Day 1 - Fifth Choice
     - Game System Implementations Within Script
         - New Game System Implementations Within Script !
             - Sprite System Implemented & Updated
 
 - Sprite System Update!
+    - Updated Comment Docs to be more accurate to usage intent
     - Character Sprite Handling
         - Sprite image name convention: 
             - Character tagging: character_name + "_sprite"

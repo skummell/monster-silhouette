@@ -70,7 +70,7 @@ define gui.fourth_wall_text = "#8B1A1A"
 
 ## Character Colors 
 define player_color = "#7B231D"
-define mephisto_color = "#005AFF"
+define mephisto_color = "#0054FF"
 define victor_color = "#4F8111"
 define theo_color = "#890095"
 

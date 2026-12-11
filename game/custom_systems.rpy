@@ -30,7 +30,8 @@ init offset = -1
 ##          make use of screens as scenes
 ##
 ##      Sprite System 
-##          manange screen embedded sprites through conditionals and variations
+##          manange screen embedded sprites through conditionals and variations 
+##          and automize character sprite show functionality
 ##          
 ##          Show/Hide Sprites 
 ##              Toggle visibility of sprites 
@@ -40,6 +41,10 @@ init offset = -1
 ##              Change sprite from one variation to another 
 ##              Refer to 'sprite_variants' dict for valid sprites
 ##              Each sprite has a variable for current variant (matches keys of dict)
+##
+##          Character Sprites
+##              Auto Position Character Sprites in master layer
+##              Store Sprite information for persistent show through scene transitions
 ##
 ##      Button Disabler System 
 ##          disable button functionality
@@ -93,8 +98,11 @@ init offset = -1
 ##                                          transcript_line "text" ch "chapter"
 ##  Scene System Statements
 ##      show_scene       "screen"       - shows a screen on the scene layer (acts exactly like scene "picture.png")
+##                                        character sprite persistence support with Sprite System
 ##      show_app         "app_screen"   - show a app screen on the scene layer (above current scene or show_scene)
+##                                        handles app exit disabling
 ##      hide_app         "app_screen"   - hide app screen on scene layer
+##                                        handles app exit enabling
 ##      show_panel       "panel_screen" - show a panel screen on the scene layer (above current scene or show_scene) 
 ##      hide_panel       "panel_screen" - hide panel screen on scene layer
 ##      show_notif       "notif_screen" - show a notification screen on the scene layer (above current scene or show_scene)
@@ -107,6 +115,13 @@ init offset = -1
 ##                                        variant defaults to "default"
 ##                                        match a variant from sprite_variants for successful swap
 ##                                           set_sprite "sprite_name" "variant"
+##      show_char       "tag" "attrs"   - show a character sprite 
+##                                        supports persistent and pos kwargs 
+##                                         (persistent=True, pos=None by default)
+##                                           show_char "tag" "attrs" persistent Bool (True/False) 
+##                                           show_char "tag" "attrs" pos "pos" (left/right/middle)
+##                                        uses default image when no attrs are provided
+##                                           show_char "tag"
 ##  Button Disabler System Statements
 ##      disable_global                  - disable ALL buttons (that can be disabled) with global disabler override 
 ##      enable_global                   - disable global disabler (button status now dependent on button type and id disablers)
@@ -135,12 +150,12 @@ init offset = -1
 ## (Note: More detailed Documentation on usage of specific Functions are located above their own respective function blocks.)
 ##
 ## (Note: Not all functions are included in the comment block below!)
-## (Any functions made into statements will not be included.)
+## (Any functions made directly into statements will not be included.)
 ## (Only functions useful to various parts of code are in the Utility Functions list.)
 ## (Only functions useful to the debugging of code are in the Debugger Functions list.)
 ## (Certain functions can be considered both Utility and Debugger Functions.)
 ##
-## (Note: Utility Functions are primarily intended for usage in screens.)
+## (Note: Utility Functions are primarily intended for usage in screens or as helpers.)
 ## (But may find themselves useful in other parts of code at some point.)
 ##
 ## List of Game System Utility Functions:
@@ -151,19 +166,18 @@ init offset = -1
 ##  Scene System Utility Functions
 ##      show_scene                 (screen_name, **kwargs)     - show a screen on scene (master) layer
 ##      show_app                   (screen_name, **kwargs)     - show a app screen on scene (master layer) on top of current scene,
-##                                                            used for show_panel statement as well
+##                                                               used for show_panel statement as well
 ##      hide_app                   (screen_name)               - hide a app screen on scene (master layer) + used in hide_panel too
 ##      show_notif                 (screen_name, **kwargs)     - show a notif screen on scene (master layer) on top of current scene 
 ##                                                               input validation with valid_notif_screens 
 ##                                                               if notif_screen is already showing hides it first 
 ##  Sprite System Utility Functions 
-##      show_sprite                (sprite_name)               - set a show/hide sprite visibility flag to show 
-##                                                               input validation with sprite_status
-##      hide_sprite                (sprite_name)               - set a show/hide sprite visibility flag to hide 
-##                                                               input validation with sprite_status
-##      set_sprite                 (sprite_name, variant=None) - set a variant sprite's image
-##                                                               input validation with sprite_variants
-##                                                               uses default at no or invalid variant
+##      _snapshot_persistent       ()                          - takes a snapshot of character sprite
+##                                                               information, saving tag to attr and pos
+##      _next_sprite_position      ()                          - determines next unoccupied position for sprite
+##                                                               based on sprite_pos_order
+##      _sprite_tag                (tag)                       - makes sure tag has the "_sprite" suffix, 
+##                                                               if not, attach it to the end of the tag
 ##  Button Disabler System Utility Functions 
 ##      button_disabled            (button=None, report=False) - returns a boolean on whether buttons are globally disabled, 
 ##                                                               a specific button type is disabled or 
@@ -186,12 +200,14 @@ init offset = -1
 ##      call_prep_script           (label)                     - calls label script in new context and sets Bedroom Button Disabler on and off
 ##      call_prep_closet_script    (label)                     - calls label script in new context and sets Closet Button Disabler on and off
 ##      get_clothing_info          (sprite_name)               - returns category and flag as clothing info for sprite_name
-##      get_same_category_flags (sprite_name)                  - returns flags for all sprite_names in the same category as sprite_name except sprite_name itself
+##      get_same_category_flags    (sprite_name)               - returns flags for all sprite_names in the same category as sprite_name except sprite_name itself
+##    
 ##      
 ##
 ## (Note: Debugger Functions are intended for usage in console.)
 ##
 ## List of Debugger Functions:
+##  Button Disabler System Debugger Functions 
 ##      button_disabled        (button=None, report=False)
 ##          - Check whether a button, button type or the global disabler is disabled or not 
 ##          - (boolean return)
@@ -660,6 +676,7 @@ init python:
     ## previous scenes and prevent endless stacking
     def show_scene(screen_name, **kwargs):
         snapshot = _snapshot_persistent()
+
         renpy.scene(layer="master") # Clear Layer
         renpy.show_screen(screen_name, _layer="master", **kwargs) 
 
@@ -833,7 +850,7 @@ python early:
                 key = lex.name()
                 if key == "persistent":
                     persistent = lex.name() == "True"
-                elif key == "position":
+                elif key == "pos":
                     pos = lex.string()
                 else:
                     lex.error(f"show_char: unknown keyword '{key}'")
