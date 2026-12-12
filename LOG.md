@@ -1576,9 +1576,10 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - `wrap_done_condition()` - New Function!
     - Button Disabler Update!
         - `wrap_busy` - New Variable!
-        - `valid_button_ids` updated with Bedroom Wrap Phase Disabler 
+        - `valid_button_ids` - Updated with Bedroom Wrap Phase Disabler 
     - Game Mode System Update!
         - `wrap_phase` - New Statement!
+        - `call_wrap_script(label)` - New Function!
         - Wrap Phase - New Game Mode!
             - Wrap up the day with an a night time interactable phase 
             - Mirrors Prep Phase 
@@ -1587,5 +1588,3 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
                 - `table_clicked` - Freeze sub condition (Track whether table click has been successfully completed)
                 - `monitor_clicked` - Freeze sub condition (Track whether monitor click has been successfully completed)
                 - `ready_for_bed` - Wrap Phase End Gate 
-            - New Functions!
-                - `call_wrap_script(label)`
