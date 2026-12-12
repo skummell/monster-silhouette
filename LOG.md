@@ -1493,11 +1493,12 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - `demo_interlude4.rpy` - Updated & Completed
         - `demo_choices/`
             - `demo_no_wallet_only_choice.rpy` - New File!
+        - `demo_conclusion` - New File!
     - Newly Completed Dialogue Implementation 
         - Day 1 - Fourth Interlude 
         - Day 1 - No Wallet Only Choice
     - Dialogue Implementation in Progress
-        - Day 1 - Closing
+        - Day 1 - Conclusion
             - Stopped right before arriving home
     - Not Completed: 
         - Remaining Demo Script 
