@@ -1553,3 +1553,39 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - Use `lex.error` for explicitly error when given incompatible kwarg
         - Clarifies printed error, purely for debugging ease
 
+- Major File Update: `custom_systems.rpy`
+    - Parsing functions clean up
+        - Remove repeated `parse_` functions that basically all do the same thing 
+        - Move most used parsing types into functions to top of file 
+            - `parse_std` - Standard Parsing (Singular String)
+            - `parse_no` - No Strings or anything to Parse
+        - Move parsing types unique to system on the system's top of `python early`
+            - Draft Parsing (Draft System): `parse_draft` 
+                - `ch` kwarg support 
+            - Kwarg Parsing (Scene System): `parse_kwarg`
+                - Kwarg support (unlimited keys)
+                - Converts integers
+            - Set Sprite Parsing (Sprite System): `parse_set_sprite`
+                - Two strings (sprite_name & variant)
+            - Character Sprite Parsing (Sprite System): `parse_show_char` 
+                - One String (tag)
+                - (Optionally) followed by multiple strings (attrs)
+                - `persistent` and `pos` kwarg support 
+    - Freeze System Update! 
+        - Integrate Wrap Phase into Freeze System
+        - `wrap_done_condition()` - New Function!
+    - Button Disabler Update!
+        - `wrap_busy` - New Variable!
+        - `valid_button_ids` updated with Bedroom Wrap Phase Disabler 
+    - Game Mode System Update!
+        - `wrap_phase` - New Statement!
+        - Wrap Phase - New Game Mode!
+            - Wrap up the day with an a night time interactable phase 
+            - Mirrors Prep Phase 
+            - Variables: 
+                - `sleep_attempted` - Wrap Phase Hint gater (Track whether bed has been clicked at least once)
+                - `table_clicked` - Freeze sub condition (Track whether table click has been successfully completed)
+                - `monitor_clicked` - Freeze sub condition (Track whether monitor click has been successfully completed)
+                - `ready_for_bed` - Wrap Phase End Gate 
+            - New Functions!
+                - `call_wrap_script(label)`

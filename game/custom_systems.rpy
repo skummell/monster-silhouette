@@ -221,6 +221,19 @@ init offset = -1
 ##          - (prints organized list of status of disablers to console)
 ##
 
+## Parsing 
+python early: 
+
+    # Standard Parsing (Single Argument - String)
+    def parse_std(lex): 
+        arg = lex.string()
+        lex.eol()
+        return arg 
+
+    ## Parse no parameters
+    def parse_no(lex): 
+        return None 
+
 ################################################################################
 ## Chat System #################################################################
 ##
@@ -263,12 +276,6 @@ default _chat_date_change = True
 python early: 
     
     ## chat_start "contact"
-    def parse_chat_start(lex): 
-        
-        contact = lex.string()
-        lex.eol()
-        return contact 
-
     def execute_chat_start(contact): 
         contact = renpy.substitute(contact) # Makes "chat_start [variable]" possible
 
@@ -291,16 +298,11 @@ python early:
 
     renpy.register_statement(
         name = "chat_start",
-        parse = parse_chat_start, 
+        parse = parse_std, 
         execute = execute_chat_start,
     )
 
     ## chat_end "contact"
-    def parse_chat_end(lex): 
-        contact = lex.string()
-        lex.eol()
-        return contact 
-
     def execute_chat_end(contact):
 
         contact = renpy.substitute(contact) # Makes "chat_end [variable]" possible
@@ -342,7 +344,7 @@ python early:
 
     renpy.register_statement(
         name = "chat_end",
-        parse = parse_chat_end,
+        parse = parse_std,
         execute = execute_chat_end,
     )
 
@@ -420,37 +422,12 @@ default _book_transcript = {"epilogue": []}
 ## Draft System Statements 
 python early: 
 
-    ## transcript_line "text"
-    ## transcript_line "text" ch "chapter"
-    def parse_transcript_line(lex): 
-        text = lex.string() 
-        ch = None 
+    # Draft Parsing 
+    # A String (text or ver) 
+    # Kwarg Support for "ch"
+    def parse_draft(lex): 
 
-        # kwarg "ch"
-        while not lex.eol(): 
-            if lex.keyword("ch"): 
-                ch = lex.string() 
-            else: 
-                lex.error("transcript_line: unknown keyword")
-
-        return (text, ch)
-
-    def execute_transcript_line(info): 
-
-        text, ch = info
-        transcript_line(text, ch)
-
-    renpy.register_statement(
-        name = "transcript_line", 
-        parse = parse_transcript_line, 
-        execute = execute_transcript_line,
-    )
-
-    ## write_draft "ver"
-    ## write_draft "ver" ch "chapter"
-    def parse_write_draft(lex): 
-
-        ver = lex.string()
+        string = lex.string()
         ch = None
 
         # kwarg "ch"
@@ -458,10 +435,25 @@ python early:
             if lex.keyword("ch"): 
                 ch = lex.string()
             else: 
-                lex.error("write_draft: unknown keyword")
+                lex.error("Parse Error: Unknown Keyword. \nAccepted keywords: 'ch'. \nPotential error sources: 'transcript_line', 'write_draft'")
 
-        return (ver, ch)
+        return (string, ch)
 
+    ## transcript_line "text"
+    ## transcript_line "text" ch "chapter"
+    def execute_transcript_line(info): 
+
+        text, ch = info
+        transcript_line(text, ch)
+
+    renpy.register_statement(
+        name = "transcript_line", 
+        parse = parse_draft, 
+        execute = execute_transcript_line,
+    )
+
+    ## write_draft "ver"
+    ## write_draft "ver" ch "chapter"
     def execute_write_draft(info): 
 
         ver, ch = info
@@ -469,7 +461,7 @@ python early:
 
     renpy.register_statement(
         name = "write_draft", 
-        parse = parse_write_draft, 
+        parse = parse_draft, 
         execute = execute_write_draft,
     )
 
@@ -542,102 +534,11 @@ default valid_notif_screens = {
 
 ## Scene System Statements 
 python early: 
-    
-    ## show_scene "screen"
-    def parse_show_scene(lex): 
-        screen = lex.string()
-        lex.eol()
-        return screen 
 
-    def execute_show_scene(screen): 
-        show_scene(screen)
-
-    renpy.register_statement(
-        name = "show_scene",
-        parse = parse_show_scene, 
-        execute = execute_show_scene,
-    )
-
-    ## show_app "app_screen"
-    def parse_show_app(lex): 
-        screen = lex.string()
-        lex.eol()
-        return screen
-
-    def execute_show_app(app_screen):
-        
-        # Show app_screen on scene (master) layer
-        show_app(app_screen) 
-
-        # Disable corresponding exit button
-        app_exit_button = app_to_exit[app_screen]
-        disable_id(app_exit_button)
-        
-
-    renpy.register_statement(
-        name = "show_app", 
-        parse = parse_show_app,
-        execute = execute_show_app,
-    )
-
-    ## hide_app "app_screen"
-    def parse_hide_app(lex): 
-        screen = lex.string()
-        lex.eol()
-        return screen
-
-    def execute_hide_app(app_screen): 
-        
-        # Hide app_screen on scene (master) layer
-        hide_app(app_screen)
-
-        # Enable corresponding exit button
-        app_exit_button = app_to_exit[app_screen]
-        enable_id(app_exit_button)
-
-    renpy.register_statement(
-        name = "hide_app",
-        parse = parse_hide_app, 
-        execute = execute_hide_app,
-    )
-
-    ## show_panel "panel_screen"
-    def parse_show_panel(lex): 
-        screen = lex.string()
-        lex.eol()
-        return screen
-
-    def execute_show_panel(panel_screen): 
-        
-        # Show panel_screen on scene (master) layer
-        show_app(panel_screen)
-
-    renpy.register_statement(
-        name = "show_panel", 
-        parse = parse_show_panel,
-        execute = execute_show_panel,
-    )
-
-    ## hide_panel "panel_screen"
-    def parse_hide_panel(lex): 
-        screen = lex.string()
-        lex.eol()
-        return screen
-
-    def execute_hide_panel(panel_screen): 
-        
-        # Hide app_screen on scene (master) layer
-        hide_app(panel_screen)
-
-    renpy.register_statement(
-        name = "hide_panel",
-        parse = parse_hide_panel, 
-        execute = execute_hide_panel,
-    )
-
-    ## show_notfi "notif_screen"
-    ## show_notif "notif_screen" kwarg "value"
-    def parse_show_nofif(lex): 
+    # Kwargs Parsing
+    # A String 
+    # Any Kwargs (all keys accepted)
+    def parse_kwarg(lex):
 
         screen = lex.string()
         kwargs = {}
@@ -655,7 +556,76 @@ python early:
             kwargs[key] = val
 
         return (screen, kwargs)
+    
+    ## show_scene "screen"
+    def execute_show_scene(screen): 
+        show_scene(screen)
 
+    renpy.register_statement(
+        name = "show_scene",
+        parse = parse_std, 
+        execute = execute_show_scene,
+    )
+
+    ## show_app "app_screen"
+    def execute_show_app(app_screen):
+        
+        # Show app_screen on scene (master) layer
+        show_app(app_screen) 
+
+        # Disable corresponding exit button
+        app_exit_button = app_to_exit[app_screen]
+        disable_id(app_exit_button)
+        
+
+    renpy.register_statement(
+        name = "show_app", 
+        parse = parse_std,
+        execute = execute_show_app,
+    )
+
+    ## hide_app "app_screen"
+    def execute_hide_app(app_screen): 
+        
+        # Hide app_screen on scene (master) layer
+        hide_app(app_screen)
+
+        # Enable corresponding exit button
+        app_exit_button = app_to_exit[app_screen]
+        enable_id(app_exit_button)
+
+    renpy.register_statement(
+        name = "hide_app",
+        parse = parse_std, 
+        execute = execute_hide_app,
+    )
+
+    ## show_panel "panel_screen"
+    def execute_show_panel(panel_screen): 
+        
+        # Show panel_screen on scene (master) layer
+        show_app(panel_screen)
+
+    renpy.register_statement(
+        name = "show_panel", 
+        parse = parse_std,
+        execute = execute_show_panel,
+    )
+
+    ## hide_panel "panel_screen"
+    def execute_hide_panel(panel_screen): 
+        
+        # Hide app_screen on scene (master) layer
+        hide_app(panel_screen)
+
+    renpy.register_statement(
+        name = "hide_panel",
+        parse = parse_std, 
+        execute = execute_hide_panel,
+    )
+
+    ## show_notfi "notif_screen"
+    ## show_notif "notif_screen" kwarg "value"
     def execute_show_notif(info):
 
         screen, kwargs = info
@@ -665,7 +635,7 @@ python early:
 
     renpy.register_statement(
         name = "show_notif", 
-        parse = parse_show_nofif, 
+        parse = parse_kwarg, 
         execute = execute_show_notif, 
     )
 
@@ -791,33 +761,9 @@ transform _sprite_transform(pos):
 ## Sprite System Statements 
 python early: 
 
-    ## show_sprite "sprite_name"
-    ## hide_sprite "sprite_name"
-    def parse_sprite_name(lex): 
-        sprite_name = lex.string()
-        lex.eol()
-        return sprite_name 
-
-    def execute_show_sprite(sprite_name): 
-        show_sprite(sprite_name) 
-    
-    renpy.register_statement(
-        name="show_sprite",
-        parse=parse_sprite_name,
-        execute=execute_show_sprite,
-    )
-
-    def execute_hide_sprite(sprite_name): 
-        hide_sprite(sprite_name)
-
-    renpy.register_statement(
-        name="hide_sprite", 
-        parse=parse_sprite_name, 
-        execute=execute_hide_sprite,
-    )
-
-    ## set_sprite "sprite_name" "variant"
-    ## set_sprite "sprite_name" ""
+    # Set Sprite Parsing 
+    # A String (sprite_name) 
+    # A Second String (variant) - Optional
     def parse_set_sprite(lex): 
         sprite_name = lex.string()
 
@@ -828,17 +774,10 @@ python early:
         lex.eol()
         return (sprite_name, variant)
 
-    def execute_set_sprite(info): 
-        sprite_name, variant = info
-        set_sprite(sprite_name, variant)
-
-    renpy.register_statement(
-        name="set_sprite",
-        parse=parse_set_sprite,
-        execute=execute_set_sprite,
-    )
-
-    ## show_char "tag" "attr1" "attr2" persistent False position "left"
+    # Character Sprite Parsing
+    # A String (tag)
+    # Multiple Strings following (attrs) - Optional
+    # Kwargs support for "persistent" and "pos"
     def parse_show_char(lex):
         tag = lex.string()
         attrs = []
@@ -857,7 +796,40 @@ python early:
                 attrs.append(lex.string())
 
         return (tag, attrs, persistent, pos)
+
+    ## show_sprite "sprite_name"
+    def execute_show_sprite(sprite_name): 
+        show_sprite(sprite_name) 
     
+    renpy.register_statement(
+        name="show_sprite",
+        parse=parse_std,
+        execute=execute_show_sprite,
+    )
+
+    ## hide_sprite "sprite_name"
+    def execute_hide_sprite(sprite_name): 
+        hide_sprite(sprite_name)
+
+    renpy.register_statement(
+        name="hide_sprite", 
+        parse=parse_std, 
+        execute=execute_hide_sprite,
+    )
+
+    ## set_sprite "sprite_name" "variant"
+    ## set_sprite "sprite_name" ""
+    def execute_set_sprite(info): 
+        sprite_name, variant = info
+        set_sprite(sprite_name, variant)
+
+    renpy.register_statement(
+        name="set_sprite",
+        parse=parse_set_sprite,
+        execute=execute_set_sprite,
+    )
+
+    ## show_char "tag" "attr1" "attr2" persistent False position "left"
     def execute_show_char(info): 
         tag, attrs, persistent, pos = info 
         show_char(tag, *attrs, persistent=persistent, pos=pos)
@@ -869,17 +841,12 @@ python early:
     )
 
     ## hide_char "tag"
-    def parse_hide_char(lex): 
-        tag = lex.string() 
-        lex.eol() 
-        return tag 
-
     def execute_hide_char(tag): 
         hide_char(tag)
 
     renpy.register_statement( 
         name="hide_char", 
-        parse=parse_hide_char, 
+        parse=parse_std, 
         execute=execute_hide_char
     )
 
@@ -1073,9 +1040,10 @@ default disabled_button_types = {
     "app_exit": False,           # App Exit buttons
     "app_button": False,         # App buttons
     "contact_button": False,     # Contact buttons
-    "prep_busy": False,          # Bedroom Interactables
+    "prep_busy": False,          # Bedroom Interactables for Prep Phase 
     "closet_busy": False,        # Wardrobe Interactables
-    "lounge_busy": False         # Lounge - Looking In & Seating Down Interactables 
+    "lounge_busy": False,        # Lounge - Looking In & Seating Down Interactables 
+    "wrap_busy": False,          # Bedroom Interactables for Wrap Phase
 }
 
 # List of individual disabled buttons
@@ -1105,7 +1073,9 @@ init python:
 
         "closet_busy": { },
 
-        "lounge_busy": { }
+        "lounge_busy": { },
+
+        "wrap_busy": { },
     }
 
     # Mapping between App Button and Exit Button 
@@ -1117,10 +1087,6 @@ init python:
 
 ## Button Disabler System Statements
 python early: 
-
-    ## Parse no parameters
-    def parse_no(lex): 
-        return None 
 
     ## disable_global
     def execute_disable_global(x): 
@@ -1163,92 +1129,62 @@ python early:
     )
 
     ## disable_type "button_type"
-    def parse_disable_type(lex): 
-        button_type = lex.string()
-        lex.eol()
-        return button_type
-
     def execute_disable_type(button_type): 
         disable_type(button_type)
 
     renpy.register_statement(
         name = "disable_type",
-        parse = parse_disable_type, 
+        parse = parse_std, 
         execute = execute_disable_type,
     )
 
     ## enable_type "button_type"
-    def parse_enable_type(lex): 
-        button_type = lex.string()
-        lex.eol()
-        return button_type
-
     def execute_enable_type(button_type): 
         enable_type(button_type)
 
     renpy.register_statement(
         name = "enable_type",
-        parse = parse_enable_type, 
+        parse = parse_std, 
         execute = execute_enable_type,
     )
 
     ## disable_all_type "button_type"
-    def parse_disable_all_type(lex): 
-        button_type = lex.string()
-        lex.eol()
-        return button_type
-
     def execute_disable_all_type(button_type): 
         disable_all_type(button_type)
 
     renpy.register_statement(
         name = "disable_all_type",
-        parse = parse_disable_all_type, 
+        parse = parse_std, 
         execute = execute_disable_all_type,
     )
 
     ## enable_all_type "button_type"
-    def parse_enable_all_type(lex): 
-        button_type = lex.string()
-        lex.eol()
-        return button_type
-
     def execute_enable_all_type(button_type): 
         enable_all_type(button_type)
 
     renpy.register_statement(
         name = "enable_all_type",
-        parse = parse_enable_all_type, 
+        parse = parse_std, 
         execute = execute_enable_all_type,
     )
 
     ## disable_id "button_id"
-    def parse_disable_id(lex): 
-        button_id = lex.string()
-        lex.eol()
-        return button_id
-
     def execute_disable_id(button_id): 
         disable_id(button_id)
 
     renpy.register_statement(
         name = "disable_id", 
-        parse = parse_disable_id, 
+        parse = parse_std, 
         execute = execute_disable_id, 
     )
 
     ## enable_id "button_id"
-    def parse_enable_id(lex): 
-        button_id = lex.string()
-        lex.eol()
-        return button_id
-
     def execute_enable_id(button_id): 
         enable_id(button_id)
 
     renpy.register_statement(
         name = "enable_id", 
-        parse = parse_enable_id, 
+        parse = parse_std, 
         execute = execute_enable_id, 
     )
 
@@ -1790,6 +1726,9 @@ init python:
     # Lounge Event Conditions 
     freeze_conditions["open_ui"] = f'computer_ui_mini_open()'
     freeze_conditions["laptop_unfocus"] = f'not computer_ui_mini_open()'
+
+    # Wrap Phase Condition 
+    freeze_conditions["wrap_done"] = f'wrap_done_condition()'
     
     freeze_hint = {}
 
@@ -1810,6 +1749,8 @@ init python:
     for contact in valid_button_ids["contact_button"]: 
         freeze_hint[f"{contact}"] = f"Click {contact}'s Contact to open {contact}'s Chat Box."
 
+    generic_interact_hint = "Click to interact with elements in the bedroom.\n Elements with hover text are interactable."
+
     # Prep Phase Freeze Hints
     def prep_done_hint(): # Dynamic Hints 
 
@@ -1817,7 +1758,7 @@ init python:
             return "Click the key to move the story forward."
 
         if not store.key_attempted: 
-            return "Click to interact with elements in the bedroom.\n Elements with hover text are interactable."
+            return generic_interact_hint
         
         if not store.closet_clicked: 
             return "Click on the wardrobe to change before going out."
@@ -1835,6 +1776,25 @@ init python:
 
     freeze_hint["laptop_unfocus"] = "Click on the time to look up from the Computer UI."
 
+    # Wrap Phase Freeze Hints 
+    def wrap_done_hint(): # Dynamic Hints 
+
+        if store.table_clicked and store.monitor_clicked: 
+            return "Click the bed to end the day."
+
+        if not store.sleep_attempted: 
+            return generic_interact_hint
+
+        if not store.table_clicked: 
+            return "Click on the table to put your things away."
+
+        if not store.monitor_clicked: 
+            return "Click on the monitor to check your computer."
+
+        return 
+
+    freeze_hint["wrap_done"] = wrap_done_hint
+
 # Freeze Hint Flag
 default _current_hint = None
 
@@ -1842,11 +1802,6 @@ default _current_hint = None
 python early: 
     
     ## freeze_until "flag_name"
-    def parse_freeze_until(lex):
-        flag_name = lex.string()
-        lex.eol()
-        return flag_name
-
     def execute_freeze_until(flag_name):
         flag_name = renpy.substitute(flag_name) # Makes "flag_until [variable]" possible
 
@@ -1854,7 +1809,7 @@ python early:
 
     renpy.register_statement(
         name = "freeze_until",
-        parse = parse_freeze_until,
+        parse = parse_std,
         execute = execute_freeze_until,
     )
 
@@ -1939,6 +1894,10 @@ init python:
 
         return False 
 
+    # Wrap Done Condition Check 
+    def wrap_done_condition(): 
+        return store.ready_for_bed
+
 ################################################################################
 ## Game Mode System ############################################################
 ##
@@ -1987,6 +1946,9 @@ init python:
 
 ## Game Mode System Variables 
 
+## Script Label Prefix
+define script_label_prefix = "demo_"  # Official Game Release : "day" + str(day) + "_"
+
 ## Prep Phase Flags 
 default ready_to_leave = False # Gate to leave Prep Phase Mode 
 default key_attempted = False # Affects Prep Phase Hint
@@ -1994,7 +1956,7 @@ default closet_clicked = False # Prevents Freeze from ending until player clicks
 default laptop_clicked = False # Prevents Freeze from ending until player clicks on laptop sprite in bedroom scene
 ## Closet Click Flags 
 default top_selected = False    # Track if a Top has already been selected
-default bottom_selected = False # Track if a Bottom has alreday been selected
+default bottom_selected = False # Track if a Bottom has already been selected
 ## Clothing Selection Name to Flag Mapping 
 define clothing_sprites = {
     "top": {
@@ -2011,11 +1973,18 @@ define clothing_sprites = {
 ## Lounge Arrival Flags 
 default seated_in_lounge = False # Gate to leave Lounge Arrival Mode 
 
+## Wrap Phase Flags 
+default ready_for_bed = False   # Gate to leave Wrap Phase Mode
+default sleep_attempted = False # Affects Wrap Phase Hint
+default table_clicked = False   # Required before Bed - Table Click completed
+default monitor_clicked = False # Required before Bed - Monitor Click completed
+
 ## Game Mode System Statements
 python early: 
 
-    ## prep_phase "click_script_1" "click_script_2" "click_script_3" ... "click_script_n"
-    def parse_prep_phase(lex): 
+    # Parse Clicks
+    # Parses strings until end of line
+    def parse_clicks(lex): 
         clicks = []
 
         ## Parse all clicks until end of line
@@ -2023,54 +1992,47 @@ python early:
             clicks.append(lex.string())
 
         return clicks
-
+    
+    ## prep_phase "click_script_1" "click_script_2" "click_script_3" ... "click_script_n"
     def execute_prep_phase(info): 
         prep_phase(info)
 
     renpy.register_statement(
         name="prep_phase", 
-        parse=parse_prep_phase,
+        parse=parse_clicks,
         execute=execute_prep_phase
     )
 
     ## lounge_arrival "" 
     ## lounge_arrival "click_script_1" "click_script_2" "click_script_3" ... "click_script_n"
-    def parse_lounge_arrival(lex): 
-        clicks = []
-
-        ## Parse all clicks until end of line
-        while not lex.eol(): 
-            clicks.append(lex.string())
-
-        return clicks
-
     def execute_lounge_arrival(info): 
         lounge_arrival(info)
 
     renpy.register_statement(
         name="lounge_arrival", 
-        parse=parse_lounge_arrival,
+        parse=parse_clicks,
         execute=execute_lounge_arrival
     )
 
     ## lounge_event "" 
     ## lounge_event "click_script_1" "click_script_2" "click_script_3" ... "click_script_n"
-    def parse_lounge_event(lex): 
-        clicks = []
-
-        ## Parse all clicks until end of line
-        while not lex.eol(): 
-            clicks.append(lex.string())
-
-        return clicks
-
     def execute_lounge_event(info): 
         lounge_event(info)
 
     renpy.register_statement(
         name="lounge_event", 
-        parse=parse_lounge_event,
+        parse=parse_clicks,
         execute=execute_lounge_event
+    )
+
+    ## wrap_phase "click_script_1" "click_script_2" "click_script_3" ... "click_script_n"
+    def execute_wrap_phase(info): 
+        wrap_phase(info)
+
+    renpy.register_statement(
+        name="wrap_phase", 
+        parse=parse_clicks,
+        execute=execute_wrap_phase
     )
         
 
@@ -2113,6 +2075,7 @@ init python:
 
         disable_type("prep_busy")
 
+    ## Lounge Arrival Mode initiation and freeze until lounge_seated condition is met
     def lounge_arrival(clicks): 
 
         click_map = {}
@@ -2127,6 +2090,7 @@ init python:
 
         show_scene("lounge_sit")
     
+    ## Lounge Event Mode initiation and freeze until event condition is met
     def lounge_event(clicks): 
 
         click_map = {}
@@ -2150,8 +2114,63 @@ init python:
 
         disable_type("lounge_busy")
 
+    ## Wrap Phase initiation and freeze until wrap_done condition is met
+    def wrap_phase(clicks): 
+
+        prefix = script_label_prefix
+
+        n = "night_"
+        c = "_click"
+
+        # Table Click Label
+        t = n + "table"
+        tc = t + c
+
+        # Monitor Click Label
+        m = n + "monitor"
+        mc = m + c
+
+        # Bed Click Label
+        b = n + "bed"
+        bc = b + c
+
+        # Medical Paper Click Label
+        mp = n + "medical_paper"
+        mpc = mp + c
+
+        click_map = {}
+
+        # Auto-detected fixed labels (consistent across every wrap phase)
+        if renpy.has_label(prefix + tc):
+            click_map[t] = prefix + tc
+
+        if renpy.has_label(prefix + mc):
+            click_map[m] = prefix + mc
+
+        if renpy.has_label(prefix + bc):
+            click_map[b] = prefix + bc
+
+        # Fed labels (override auto-detected ones, and cover non-fixed clicks)
+        for label in clicks: 
+            if label.endswith(tc): 
+                click_map[t]  = label
+            elif label.endswith(mc): 
+                click_map[m] = label
+            elif label.endswith(bc): 
+                click_map[b] = label
+            elif label.endswith(mpc): 
+                click_map[mp] = label
+
+        enable_type("wrap_busy")
+
+        show_scene("bedroom", click_map=click_map)
+
+        freeze_until("wrap_done")
+
+        disable_type("wrap_busy")
+        
     ## Open Wardrobe Panel
-    ## Toggle on Bedroom button disabler
+    ## Toggle on Bedroom Prep button disabler
     def open_wardrobe(click_map):
 
         disable_type("prep_busy")
@@ -2159,13 +2178,13 @@ init python:
         show_app("wardrobe_panel", click_map=click_map)
 
     ## Close Wardrobe Panel 
-    ## Toggle off Bedroom button disabler
+    ## Toggle off Bedroom Prep button disabler
     def close_wardrobe(): 
         hide_app("wardrobe_panel")
         enable_type("prep_busy")
 
     ## Call Script in new context
-    ## Toggle Bedroom button disabler 
+    ## Toggle Bedroom Prep button disabler 
     def call_prep_script(label):
         
         disable_type("prep_busy")
@@ -2205,3 +2224,13 @@ init python:
             return []
         
         return [f for f in clothing_sprites[category].values() if f != flag]
+
+    ## Call Script in new context 
+    ## Toggle Bedroom Wrap button disabler
+    def call_wrap_script(label): 
+
+        disable_type("wrap_busy")
+
+        renpy.call_in_new_context(label)
+
+        enable_type("wrap_busy")
