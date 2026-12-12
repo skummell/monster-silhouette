@@ -1,3 +1,10 @@
+## Monster Silhouette © 2026 SkumMell
+## Licensed under GPL v3 — see LICENSE   
+
+## This file contains helper functions and classes for Monster Silhouette.
+
+init offset = -2
+
 # Script Routine Functions
 init python: 
     # Format Player Name (First Letter Upper + Following Letters Lower)
@@ -95,6 +102,9 @@ init python:
                 return max(0.016, (elapsed + self.delays[idx]) - local_st)
             return None
 
+        def reset(self):
+            self.birth = None
+
     # Factory function
     def frame_anim(frames_or_folder, delay=1.0, loop=False, prefix="frame_", extension=".png"):
         if isinstance(frames_or_folder, str):
@@ -114,3 +124,29 @@ init python:
 
         # Returns a Transform using the picklable class instance
         return Transform(function=_FrameAnimator(images, delays, total_time, loop))
+
+    # Return Animation made with By Frame Animation (frame_anim) curried
+    def animated(path, delay=1.0, loop=False, prefix="frame_", extension=".png"): 
+
+        return renpy.curry(frame_anim)(path, delay=delay, loop=loop, prefix=prefix, extension=extension) 
+
+    # Cache for Dynamic Animations
+    _animation_cache = { }
+
+    # Animation as Dynamic Displayable based on cache
+    def dynamic_animation(path, delay=1.0, loop=False, prefix="frame_", extension=".png"):
+        
+        def callback(st, at):
+            if path not in _animation_cache:
+                _animation_cache[path] = frame_anim(path, delay=delay, loop=loop, prefix=prefix, extension=extension)
+                
+            return _animation_cache[path], None
+
+        return DynamicDisplayable(callback)
+
+    # Animation Reset for Dynamic Animations
+    def reset_animation(path):
+
+        if path in _animation_cache:
+            _animation_cache[path].function.reset()
+

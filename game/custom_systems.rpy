@@ -428,9 +428,10 @@ python early:
 
         # kwarg "ch"
         while not lex.eol(): 
-            key = lex.name() 
-            if key == "ch": 
+            if lex.keyword("ch"): 
                 ch = lex.string() 
+            else: 
+                lex.error("transcript_line: unknown keyword")
 
         return (text, ch)
 
@@ -454,9 +455,10 @@ python early:
 
         # kwarg "ch"
         while not lex.eol(): 
-            key = lex.name()
-            if key == "ch": 
+            if lex.keyword("ch"): 
                 ch = lex.string()
+            else: 
+                lex.error("write_draft: unknown keyword")
 
         return (ver, ch)
 
@@ -844,16 +846,15 @@ python early:
         pos = None
 
         while not lex.eol():
-            try:
+
+            if lex.keyword("persistent"):
+                persistent = lex.name() == "True"
+
+            elif lex.keyword("pos"):
+                pos = lex.string()
+                
+            else: 
                 attrs.append(lex.string())
-            except:
-                key = lex.name()
-                if key == "persistent":
-                    persistent = lex.name() == "True"
-                elif key == "pos":
-                    pos = lex.string()
-                else:
-                    lex.error(f"show_char: unknown keyword '{key}'")
 
         return (tag, attrs, persistent, pos)
     

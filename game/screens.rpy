@@ -377,6 +377,7 @@ style chat_choice_button:
 style choice_button_text is default:
 
     properties gui.text_properties("choice_button")
+    size 18
     text_align 0.5
     yalign 0.5
 
@@ -1223,6 +1224,9 @@ screen main_menu():
     ## This ensures that any other menu screen is replaced.
     tag menu
     zorder 2
+
+    # Trigger Main Menu Animation Reset
+    on "show" action Function(reset_animation, main_menu_bg_anim_path)
 
     add gui.main_menu_background
 

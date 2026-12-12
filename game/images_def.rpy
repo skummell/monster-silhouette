@@ -41,9 +41,8 @@ define lounge_sit_backdrop = lounge_sit_path + "lounge_sit_backdrop.png"
 ## Foreground 
 define lounge_sit_chime_door_static = lounge_sit_path + "lounge_sit_chime_door.png"
 
-init python: 
-    def lounge_sit_chime_door_animated():
-        return frame_anim(lounge_sit_path + "chime_door", delay=0.2)
+define lounge_sit_chime_door_anim_path = lounge_sit_path + "chime_door"
+define lounge_sit_chime_door_animated = animated(lounge_sit_chime_door_anim_path, delay=0.2)
 
 define lounge_sit_window_1 = lounge_sit_path + "lounge_sit_window_1.png"
 define lounge_sit_window_2 = lounge_sit_path + "lounge_sit_window_2.png"
@@ -270,8 +269,9 @@ define stare_into_profile_pic = ui_icons_path + "stare_into_profile_pic.svg"
 
 define main_menu_path = "gui/main_menu/"
 
-# Background 
-image main_menu_bg_anim = frame_anim(main_menu_path + "starting_screen", delay=0.3)
+# Background
+define main_menu_bg_anim_path = main_menu_path + "starting_screen"
+image main_menu_bg_anim = dynamic_animation(path=main_menu_bg_anim_path, delay=0.3)
 
 # Logo 
 define logo = main_menu_path + "monster_silhouette_logo.svg"

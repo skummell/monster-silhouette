@@ -1416,16 +1416,25 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - `demo_high_suspicion_only_choice.rpy` - New File!
             - `demo_choice6.rpy` - New File! 
             - `demo_choice7.rpy` - New File!
-    - Dialogue Implementation in Progress
-        - Day 1 - Fourth Interlude 
-            - Stopped right before no wallet chat
+    - Newly Completed Dialogue Implementation
         - Day 1 - Fifth Choice
         - Day 1 - High Suspicion Only Choice
         - Day 1 - Sixth Choice 
         - Day 1 - Seventh Choice 
+    - Dialogue Implementation in Progress
+        - Day 1 - Fourth Interlude 
+            - Stopped right before no wallet chat
     - Game System Implementations Within Script
-        - New Game System Implementations Within Script !
+        - For Scripts with Dialogue Implementation Completed
+            - All systems so far implemented
             - Sprite System Implemented & Updated
+    - Not Completed: 
+        - Remaining Demo Script 
+            - No Wallet Only Choice
+            - Interlude 4 Completion
+            - Wrap Phase 
+            - Closing 
+        - Polishes
 
 - Sprite System Update!
     - Updated Comment Docs to be more accurate to usage intent
@@ -1475,3 +1484,71 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - No more `execute_show_app` to cover for exit disabling
 
 - itch.io Page Live! 
+
+### Dec 11, 2026 
+
+- Narrative Script Progression 
+    - Script Files Updates (not included in Repo) - `script/demo/`
+        - `demo_interludes/`
+            - `demo_interlude4.rpy` - Updated & Completed
+        - `demo_choices/`
+            - `demo_no_wallet_only_choice.rpy` - New File!
+    - Newly Completed Dialogue Implementation 
+        - Day 1 - Fourth Interlude 
+        - Day 1 - No Wallet Only Choice
+    - Dialogue Implementation in Progress
+        - Day 1 - Closing
+            - Stopped right before arriving home
+    - Not Completed: 
+        - Remaining Demo Script 
+            - Wrap Phase 
+                - Night Clicks 
+        - Polishes
+    
+- Bugs & Fixes: 
+    - Launcher / Force Recompile silently hangs ("Not Responding")
+        - Bug from new `frame_anim` update parsing out `Transform` instead of `Animation`
+        - `main_menu_bg_anim` as `image` — eager `frame_anim` at init
+            - `image` statements evaluate their expression immediately at init/compile time
+            - Needs lazy evaluation instead (evaluate only when needed)
+        - Fixes: 
+            - `images_def.rpy` Updates
+                - `main_menu_bg_anim` takes `dynamic_animation` for a `DynamicDisplayable`
+                - `lounge_sit_chime_door_animated` takes `animated` for a curried `frame_anim`
+            - `helpers.rpy` Updates 
+                - `animated` - New Function!
+                    - Returns curried (`renpy.curry`) of `frame_anim`
+                        - Needed for refresh (callable)
+                        - `curry` pickles unlike `lambda` and `eval` 
+                - `_animation_cache` - New Variable! 
+                    - Cache dynamic animations
+                - `dynamic_animation` - New Function!
+                    - Returns `DynamicDisplayable` wrapped internal `callback` 
+                    - Returns `None` when cache is present
+                    - Returns `frame_anim` when no cache 
+            - New Bug: No animation reset at `Start()` for Main Menu Background 
+                - Because `dynamic_animation` follows `frame_anim` which is single shot 
+                - Fixes: 
+                    - Reset Mechanism for Frame Animation
+                    - `helpers.rpy` Updates 
+                        - `_FrameAnimator` — New Method! `reset()` (clears `birth`)
+                        - `reset_animation` - New Function! 
+                            - Reset Dynamic Animations that are saved in `_animation_cache`
+                    - `screens.rpy` Updates 
+                        - `main_menu` screen `on show` calls `reset_animation` 
+    - Kwarg reading failure for `show_char` (`custom_system.rpy`)
+        - Mixed arguments cause confusion in whether to peek or consume 
+        - Pattern issue: `try` / `except` 
+        - Fixes: 
+            - Remove `try` and `except` 
+            - Switch:
+                - `key = lex.name()` and corresponding `if` → `lex.keyword(kwarg)` for the `if` instead.
+
+- Draft System Minor Update 
+    - Kwarg reading change
+        - Reviewed alongside kwarg reading failure for `show_char` in Bugs & Fixes 
+        - Change: 
+            - Use `lex.keyword("ch")` for kwarg capture 
+            - Use `lex.error` for explicitly error when given incompatible kwarg
+        - Clarifies printed error, purely for debugging ease
+
