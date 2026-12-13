@@ -1591,6 +1591,15 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 
 ### Dec 12, 2026 
 
+- Bugs & Fixes: 
+    - Auto Scroll failing on `write_draft` while `draft_app` is open
+        - Fixes: 
+            - Get rid of `draft_adj`
+            - Reuse `adj` which range refreshed through `ranged=_on_adj_ranged`
+        - Auto Scroll skeleton moved to `helpers.rpy`
+            - Related functions (`_on_adj_ranged`, `scroll_top`, `scroll_bottom`)
+            - `adj` at `init_python` 
+
 - `screens.rpy` Major Update 
     - Wrap Phase fully implemented into `bedroom` screen and any and all related screens
     - `medical_paper` - New Screen!
