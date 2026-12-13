@@ -5,6 +5,20 @@
 
 init offset = -2
 
+# Auto Scroll Functions
+init python:
+
+    def _on_adj_ranged(adj):
+        adj.value = adj.range
+
+    adj = ui.adjustment(ranged=_on_adj_ranged)
+
+    def scroll_top(adj_var): 
+        adj_var.change(0)
+
+    def scroll_bottom(adj_var): 
+        adj_var.change(adj_var.range)
+
 # Script Routine Functions
 init python: 
     # Format Player Name (First Letter Upper + Following Letters Lower)

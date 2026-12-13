@@ -88,7 +88,7 @@ label start:
     # Enable All App Exit Buttons
     enable_all_type "app_exit"
 
-    pause 
+    pause
 
     # Day 1 (Demo) Start
 

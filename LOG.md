@@ -1493,7 +1493,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - `demo_interlude4.rpy` - Updated & Completed
         - `demo_choices/`
             - `demo_no_wallet_only_choice.rpy` - New File!
-        - `demo_conclusion` - New File!
+        - `demo_conclusion.rpy` - New File!
     - Newly Completed Dialogue Implementation 
         - Day 1 - Fourth Interlude 
         - Day 1 - No Wallet Only Choice
@@ -1588,3 +1588,87 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
                 - `table_clicked` - Freeze sub condition (Track whether table click has been successfully completed)
                 - `monitor_clicked` - Freeze sub condition (Track whether monitor click has been successfully completed)
                 - `ready_for_bed` - Wrap Phase End Gate 
+
+### Dec 12, 2026 
+
+- `screens.rpy` Major Update 
+    - Wrap Phase fully implemented into `bedroom` screen and any and all related screens
+    - `medical_paper` - New Screen!
+    - `bedroom_interactable` screen updates
+        - New Parameters: 
+            - `xalign` & `yalign`
+            - `ui_script=False`
+            - `interact_later=False`
+            - `interact_only=False`
+        - Works with interact only as long as you have `interact_only=True`
+        - Judges between 4 different types of `call_script`
+            - `call_prep_closet_script` for `closet_prep` 
+            - `call_ui_script` for `ui_script` - New call type!
+            - `call_prep_script` - For Prep Phase 
+            - `call_wrap_script` - New call type!
+        - `sensitive` based on three factors 
+            - No `script` (when `interact_only=False`)
+            - `button_disabled` at Prep Phase (`prep_busy`) Wrap Phase (`wrap_busy`) button types 
+            - `button_disabled` at individual button id (`tooltip`)
+
+- Sprite System Update 
+    - New sprite-based visibility flags: `sprite_status` update
+        - `key_on_table`, `wallet_on_table`, `laptop_on_table`
+        - Defaulted to `True`
+
+- Button Disabler System Update 
+    - `ui_exit` - New Button Disabler Type!
+    - Added ID disabling for all Disabler Types
+        - Even those without any unique IDs
+        - Added ID disabling for `wrap_busy` interactions
+
+- Freeze System Update 
+    - `generic_interact_hint` - New Function!    
+    - Updated freeze hints 
+    - New variables 
+        - `_freeze_stash`
+        - `_freeze_stash_met`
+    - `freeze_stash "condition1" "condition2"` - New Statement!
+        - Multiple OR freeze conditions together 
+        - Freeze until any are met 
+        - Stashes away remaining conditions
+            - Shaves stash by excluding last condition met
+            - Can be rerun on a later   `freeze_stash ""` (no arg)
+        - Single arg call: `freeze_stash "condition`
+            - Does nothing 
+            - Prints console error to use `freeze_until` instead 
+        
+- Game Mode System Update 
+    - `call_ui_script` - New Function!
+    - Prep Phase Game Mode Update 
+        - `_in_prep_phase` - New Variable!
+            - Set to `True` at start of `prep_phase`
+            - Resets to `False` at the end
+    - Wrap Phase Game Mode Update 
+        - Button Disabling Update at beginning
+            - `enable_type` changed to `enable_all_type` 
+            - `disable_id("Monitor")` added 
+        - `_in_wrap_phase` - New Variable! 
+
+- Narrative Script Progression 
+    - Script Files Updates (not included in Repo) - `script/demo/`
+        - `demo_conclusion.rpy` - Updated
+        - `demo_wrap/`
+            - `demo_night_bed_click.rpy` 
+            - `demo_night_medical_paper_click.rpy`
+            - `demo_night_monitor_click.rpy`
+            - `demo_night_table_click.rpy`
+    - Updated Dialogue Implementation 
+        - Day - Conclusion 
+    - Newly Completed Dialogue Implementation 
+        - Day 1 - Night Bed Click 
+        - Day 1 - Night Medical Paper Click 
+        - Day 1 - Night Monitor Click 
+        - Day 1 - Night Table Click 
+    - Not Completed:  
+        - Polishes
+
+- Polishing / Cleaning / Organizing Final Semester Submission
+    - Final Presentation Slides 
+    - Final Report 
+

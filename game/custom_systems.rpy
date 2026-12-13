@@ -234,6 +234,17 @@ python early:
     def parse_no(lex): 
         return None 
 
+    # Parse Clicks
+    # Parses strings until end of line
+    def parse_clicks(lex): 
+        clicks = []
+
+        ## Parse all clicks until end of line
+        while not lex.eol(): 
+            clicks.append(lex.string())
+
+        return clicks
+
 ################################################################################
 ## Chat System #################################################################
 ##
@@ -339,8 +350,9 @@ python early:
         store._chat_time_change = False
 
         if renpy.get_screen("chat_app", layer="master"): 
-            # Enable Exit Button
-            enable_id("Chat")
+            if not store._freeze_stash: 
+                # Enable Exit Button
+                enable_id("Chat")
 
     renpy.register_statement(
         name = "chat_end",
@@ -716,6 +728,9 @@ init python:
 
 ## Show / Hide Sprite State 
 default sprite_status = { 
+    "key_on_table": True,
+    "wallet_on_table": True,
+    "laptop_on_table": True,
     "bedroom_medical_paper": False, 
     "lounge_sit_drink_m": False, 
     "lounge_sit_drink_p": False,
@@ -753,10 +768,15 @@ define sprite_pos_xpos = {
     "right": 1.0,
 }
 
-# Transform
+# Character Sprite Position Transform 
 transform _sprite_transform(pos): 
     xalign sprite_pos_xpos[pos]
     yalign 1.0 
+
+# Prop Sprite Position Transform 
+transform _sprite_centered(): 
+    xalign 0.5 
+    yalign 0.5 
 
 ## Sprite System Statements 
 python early: 
@@ -889,39 +909,6 @@ init python:
         # Set sprite_name current variation sprite 
         setattr(store, sprite_name, value)
 
-    ## Snapshot persistent sprites 
-    def _snapshot_persistent(): 
-        snapshot = {}
-        
-        for tag, state in sprite_character.items(): 
-
-            if renpy.showing(tag): 
-                state["attributes"] = tuple(renpy.get_attributes(tag) or state["attributes"])
-
-            snapshot[tag] = { 
-                "attributes": state["attributes"], 
-                "pos": state["pos"], 
-            }
-
-        return snapshot
-
-    ## Next available position slot 
-    def _next_sprite_position(): 
-        occupied = {state["pos"] for state in sprite_character.values()}
-
-        for pos in sprite_pos_order: 
-            if pos not in occupied: 
-                return pos
-
-        return sprite_pos_order[-1]
-
-    ## Put _sprite suffix if missing 
-    def _sprite_tag(tag): 
-        if not tag.endswith("_sprite"): 
-            tag = tag + "_sprite"
-
-        return tag 
-
     ## Show a character sprite (and register if persistent)
     def show_char(tag, *attrs, persistent=True, pos=None): 
 
@@ -960,6 +947,51 @@ init python:
 
         if renpy.showing(tag): 
             renpy.hide(tag)
+
+    def toggle_prop(sprite_name): 
+
+        if renpy.showing(sprite_name): 
+            renpy.hide(sprite_name)
+
+        else: 
+
+            renpy.show(
+                sprite_name,
+                at_list=[_sprite_centered]
+            )
+
+    ## Snapshot persistent sprites 
+    def _snapshot_persistent(): 
+        snapshot = {}
+        
+        for tag, state in sprite_character.items(): 
+
+            if renpy.showing(tag): 
+                state["attributes"] = tuple(renpy.get_attributes(tag) or state["attributes"])
+
+            snapshot[tag] = { 
+                "attributes": state["attributes"], 
+                "pos": state["pos"], 
+            }
+
+        return snapshot
+
+    ## Next available position slot 
+    def _next_sprite_position(): 
+        occupied = {state["pos"] for state in sprite_character.values()}
+
+        for pos in sprite_pos_order: 
+            if pos not in occupied: 
+                return pos
+
+        return sprite_pos_order[-1]
+
+    ## Put _sprite suffix if missing 
+    def _sprite_tag(tag): 
+        if not tag.endswith("_sprite"): 
+            tag = tag + "_sprite"
+
+        return tag 
         
 
 ################################################################################
@@ -1044,13 +1076,19 @@ default disabled_button_types = {
     "closet_busy": False,        # Wardrobe Interactables
     "lounge_busy": False,        # Lounge - Looking In & Seating Down Interactables 
     "wrap_busy": False,          # Bedroom Interactables for Wrap Phase
+    "ui_exit": False,            # UI Exit Button
 }
 
 # List of individual disabled buttons
 default disabled_button_ids = { 
     "app_exit": set(),          # List of Apps with disabled exit button
     "app_button": set(),        # List of disabled Apps
-    "contact_button": set()     # List of disabled contacts
+    "contact_button": set(),    # List of disabled contacts
+    "prep_busy": set(),         # List of disabled prep phase interactables
+    "closet_busy": set(),       # List of disabled wardrobe interactables
+    "lounge_busy": set(),       # List of disabled lounge interactables
+    "wrap_busy": set(),         # List of disabled wrap phase interactables
+    "ui_exit": set(),           # List of UI Exit buttons (Only 1)
 }
 
 init python: 
@@ -1075,7 +1113,11 @@ init python:
 
         "lounge_busy": { },
 
-        "wrap_busy": { },
+        "wrap_busy": { 
+            "Table", "Monitor", "Bed"
+        },
+
+        "ui_exit": { }
     }
 
     # Mapping between App Button and Exit Button 
@@ -1247,6 +1289,8 @@ init python:
         # Turn on button type disabler for 'button_type'
         disabled_button_types[button_type] = True
 
+        renpy.restart_interaction()
+
     ## Turn off button type disabler
     ## Buttons may still be disabled by lower levels
     def enable_type(button_type): 
@@ -1262,6 +1306,8 @@ init python:
 
         # Turn off button type disabler for 'button_type'
         disabled_button_types[button_type] = False
+
+        renpy.restart_interaction()
 
     ## Turn on button id disabler
     ## Prevent button of (valid) button id from working
@@ -1717,17 +1763,17 @@ init python:
     for contact in valid_button_ids["contact_button"]: 
         freeze_conditions[f"{contact}"] = f'contact_open("{contact}")'
 
-    # Prep Phase Condition
+    ## Prep Phase Condition
     freeze_conditions["prep_done"] = f'prep_done_condition()'
 
-    # Lounge Arrival Condition 
+    ## Lounge Arrival Condition 
     freeze_conditions["lounge_seated"] = f'lounge_seated_condition()'
 
-    # Lounge Event Conditions 
+    ## Lounge Event Conditions 
     freeze_conditions["open_ui"] = f'computer_ui_mini_open()'
     freeze_conditions["laptop_unfocus"] = f'not computer_ui_mini_open()'
 
-    # Wrap Phase Condition 
+    ## Wrap Phase Condition 
     freeze_conditions["wrap_done"] = f'wrap_done_condition()'
     
     freeze_hint = {}
@@ -1749,16 +1795,25 @@ init python:
     for contact in valid_button_ids["contact_button"]: 
         freeze_hint[f"{contact}"] = f"Click {contact}'s Contact to open {contact}'s Chat Box."
 
-    generic_interact_hint = "Click to interact with elements in the bedroom.\n Elements with hover text are interactable."
+    ## Generic Scene Interact Hint
+    def generic_interact_hint(scene): 
 
-    # Prep Phase Freeze Hints
+        hint = "Click to interact with elements in the " + scene + "."
+        hint += "\n Elements with hover text are interactable."
+
+        return hint
+
+    bedroom_interact_hint = generic_interact_hint("bedroom")
+    lounge_interact_hint = generic_interact_hint("lounge")
+
+    ## Prep Phase Freeze Hints
     def prep_done_hint(): # Dynamic Hints 
 
         if store.closet_clicked and store.laptop_clicked: 
             return "Click the key to move the story forward."
 
         if not store.key_attempted: 
-            return generic_interact_hint
+            return bedroom_interact_hint
         
         if not store.closet_clicked: 
             return "Click on the wardrobe to change before going out."
@@ -1768,22 +1823,22 @@ init python:
 
     freeze_hint["prep_done"] = prep_done_hint
 
-    # Lounge Arrival Hints
+    ## Lounge Arrival Hints
     freeze_hint["lounge_seated"] = "Click on table or chairs to sit down."
 
-    # Lounge Event Hints 
+    ## Lounge Event Hints 
     freeze_hint["open_ui"] = "Click on the laptop to open the Computer UI."
 
     freeze_hint["laptop_unfocus"] = "Click on the time to look up from the Computer UI."
 
-    # Wrap Phase Freeze Hints 
+    ## Wrap Phase Freeze Hints 
     def wrap_done_hint(): # Dynamic Hints 
 
         if store.table_clicked and store.monitor_clicked: 
             return "Click the bed to end the day."
 
         if not store.sleep_attempted: 
-            return generic_interact_hint
+            return bedroom_interact_hint
 
         if not store.table_clicked: 
             return "Click on the table to put your things away."
@@ -1795,8 +1850,27 @@ init python:
 
     freeze_hint["wrap_done"] = wrap_done_hint
 
-# Freeze Hint Flag
+    ## Freeze Stash Hints
+    ## Combined hint text for all currently stashed conditions, one per line
+    def _freeze_stash_hint(flag_names): 
+
+        lines = []
+
+        for flag_name in flag_names: 
+            hint_source = freeze_hint.get(flag_name)
+            hint = hint_source() if callable(hint_source) else hint_source
+
+            if hint: 
+                lines.append(hint)
+
+        return "\n".join(lines)
+
+## Freeze Hint Flag
 default _current_hint = None
+
+## Freeze Stash Variables 
+default _freeze_stash = []        # Remaining (unmet) conditions saved for next freeze_stash "" call
+default _freeze_stash_met = None  # Flag name of whichever condition fired last
 
 ## Freeze System Statements 
 python early: 
@@ -1812,6 +1886,20 @@ python early:
         parse = parse_std,
         execute = execute_freeze_until,
     )
+
+    ## freeze_stash ""
+    ## freeze_stash "cond1" "cond2" ...
+    def execute_freeze_stash(flags):  
+        flags = [renpy.substitute(c) for c in flags if c]
+
+        freeze_stash(flags)
+    
+    renpy.register_statement(
+        name = "freeze_stash", 
+        parse = parse_clicks, 
+        execute = execute_freeze_stash,
+    )
+
 
 ## Freeze System Functions 
 init python: 
@@ -1835,6 +1923,14 @@ init python:
         elif flag_name in app_to_exit.values(): 
             enable_id(flag_name)
 
+        # Enable Contact
+        if flag_name in valid_button_ids["contact_button"]: 
+            enable_id(flag_name)
+
+        # Enable UI Exit 
+        if flag_name == "laptop_unfocus": 
+            enable_type("ui_exit")
+
         ## Set Current Hint 
         hint_source = freeze_hint.get(flag_name)
         store._current_hint = hint_source() if callable(hint_source) else hint_source
@@ -1850,7 +1946,69 @@ init python:
         # Clear Current Hint
         store._current_hint = None 
 
+        # Disable UI Exit 
+        if flag_name == "laptop_unfocus": 
+            disable_type("ui_exit")
+
         return
+
+    def freeze_stash(flags):  
+
+        # No args - rerun stash
+        if not flags: 
+
+            if not store._freeze_stash: 
+                print("freeze_stash: stash is empty. Nothing to freeze on.")
+                return
+
+            freeze_stash_until(store._freeze_stash)
+
+        # Single arg - warn, point to freeze_until
+        elif len(flags) == 1: 
+            print(f"freeze_stash: only one condition given ('{flags[0]}'). Use freeze_until instead.")
+
+        # Multiple args - overwrite stash and freeze
+        else: 
+            store._freeze_stash = list(flags)
+            freeze_stash_until(store._freeze_stash)
+
+    ## Freeze until ANY of flag_names is met (OR)
+    ## Tracks which fired, stashes the rest for a later no-arg freeze_stash call
+    def freeze_stash_until(flag_names): 
+
+        for flag_name in flag_names: 
+            if flag_name not in store.freeze_conditions: 
+                print(f"freeze_stash: '{flag_name}' is not a valid freeze flag.")
+                return
+
+        _window_hide()
+
+        # App Open conditions - disable their exit button while frozen
+        for flag_name in flag_names: 
+            if flag_name.endswith("_app"): 
+                app_exit_button = app_to_exit[flag_name]
+                disable_id(app_exit_button)
+
+        # Contact Open conditions - enable Contact Button & disable Chat Exit
+        if flag_name in valid_button_ids["contact_button"]: 
+            enable_id(flag_name)
+
+        store._current_hint = _freeze_stash_hint(flag_names)
+
+        met = None
+        while met is None: 
+            for flag_name in flag_names: 
+                if flag_check(flag_name): 
+                    met = flag_name
+                    break
+
+            if met is None: 
+                store._current_hint = _freeze_stash_hint(flag_names)
+                renpy.pause(0.05)
+
+        store._current_hint = None
+        store._freeze_stash_met = met
+        store._freeze_stash = [f for f in flag_names if f != met]
 
     ## Check flag condition 
     def flag_check(flag_name): 
@@ -1950,8 +2108,9 @@ init python:
 define script_label_prefix = "demo_"  # Official Game Release : "day" + str(day) + "_"
 
 ## Prep Phase Flags 
-default ready_to_leave = False # Gate to leave Prep Phase Mode 
-default key_attempted = False # Affects Prep Phase Hint
+default _in_prep_phase = False # Flags being in Prep Phase 
+default ready_to_leave = False # Gate to leave Prep Phase Mode   
+default key_attempted = False  # Affects Prep Phase Hint
 default closet_clicked = False # Prevents Freeze from ending until player clicks on closet sprite in bedroom scene 
 default laptop_clicked = False # Prevents Freeze from ending until player clicks on laptop sprite in bedroom scene
 ## Closet Click Flags 
@@ -1974,6 +2133,7 @@ define clothing_sprites = {
 default seated_in_lounge = False # Gate to leave Lounge Arrival Mode 
 
 ## Wrap Phase Flags 
+default _in_wrap_phase = False  # Flags being in Wrap Phase 
 default ready_for_bed = False   # Gate to leave Wrap Phase Mode
 default sleep_attempted = False # Affects Wrap Phase Hint
 default table_clicked = False   # Required before Bed - Table Click completed
@@ -1981,17 +2141,6 @@ default monitor_clicked = False # Required before Bed - Monitor Click completed
 
 ## Game Mode System Statements
 python early: 
-
-    # Parse Clicks
-    # Parses strings until end of line
-    def parse_clicks(lex): 
-        clicks = []
-
-        ## Parse all clicks until end of line
-        while not lex.eol(): 
-            clicks.append(lex.string())
-
-        return clicks
     
     ## prep_phase "click_script_1" "click_script_2" "click_script_3" ... "click_script_n"
     def execute_prep_phase(info): 
@@ -2067,6 +2216,8 @@ init python:
             elif label.endswith("dress_jeans_selected"): 
                 click_map["dress_jeans"] = label
 
+        store._in_prep_phase = True 
+
         enable_type("prep_busy")
 
         show_scene("bedroom", click_map=click_map)
@@ -2074,6 +2225,8 @@ init python:
         freeze_until("prep_done")
 
         disable_type("prep_busy")
+
+        store._in_prep_phase = False 
 
     ## Lounge Arrival Mode initiation and freeze until lounge_seated condition is met
     def lounge_arrival(clicks): 
@@ -2141,33 +2294,38 @@ init python:
         click_map = {}
 
         # Auto-detected fixed labels (consistent across every wrap phase)
-        if renpy.has_label(prefix + tc):
+        if renpy.has_label(prefix + tc): # Table Click
             click_map[t] = prefix + tc
 
-        if renpy.has_label(prefix + mc):
+        if renpy.has_label(prefix + mc): # Monitor Click
             click_map[m] = prefix + mc
 
-        if renpy.has_label(prefix + bc):
+        if renpy.has_label(prefix + bc): # Bed Click
             click_map[b] = prefix + bc
 
         # Fed labels (override auto-detected ones, and cover non-fixed clicks)
         for label in clicks: 
-            if label.endswith(tc): 
+            if label.endswith(tc): # Table Click
                 click_map[t]  = label
-            elif label.endswith(mc): 
+            elif label.endswith(mc): # Monitor Click
                 click_map[m] = label
-            elif label.endswith(bc): 
+            elif label.endswith(bc): # Bed Click
                 click_map[b] = label
-            elif label.endswith(mpc): 
+            elif label.endswith(mpc): # Medical Paper Click
                 click_map[mp] = label
 
-        enable_type("wrap_busy")
+        store._in_wrap_phase = True 
+
+        enable_all_type("wrap_busy")
+        disable_id("Monitor")
 
         show_scene("bedroom", click_map=click_map)
 
         freeze_until("wrap_done")
 
         disable_type("wrap_busy")
+
+        store._in_wrap_phase = False
         
     ## Open Wardrobe Panel
     ## Toggle on Bedroom Prep button disabler
@@ -2202,6 +2360,30 @@ init python:
         renpy.call_in_new_context(label)
 
         enable_type("closet_busy")
+
+    ## Call Script in new context 
+    ## Toggle Bedroom Wrap button disabler
+    def call_wrap_script(label): 
+
+        disable_type("wrap_busy")
+
+        renpy.call_in_new_context(label)
+
+        enable_type("wrap_busy")
+
+    ## Call Script in new context 
+    ## Toggle Bedroom Prep OR Wrap button disabler
+    ## Hide Computer UI Mini in parent context
+    def call_ui_script(label):
+        
+        if _in_wrap_phase:
+            call_wrap_script(label) 
+        else: 
+            call_prep_script(label)
+
+        if renpy.get_screen("computer_ui_mini", layer="master"):
+            hide_app("computer_ui_mini")
+
     
     ## Clothing Sprite Flag & Category Fetch Functions
     def get_clothing_info(sprite_name):
@@ -2224,13 +2406,3 @@ init python:
             return []
         
         return [f for f in clothing_sprites[category].values() if f != flag]
-
-    ## Call Script in new context 
-    ## Toggle Bedroom Wrap button disabler
-    def call_wrap_script(label): 
-
-        disable_type("wrap_busy")
-
-        renpy.call_in_new_context(label)
-
-        enable_type("wrap_busy")

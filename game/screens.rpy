@@ -101,6 +101,11 @@ style frame:
 style clipped: 
     clipping True
 
+# Perfectly centered 
+style centered: 
+    xalign 0.5 
+    yalign 0.5 
+
 # Set Frame with no background, padding nor margin
 style zeroed_frame: 
     background None
@@ -601,7 +606,7 @@ screen status_bar():
 
                         elif renpy.get_screen("computer_ui_mini", "master") and apps_closed(): 
 
-                            action Function(show_scene, "lounge_sit")
+                            action Function(hide_app, "computer_ui_mini")
                             tooltip "Look up"
 
 # Status Bar Styles
@@ -1309,7 +1314,7 @@ screen computer_ui_menu():
 
 screen computer_ui_mini(): 
 
-    tag game 
+    modal True
 
     use computer_ui
 
@@ -1400,19 +1405,6 @@ screen scrollable_content(scroll=None, yinitial=0.0, spacing=0, scrollbars="vert
 
     else:
         transclude
-
-init python:
-
-    def _on_adj_ranged(adj):
-        adj.value = adj.range
-
-    adj = ui.adjustment(ranged=_on_adj_ranged)
-
-    def scroll_top(adj_var): 
-        adj_var.change(0)
-
-    def scroll_bottom(adj_var): 
-        adj_var.change(adj_var.range)
 
 
 ## Meta Screen Template ########################################################
@@ -3435,9 +3427,6 @@ screen chat_time_stamp(time):
 
     use timestamp_for_chat(time)
 
-# Draft Scroll
-default draft_adj = ui.adjustment()
-
 ## Draft App screen ############################################################
 ## 
 ## A screen that lets the player view the progress of the Epilogue Draft 
@@ -3527,7 +3516,7 @@ screen draft_file(log_name="epilogue", book_title="To Be Or Not To Be", book_abr
 
                 style "scroll_button"
 
-                action Function(scroll_top, draft_adj)
+                action Function(scroll_top, adj)
 
                 tooltip "Scroll to top"
 
@@ -3539,7 +3528,7 @@ screen draft_file(log_name="epilogue", book_title="To Be Or Not To Be", book_abr
 
                 style "scroll_button"
 
-                action Function(scroll_bottom, draft_adj)
+                action Function(scroll_bottom, adj)
 
                 tooltip "Scroll to bottom"
 
@@ -3552,7 +3541,7 @@ screen draft_file(log_name="epilogue", book_title="To Be Or Not To Be", book_abr
             # Book Transcript 
             $ transcript = print_transcript(log_name)
             
-            use scrollable_content("viewport", spacing=paragraph_gap, top_pad=content_top_pad, bottom_pad=content_bot_pad, left_pad=content_left_pad, right_pad=content_right_pad, yinitial=1.0, yadjustment=draft_adj): 
+            use scrollable_content("viewport", spacing=paragraph_gap, top_pad=content_top_pad, bottom_pad=content_bot_pad, left_pad=content_left_pad, right_pad=content_right_pad, yinitial=1.0, yadjustment=adj): 
 
                 for paragraph in transcript: 
 
@@ -3912,9 +3901,8 @@ screen bedroom(click_map={}):
             $ closet_interact = None
 
         use bedroom_interactable(
-            sprite=bedroom_wardrobe, 
+            sprite=bedroom_wardrobe, tooltip="Wardrobe", 
             xsize=294, ysize=470, xpos=114, ypos=62, 
-            tooltip="Wardrobe", 
             script=closet_script, interact=closet_interact, 
             closet_prep=True
         )
@@ -3938,17 +3926,18 @@ screen bedroom(click_map={}):
             add bedroom_chair:
                 xysize(bedroom_chair_width, bedroom_chair_height)
 
-        # Bed - Bed Click
+        # Bed - Bed Click & Night Bed Click
         if "bed" in click_map:
             $ bed_script = click_map["bed"]
+        elif "night_bed" in click_map: 
+            $ bed_script = click_map["night_bed"]
         else:
             $ bed_script = None
 
         use bedroom_interactable(
-            sprite=bedroom_bed, 
+            sprite=bedroom_bed, tooltip="Bed", 
             xsize=964, ysize=160, 
             xpos=88, ypos=config.screen_height, yanchor=1.0, 
-            tooltip="Bed", 
             script=bed_script
         )
 
@@ -3983,79 +3972,88 @@ style bedroom_wall_shelf:
 screen bedroom_bookshelf(click_map={}): 
 
     fixed: 
-            style "bedroom_bookshelf_assemble"
+        style "bedroom_bookshelf_assemble"
 
-            # Bookshelf Skeleton 
-            fixed: 
-                style "bedroom_bookshelf_body"
+        # Bookshelf Skeleton 
+        fixed: 
+            style "bedroom_bookshelf_body"
 
-                add bedroom_bookshelf_base: 
-                    xysize(bookshelf_body_width, bookshelf_body_height)
+            add bedroom_bookshelf_base: 
+                xysize(bookshelf_body_width, bookshelf_body_height)
 
-            # Bookshelf Drawers 
-            fixed: 
-                style "bedroom_bookshelf_drawers"
+        # Bookshelf Drawers 
+        fixed: 
+            style "bedroom_bookshelf_drawers"
 
-                add bedroom_bookshelf_drawers: 
-                    xysize(bookshelf_drawer_width, bookshelf_drawer_height)
+            add bedroom_bookshelf_drawers: 
+                xysize(bookshelf_drawer_width, bookshelf_drawer_height)
 
-            # Suitcase 
-            fixed: 
-                style "bedroom_suitcase"
+        # Suitcase 
+        fixed: 
+            style "bedroom_suitcase"
 
-                add bedroom_suitcase: 
-                    xysize(suitcase_width, suitcase_height)
+            add bedroom_suitcase: 
+                xysize(suitcase_width, suitcase_height)
 
-            # Camera
-            fixed: 
-                style "bedroom_camera"
+        # Camera
+        fixed: 
+            style "bedroom_camera"
 
-                add bedroom_camera: 
-                    xysize(hand_camera_width, hand_camera_height)
+            add bedroom_camera: 
+                xysize(hand_camera_width, hand_camera_height)
 
-            # Globe 
-            fixed: 
-                style "bedroom_globe"
+        # Globe 
+        fixed: 
+            style "bedroom_globe"
 
-                add bedroom_globe: 
-                    xysize(globe_width, globe_height)
+            add bedroom_globe: 
+                xysize(globe_width, globe_height)
 
-            # Fox Plush 
-            fixed: 
-                style "bedroom_plush"
+        # Fox Plush 
+        fixed: 
+            style "bedroom_plush"
 
-                add bedroom_fox_plush: 
-                    xysize(fox_plush_width, fox_plush_height)
+            add bedroom_fox_plush: 
+                xysize(fox_plush_width, fox_plush_height)
 
-            # Book Stack
-            fixed: 
-                style "bedroom_book_stack"
+        # Book Stack
+        fixed: 
+            style "bedroom_book_stack"
 
-                add bedroom_book_stack: 
-                    xysize(book_stack_width, book_stack_height)
+            add bedroom_book_stack: 
+                xysize(book_stack_width, book_stack_height)
 
-            # Medical Paper 
-            if sprite_status["bedroom_medical_paper"]: 
+        # Medical Paper - Night Medical Paper Click
+        if sprite_status["bedroom_medical_paper"]: 
 
-                fixed: 
-                    style "bedroom_medical_paper"
+            if "night_medical_paper" in click_map: 
+                $ medical_paper_script = click_map["night_medical_paper"]
+                $ medical_paper_interact = Function(show_app, "medical_paper")
+            else:
+                $ medical_paper_script = None
+                $ medical_paper_interact = None
 
-                    add bedroom_medical_paper: 
-                        xysize(medical_paper_width, medical_paper_height)
+            use bedroom_interactable(
+                sprite=bedroom_medical_paper, tooltip="Medical Paper", 
+                xsize=63, ysize=22, 
+                xpos=medical_paper_x, ypos=medical_paper_y,                    
+                script=medical_paper_script, 
+                interact=medical_paper_interact
+            )
 
-            # Top Shelf (Row of Books)
-            fixed: 
-                style "bedroom_top_bookshelf"
+        # Top Shelf (Row of Books)
+        fixed: 
+            style "bedroom_top_bookshelf"
 
-                add bedroom_bookshelf_top_shelf:
-                    xysize(top_bookshelf_width, top_bookshelf_height)
+            add bedroom_bookshelf_top_shelf:
+                xysize(top_bookshelf_width, top_bookshelf_height)
 
-            # Bookshelf Side to cover shelf 
-            fixed: 
-                style "bedroom_bookshelf_side"
+        # Bookshelf Side to cover shelf 
+        fixed: 
+            style "bedroom_bookshelf_side"
 
-                add bedroom_bookshelf_side: 
-                    xysize(bookshelf_side_width, bookshelf_side_height)
+            add bedroom_bookshelf_side: 
+                xysize(bookshelf_side_width, bookshelf_side_height)
 
 # Bedroom Bookshelf Styles
 
@@ -4120,14 +4118,6 @@ style bedroom_book_stack:
     # Vertical Positioning 
     ypos book_stack_y
 
-# Medical Paper
-style bedroom_medical_paper: 
-    xysize(medical_paper_width, medical_paper_height)
-    # Horizontal Positioning 
-    xpos medical_paper_x
-    # Vertical Positioning 
-    ypos medical_paper_y
-
 # Top Shelf 
 style bedroom_top_bookshelf: 
     xysize(top_bookshelf_width, top_bookshelf_height)
@@ -4150,28 +4140,67 @@ screen bedroom_desk(click_map={}):
     fixed:
         style "bedroom_desk_setup"
 
-        fixed: 
+        # Table - Night Table Click 
+        $ table_id = "table_sprite"
+        if "night_table" in click_map: 
+            $ table_script = click_map["night_table"]
 
-            style "bedroom_table_base"
+            if not sprite_status["key_on_table"]: 
+                $ table_interact = Function(show_sprite, "key_on_table")
+            elif not sprite_status["wallet_on_table"]: 
+                $ table_interact = Function(show_sprite, "wallet_on_table")
+            elif not sprite_status["laptop_on_table"]: 
+                $ table_interact = Function(show_sprite, "laptop_on_table")
+            else: 
+                $ table_interact = Function(enable_id, "Monitor")
+                
+        else: 
+            $ table_script = None
+            $ table_interact = None
 
-            add bedroom_table_base:
-                xysize(bedroom_table_width, bedroom_table_height)
+        use bedroom_interactable(
+            sprite=bedroom_table_base, tooltip="Table",
+            xsize=546, ysize=266,                 
+            xpos=0.0, ypos=bedroom_table_y,            
+            script=table_script,
+            interact=table_interact,                
+            interact_later=True
+        )
 
-        # Monitor - Will be turned into an interactable for Wrap Phase 
-        add bedroom_monitor_body: 
-            xsize 231 
-            ysize 196
-            xpos bedroom_monitor_body_x
-            ypos bedroom_monitor_body_y
+        # Monitor - Night Monitor Click
+        if "night_monitor" in click_map: 
+            $ monitor_script = click_map["night_monitor"] 
+            $ monitor_interact = Function(show_app, "computer_ui_mini")
+        else: 
+            $ monitor_script = None 
+            $ monitor_interact = None 
 
+        # Individual Disable
+        if monitor_clicked: 
+            $ monitor_disable = True
+        else: 
+            $ monitor_disable = False
+
+        use bedroom_interactable(
+            sprite=bedroom_monitor_body, tooltip="Monitor", 
+            xsize=231, ysize=196,                 
+            xpos=bedroom_monitor_body_x, ypos=bedroom_monitor_body_y,
+            script=monitor_script, interact=monitor_interact,
+            ui_script=True,
+        )
+
+        # Monitor Screen 
         fixed: 
             style "bedroom_monitor_screen"
 
             add bedroom_laptop_screen: 
                 xysize(bedroom_monitor_screen_width, bedroom_monitor_screen_height)
 
+        if _in_prep_phase and wallet_on_person: 
+            $ sprite_status["wallet_on_table"] = False
+
         # Wallet - Wallet Click
-        if not wallet_on_person:
+        if sprite_status["wallet_on_table"]:
 
             if "wallet" in click_map:
                 $ wallet_script = click_map["wallet"]
@@ -4179,29 +4208,34 @@ screen bedroom_desk(click_map={}):
                 $ wallet_script = None
 
             use bedroom_interactable(
-                sprite=bedroom_wallet,
+                sprite=bedroom_wallet, tooltip="Wallet", 
                 xsize=37, ysize=19, 
                 xpos=bedroom_wallet_x, ypos=bedroom_wallet_y, 
-                tooltip="Wallet", 
                 script=wallet_script
             )
 
-        # Key - Key Click
-        if "key" in click_map:
-            $ key_script = click_map["key"]
-        else: 
-            $ key_script = None
+        if _in_prep_phase and ready_to_leave: 
+            $ sprite_status["key_on_table"] = False 
 
-        use bedroom_interactable(
-            sprite=bedroom_key, 
-            xsize=14, ysize=16, 
-            xpos=bedroom_key_x, ypos=bedroom_key_y, 
-            tooltip="Key", 
-            script=key_script
-        )
+        # Key - Key Click
+        if sprite_status["key_on_table"]: 
+            if "key" in click_map:
+                $ key_script = click_map["key"]
+            else: 
+                $ key_script = None
+
+            use bedroom_interactable(
+                sprite=bedroom_key, tooltip="Key", 
+                xsize=14, ysize=16, 
+                xpos=bedroom_key_x, ypos=bedroom_key_y, 
+                script=key_script
+            )
+
+        if _in_prep_phase and laptop_clicked: 
+            $ sprite_status["laptop_on_table"] = False
 
         # Laptop - Laptop Click
-        if not laptop_clicked:
+        if sprite_status["laptop_on_table"]:
             if "laptop" in click_map:
                 $ laptop_script = click_map["laptop"]
                 $ laptop_interact = SetVariable("laptop_clicked", True)
@@ -4210,10 +4244,9 @@ screen bedroom_desk(click_map={}):
                 $ laptop_interact = None
             
             use bedroom_interactable(
-                sprite=bedroom_laptop_body, 
+                sprite=bedroom_laptop_body, tooltip="Laptop",
                 xsize=142, ysize=102, 
-                xpos=bedroom_laptop_body_x, ypos=bedroom_laptop_body_y, 
-                tooltip="Laptop", 
+                xpos=bedroom_laptop_body_x, ypos=bedroom_laptop_body_y,  
                 script=laptop_script, interact=laptop_interact
             )
 
@@ -4233,12 +4266,6 @@ style bedroom_desk_setup:
     xpos desk_setup_x
     # Vertical Positioning
     ypos desk_setup_y
-
-# Table Base 
-style bedroom_table_base: 
-    xysize(bedroom_table_width, bedroom_table_height)
-    # Vertical Positioning 
-    ypos bedroom_table_y
 
 # Laptop Screen 
 style bedroom_laptop_screen: 
@@ -4260,22 +4287,51 @@ style bedroom_monitor_screen:
 ##
 ## A screen template for interactable objects in the bedroom scene.
 
-screen bedroom_interactable(sprite, xsize, ysize, xpos, ypos, hover_sprite=None, xanchor=0.0, yanchor=0.0, tooltip=None, script=None, interact=None, closet_prep=False):
+screen bedroom_interactable(sprite, tooltip, xsize, ysize, xpos=0, ypos=0, hover_sprite=None, xanchor=0.0, yanchor=0.0, xalign=0.0, yalign=0.0, script=None, interact=None, closet_prep=False, ui_script=False, interact_later=False, interact_only=False):
+
+    
+    $ action = ""
 
     if script: 
 
         if closet_prep: 
             $ call_script = call_prep_closet_script
+        elif ui_script: 
+            $ call_script = call_ui_script
         else:
-            $ call_script = call_prep_script
+            if _in_wrap_phase: 
+                $ call_script = call_wrap_script
 
-        if interact: 
+            else: 
+                $ call_script = call_prep_script
 
-            $ action = (interact, Function(call_script, script))
+        if interact:
+
+            if interact_later: 
+                $ action = (Function(call_script, script), interact) 
+
+            else: 
+                $ action = (interact, Function(call_script, script))
 
         else: 
 
             $ action = Function(call_script, script)
+    
+    if interact_only and interact: 
+
+        $ action = interact
+        $ insensitive = ""
+    else: 
+
+        $ insensitive = script is None
+
+    if _in_wrap_phase: 
+        $ insensitive = insensitive or button_disabled("wrap_busy")
+    else: 
+        $ insensitive = insensitive or button_disabled("prep_busy")
+
+    if any(tooltip in ids for ids in valid_button_ids.values()): 
+        $ insensitive = insensitive or button_disabled(tooltip)
 
     imagebutton: 
 
@@ -4290,33 +4346,56 @@ screen bedroom_interactable(sprite, xsize, ysize, xpos, ypos, hover_sprite=None,
 
         xysize(xsize, ysize)
 
-        # Horizontal Positioning Anchor
-        xanchor xanchor
-
-        # Horizontal Positioning
-        xpos xpos
-
-        # Vertical Positioning Anchor
-        yanchor yanchor
-
-        # Vertical Positioning
-        ypos ypos
-
-        if tooltip:
-            tooltip tooltip
-
-        if script is None:
-            sensitive False 
-
-        if button_disabled("prep_busy"): 
-
-            action NullAction() 
-        
+        if xalign != 0.0: 
+            # Vertical Align 
+            xalign xalign
         else: 
 
-            if script: 
+            # Horizontal Positioning Anchor
+            xanchor xanchor
 
-                action action 
+            # Horizontal Positioning
+            xpos xpos
+
+        if yalign != 0.0: 
+            # Vertical Align 
+            yalign yalign 
+        else: 
+
+            # Vertical Positioning Anchor
+            yanchor yanchor
+
+            # Vertical Positioning
+            ypos ypos
+
+        tooltip tooltip
+
+        if insensitive:
+            sensitive False 
+
+        if action is None:
+
+            action NullAction()
+
+        else:  
+            action action 
+
+screen medical_paper(page="1", doc="appointment"): 
+
+    modal True 
+
+    $ interact = Function(hide_app, "medical_paper")
+
+    $ name = "ombra_hospital_"
+    $ name += doc + "_page_"
+    $ name += page 
+
+    use bedroom_interactable(
+        sprite=name, tooltip="Click to Close",
+        xsize=510, ysize=660, 
+        xalign=0.5, yalign=0.5,
+        interact_only=True, interact=interact
+    )
 
 ## Wardrobe Panel ##############################################################
 ##
@@ -4695,7 +4774,7 @@ screen lounge_sit(click_map={}):
                         xysize(drink_p_width, drink_p_height)
 
         ## Laptop Sprite 
-        $ laptop_interact = Function(show_scene, "computer_ui_mini")
+        $ laptop_interact = Function(show_app, "computer_ui_mini")
 
         use lounge_click(
             sprite=lounge_sit_laptop_body,

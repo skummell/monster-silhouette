@@ -347,7 +347,7 @@ define drink_m1 = prop_path + "drink_m1.png"
 define drink_p1 = prop_path + "drink_p1.png"
 
 # Medical Papers 
-define ombra_hospital_appointment_page_1 = prop_path + "ombra_hospital_appointment_page_1.png"
+image ombra_hospital_appointment_page_1 = prop_path + "ombra_hospital_appointment_page_1.png"
 define ombra_hospital_appointment_page_2 = prop_path + "ombra_hospital_appointment_page_2.png"
 
 # Wooden Carvings 
