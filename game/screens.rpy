@@ -4327,11 +4327,12 @@ screen bedroom_interactable(sprite, tooltip, xsize, ysize, xpos=0, ypos=0, hover
 
     if _in_wrap_phase: 
         $ insensitive = insensitive or button_disabled("wrap_busy")
+        if tooltip in valid_button_ids["wrap_busy"]: 
+            $ insensitive = insensitive or button_disabled(tooltip)
     else: 
         $ insensitive = insensitive or button_disabled("prep_busy")
-
-    if any(tooltip in ids for ids in valid_button_ids.values()): 
-        $ insensitive = insensitive or button_disabled(tooltip)
+        if tooltip in valid_button_ids["prep_busy"]: 
+            $ insensitive = insensitive or button_disabled(tooltip)
 
     imagebutton: 
 

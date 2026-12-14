@@ -28,6 +28,8 @@ default deadline = 7 # Progresses to next game day
 # Visible Flags 
 default player_name = ""
 default abyss_date = datetime.date(2025, 9, 26) # (Fri) Sep 26
+default abyss_time = "3:00 AM"
+default day = 1
 default clock = { # Default Scheduled Times of Day
     # Default
     "wake_up": "11:00 AM",
@@ -51,8 +53,6 @@ default clock = { # Default Scheduled Times of Day
         "lounge_closes": "8:00 PM",
     }
 }
-default abyss_time = "3:00 AM"
-default day = 1
 
 # Declare characters used by this game. The color argument colorizes the
 # name of the character.

@@ -1681,3 +1681,24 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - Final Presentation Slides 
     - Final Report 
 
+### Dec 13, 2026 
+
+- Project Final Semester Report & Presentation Slides completed
+
+- Bugs & Fixes: 
+    - Bed disabled on Prep Phase 
+        - Same Scene is used 
+        - ID names can match between interactables from Prep and Wrap Phase 
+        - `bedroom_interactable` screen update
+            - Check per ID disabled by phase
+            - Not independently 
+    - Wrap Phase Endless Loop 
+        - Not reaching black fade scene
+        - Script Context causes reverting to scene before wrap phase 
+        - Fixes: 
+            - Set `ready_for_bed` variable (End gate... I forgor to do that before)
+            - Scene change outside of Wrap Phase (parent context)
+
+
+                
+            
