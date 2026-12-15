@@ -38,7 +38,7 @@ Nearing completion for Closed Beta of Demo.
 <br>
 First version of Final Assets fully implemented.
 <br>
-In the process of coding remaining script and last systems. 
+Demo script fully implemented. In the process of doing debugging and minor polishes before Beta Testing.
 
 ### Full Game
 
