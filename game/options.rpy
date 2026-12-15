@@ -216,6 +216,7 @@ init python:
     build.classify('**/#**', None)
     build.classify('**/thumbs.db', None)
 
+    build.classify('shelved.rpy', None)
     build.classify('**.sh', None) 
     build.classify('**.toml', None)
     build.classify('site/**', None)

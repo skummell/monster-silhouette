@@ -3,9 +3,34 @@
 
 ## This file contains helper functions and classes for Monster Silhouette.
 
+################################################################################
+## Initialization
+################################################################################
+
 init offset = -2
 
-# Auto Scroll Functions
+## Child Context Flag 
+default _in_child_context = False
+
+## Current Child Context Label flag
+default _current_child_label = None 
+
+################################################################################
+## Helper Functions, Classes, and Python Init Variables
+################################################################################
+
+################################################################################
+## Auto Scroll
+##
+##  Functions
+##      _on_adj_ranged(adj)
+##      scroll_top(adj_var)
+##      scroll_bottom(adj_var)
+##
+##  Variables
+##      adj
+##
+
 init python:
 
     def _on_adj_ranged(adj):
@@ -19,7 +44,15 @@ init python:
     def scroll_bottom(adj_var): 
         adj_var.change(adj_var.range)
 
-# Script Routine Functions
+################################################################################
+## Script Routine
+##
+##  Functions
+##      format_player_name(raw)
+##      nvl_char(name, **kwargs)
+##      send_chat(who, what)
+##
+
 init python: 
     # Format Player Name (First Letter Upper + Following Letters Lower)
     def format_player_name(raw): 
@@ -37,8 +70,26 @@ init python:
         who(what, interact=False)
         renpy.restart_interaction()
 
+################################################################################
+## By Frame Animation
+## 
+##  Classes 
+##      _FrameAnimator
+##          .__init__(self, images, delays, total_time, loop)
+##          .__call__(self, trans, st, at)
+##          .reset(self)
+##
+##  Functions
+##      scan_frames(folder, prefix="frame_", extension=".png")
+##      frame_anim(frames_or_folder, delay=1.0, loop=False, prefix="frame_", extension=".png")
+##      animated(path, delay=1.0, loop=False, prefix="frame_", extension=".png")
+##      dynamic_animation(path, delay=1.0, loop=False, prefix="frame_", extension=".png")
+##      reset_animation(path)
+##
+##  Variables 
+##      _animation_cache
+##
 
-# By Frame Animation
 init python:
     import os
     import re
@@ -80,7 +131,7 @@ init python:
         found.sort()  # sort by the captured integer, not by string
         return ["%s/%s" % (folder_rel, name) for _, name in found]
 
-    # Picklable class at the global scope
+    ## Picklable class at the global scope
     class _FrameAnimator:
         def __init__(self, images, delays, total_time, loop):
             self.images = images
@@ -119,7 +170,7 @@ init python:
         def reset(self):
             self.birth = None
 
-    # Factory function
+    ## Factory function
     def frame_anim(frames_or_folder, delay=1.0, loop=False, prefix="frame_", extension=".png"):
         if isinstance(frames_or_folder, str):
             frames = scan_frames(frames_or_folder, prefix=prefix, extension=extension)
@@ -139,15 +190,15 @@ init python:
         # Returns a Transform using the picklable class instance
         return Transform(function=_FrameAnimator(images, delays, total_time, loop))
 
-    # Return Animation made with By Frame Animation (frame_anim) curried
+    ## Return Animation made with By Frame Animation (frame_anim) curried
     def animated(path, delay=1.0, loop=False, prefix="frame_", extension=".png"): 
 
         return renpy.curry(frame_anim)(path, delay=delay, loop=loop, prefix=prefix, extension=extension) 
 
-    # Cache for Dynamic Animations
+    ## Cache for Dynamic Animations
     _animation_cache = { }
 
-    # Animation as Dynamic Displayable based on cache
+    ## Animation as Dynamic Displayable based on cache
     def dynamic_animation(path, delay=1.0, loop=False, prefix="frame_", extension=".png"):
         
         def callback(st, at):
@@ -158,7 +209,7 @@ init python:
 
         return DynamicDisplayable(callback)
 
-    # Animation Reset for Dynamic Animations
+    ## Animation Reset for Dynamic Animations
     def reset_animation(path):
 
         if path in _animation_cache:

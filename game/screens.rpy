@@ -2418,20 +2418,24 @@ style hint_text_frame:
 
 screen notif_button(app_screen, app_prefix, notif_bg="gui/placeholders/light_gray_background.svg", notif_icon=grid_slot): 
 
+    zorder 100
+
     $ icon_width = 52
     $ icon_height = 50
+
+    if button_disabled(app_screen): 
+
+        $ action = NullAction()
+    else: 
+        
+        # Show App Screen 
+        $ action = Function(show_app, app_screen) 
 
     button: 
 
         style "notif_button"
 
-        if button_disabled(app_screen): 
-
-            action NullAction()
-
-        else: 
-
-            action (Function(show_app, app_screen), Function(hide_app, app_screen + "_notification"))
+        action action
 
         add notif_bg: 
             xysize(notif_button_width, notif_button_height)

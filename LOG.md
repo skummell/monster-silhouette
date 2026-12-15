@@ -1689,16 +1689,112 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - Bed disabled on Prep Phase 
         - Same Scene is used 
         - ID names can match between interactables from Prep and Wrap Phase 
-        - `bedroom_interactable` screen update
-            - Check per ID disabled by phase
-            - Not independently 
+        - Fixes: 
+            - `bedroom_interactable` screen update
+                - Check per ID disabled by phase
+                - Not independently 
     - Wrap Phase Endless Loop 
         - Not reaching black fade scene
         - Script Context causes reverting to scene before wrap phase 
         - Fixes: 
             - Set `ready_for_bed` variable (End gate... I forgor to do that before)
             - Scene change outside of Wrap Phase (parent context)
+    - Notification screen doesn't hide until clicked
+        - Long time bug from lack of auto hide mechanism
+        - Fixes: 
+            - Auto hide mechanism implemented
+                - Added to `show_app` directly (See below ↓)
+            - Removed redundant `hide_app` action inside `notif_button` screen
 
+- Scene System Update
+    - `notif_counts` - New variable!
+    - `show_notif` function update 
+        - Track notification count by screen_name with `notif_counts`
+        - Increment notication count number when screen is called again while already open
+        - If given `msg` use as value as count number directly 
+    - `show_app` function update 
+        - Check for `valid_notif_screens` when opening an app screens 
+        - If correspondent valid `notif_button` screen is showing, hide it
+    - `hide_app` function update
+        - If hiding a valid `notif_button` screen reset its notif count
 
-                
-            
+- Custom Rollback Proposal Plan (NOT Demo Scope) - Search Notes 
+    - For Phases (Prep & Wrap)
+    - Due to `call_in_new_context` rollback with `back` button causes you to back all the way to the start of the phase
+    - Native Ren'Py Considerations: 
+        - `_history_list` only captures dialogue 
+        - `Rollback()` and `renpy.game.log`
+            - Strictly isolated per context (hence why we need to do customize it at all)
+            - `call_in_new_context` wipes log after return 
+            - Potential work arounds conflict with `freeze_until` structure
+        - `renpy.save()` 
+            - Too heavy to use continuously, may cause stuttering in too long a loop
+            - Unnecessary information included (i.e. screenshots, etc)
+            - Saves to slot 
+                - Requires slot management 
+                - Requires clean up
+    - A minial snapshot for each phase
+    - Custom back button available inside phases 
+        - Undo one interaction instead of all
+        - Keep entirely separate from normal rollback
+            - Default Back button just works as usual
+    - Custom Rollback 
+        - Minimize snapshot 
+        - Isolated from native rollback
+        - Custom routing 
+        - Dynamic Keying
+            - By `phase` and `day`
+            - Preventing bleeding between different game periods
+            - Direct custom back button 
+        - States to snapshot
+            - Variable State
+                - Variable values
+                - Skip:
+                    - Functions
+                    - Ren'Py internals
+            - Scene
+            - Dialogue History
+            - Audio State 
+        - Track child or parent context
+    - Call Rollback at call_script functions 
+        - Reconsidered: 
+            - Rollback at `bedroom_interactable` (first action)
+            - Context flags switch only within call_script
+    - Deep Copy of states
+        - Might be heavy on displayables
+        - Deep copy plain types only(?)
+            - `dict`, `list`, `tuple`, `set`, `frozenset`, 
+            - `str`, `int`, `float`, `bool`, `type(None)`
+        - Regular (reference) copy others
+    - Clear phase Rollback history at the end of every day
+        - Light to maintain 
+        - Additional bleeding guard between days
+
+### Dec 14, 2026 
+
+- Custom Rollback - Brainstorming Continuation
+    - For clearing (Slightly more nuanced)
+        - Must not clear the last snapshot for each phase at the end of the day 
+        - If you back out into a phase from one day to the other: 
+            - "Completed" phase snapshot should remain saved (throughout all days)
+            - The state just before the exit gate interaction saved for Redo
+
+- Deferred code testing 
+    - `shelved.rpy` - New File!
+        - Not in repo
+        - Not part of build 
+
+- `helper.rpy` Minor Update
+    - Re-organized
+    - Comments added for each section
+    - `_in_child_context` - New variable!
+    - `_current_child_label` - New variable!
+
+- `script.rpy` Minor Update
+    - Variable rename: `day` → `abyss_day`
+
+- Game Mode System Update 
+    - `call_new_context_script` - New Function!
+        - For calling in new context 
+        - Reused throughout call_script functions (`call_prep_script`, `call_wrap_script`, `call_prep_closet_script`)
+        - Sets `_in_child_context` flag and `_current_child_label` value

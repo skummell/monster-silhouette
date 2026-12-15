@@ -543,6 +543,8 @@ init python:
 default valid_notif_screens = { 
     "chat_app_notification"
 }
+## Tracks current displayed notif count per screen
+default notif_counts = {}
 
 ## Scene System Statements 
 python early: 
@@ -673,9 +675,21 @@ init python:
 
     ## Show a screen above the current scene on the scene (master) layer
     ## and below the dialogue (say screen, which is on a layer above scene)
-    ## Intended for modal screens (specifically app screens)
+    ## Intended for modal screens
     def show_app(screen_name, **kwargs): 
         renpy.show_screen(screen_name, _layer="master", **kwargs) 
+
+        
+        # Auto hide app's notification screen when showing an app
+        if screen_name.endswith("_app"): 
+            notif_screen = screen_name + "_notification"
+
+            # Notification screen validation 
+            if notif_screen in valid_notif_screens: 
+
+                # Hide notification if shown 
+                if renpy.get_screen(notif_screen, layer="master"): 
+                    hide_app(notif_screen)
 
     ## Hide a screen on the scene (master) layer 
     ## Intended for screens shown through show_app
@@ -683,6 +697,13 @@ init python:
     ## shown automatically
     def hide_app(screen_name): 
         renpy.hide_screen(screen_name, layer="master")
+
+        # Reset notification screen's counts
+        if screen_name.endswith("_notification"):
+
+            # Notification screen validation
+            if screen_name in valid_notif_screens: 
+                store.notif_counts[screen_name] = 0 
 
     # Show a screen above the current scene on the scene (master) layer 
     ## and below the dialogue (say screen, which is on a layer above scene)
@@ -693,6 +714,17 @@ init python:
         if screen_name not in valid_notif_screens: 
             print("Error: Invalid Notification Screen name")
             return 
+
+        if "msg" in kwargs: 
+            # Use directly to display number 
+            count = kwargs["msg"]
+        
+        else: 
+            # No count - Increment 
+            count = store.notif_counts.get(screen_name, 0) + 1
+
+        store.notif_counts[screen_name] = count
+        kwargs["msg"] = count 
         
         # Hide notif_screen if already showing 
         if renpy.get_screen(screen_name, "master"): 
@@ -2341,13 +2373,26 @@ init python:
         hide_app("wardrobe_panel")
         enable_type("prep_busy")
 
+    ## Call Script in new context 
+    ## Toggle child context flags 
+    ## Set current new context label 
+    def call_new_context_script(label): 
+        
+        store._in_child_context = True 
+        store._current_child_label = label 
+
+        renpy.call_in_new_context(label)
+
+        store._in_child_context = False
+        store._current_child_label = None 
+
     ## Call Script in new context
     ## Toggle Bedroom Prep button disabler 
     def call_prep_script(label):
         
         disable_type("prep_busy")
         
-        renpy.call_in_new_context(label)
+        call_new_context_script(label)
         
         enable_type("prep_busy")
 
@@ -2357,7 +2402,7 @@ init python:
 
         disable_type("closet_busy")
 
-        renpy.call_in_new_context(label)
+        call_new_context_script(label)
 
         enable_type("closet_busy")
 
@@ -2367,7 +2412,7 @@ init python:
 
         disable_type("wrap_busy")
 
-        renpy.call_in_new_context(label)
+        call_new_context_script(label)
 
         enable_type("wrap_busy")
 
