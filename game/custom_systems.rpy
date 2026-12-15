@@ -290,11 +290,44 @@ default _in_chat_block = False
 default _chat_time_change = False
 default _chat_date_change = True
 
+## Online Status Schedule 
+## For later feature implementation - Scaffolding
+## Maps contact to list of time windows when they're online 
+##   contact_online_schedule["And"] = [("9:00 AM", "11:00 PM")]
+default contact_online_schedule = {}
+
+## When in a contact freeze add contact to set 
+default _freeze_waiting_contacts = set()
+
 ## Chat System Statements 
 python early: 
     
     ## chat_start "contact"
     def execute_chat_start(contact): 
+        chat_start(contact)
+
+    renpy.register_statement(
+        name = "chat_start",
+        parse = parse_std, 
+        execute = execute_chat_start,
+    )
+
+    ## chat_end "contact"
+    def execute_chat_end(contact):
+        chat_end(contact)
+
+    renpy.register_statement(
+        name = "chat_end",
+        parse = parse_std,
+        execute = execute_chat_end,
+    )
+
+## Chat System Functions
+init python: 
+
+    # Start a Chat Block 
+    def chat_start(contact): 
+
         contact = renpy.substitute(contact) # Makes "chat_start [variable]" possible
 
         store._chat_start_index = len(_history_list)
@@ -311,17 +344,11 @@ python early:
         existing = store.chat_timestamps.get(contact, [])
         last_date = next((e[1] for e in reversed(existing) if e[1]), None) # Last non empty date
 
-        store._chat_date_change = (last_date != store.abyss_date)
+        store._chat_date_change = (last_date != store.abyss_date.strftime("%a, %b %d"))
         store._chat_time_change = True
 
-    renpy.register_statement(
-        name = "chat_start",
-        parse = parse_std, 
-        execute = execute_chat_start,
-    )
-
-    ## chat_end "contact"
-    def execute_chat_end(contact):
+    # End a Chat Block 
+    def chat_end(contact): 
 
         contact = renpy.substitute(contact) # Makes "chat_end [variable]" possible
 
@@ -356,19 +383,15 @@ python early:
         store._chat_date_change = False
         store._chat_time_change = False
 
+        # Restore every contact with chat history 
+        for c in store.chat_ranges: 
+            enable_id(c)
+
+        # Re-enable Chat Exit Button
         if renpy.get_screen("chat_app", layer="master"): 
             if not store._freeze_stash: 
                 # Enable Exit Button
                 enable_id("Chat")
-
-    renpy.register_statement(
-        name = "chat_end",
-        parse = parse_std,
-        execute = execute_chat_end,
-    )
-
-## Chat System Functions
-init python: 
 
     ## Chat History Reader
     def get_chat_entries(contact): 
@@ -396,6 +419,25 @@ init python:
                     result.append(h) # Flag type message
 
         return result
+
+    ## Checks contact online schedule - Scaffolding
+    def _contact_scheduled_online(contact): 
+        # abyss_time == contact_online_schedule[contact]
+
+        return False 
+
+    ## Check whether contact is online or not
+    def is_contact_online(contact): 
+
+        # Online if in contact's Freeze
+        if contact in store._freeze_waiting_contacts: 
+            return True 
+
+        # Online if Player Character
+        if contact == "The Abyss Stares Back": 
+            return True 
+
+        return _contact_scheduled_online(contact)
 
 ################################################################################
 ## Draft System ################################################################
@@ -1961,10 +2003,15 @@ init python:
         # If App Exit freeze (enable exit)
         elif flag_name in app_to_exit.values(): 
             enable_id(flag_name)
+            
+            if flag_name == "Chat": 
+                store._freeze_waiting_contacts.discard(store.active_contact)
 
         # Enable Contact
         if flag_name in valid_button_ids["contact_button"]: 
             enable_id(flag_name)
+            # Add to waiting contacts
+            store._freeze_waiting_contacts.add(flag_name)
 
         # Enable UI Exit 
         if flag_name == "laptop_unfocus": 
@@ -2015,6 +2062,9 @@ init python:
     ## Tracks which fired, stashes the rest for a later no-arg freeze_stash call
     def freeze_stash_until(flag_names): 
 
+        if _freeze_stash_met in valid_button_ids["contact_button"]: 
+            store._freeze_waiting_contacts.discard(_freeze_stash_met)
+
         for flag_name in flag_names: 
             if flag_name not in store.freeze_conditions: 
                 print(f"freeze_stash: '{flag_name}' is not a valid freeze flag.")
@@ -2028,9 +2078,11 @@ init python:
                 app_exit_button = app_to_exit[flag_name]
                 disable_id(app_exit_button)
 
-        # Contact Open conditions - enable Contact Button & disable Chat Exit
-        if flag_name in valid_button_ids["contact_button"]: 
-            enable_id(flag_name)
+            # Contact Open conditions - enable Contact Button & disable Chat Exit
+            if flag_name in valid_button_ids["contact_button"]: 
+                enable_id(flag_name)
+                # Add to waiting contacts 
+                store._freeze_waiting_contacts.add(flag_name)
 
         store._current_hint = _freeze_stash_hint(flag_names)
 
@@ -2038,6 +2090,7 @@ init python:
         while met is None: 
             for flag_name in flag_names: 
                 if flag_check(flag_name): 
+
                     met = flag_name
                     break
 

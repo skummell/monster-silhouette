@@ -1798,3 +1798,46 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - For calling in new context 
         - Reused throughout call_script functions (`call_prep_script`, `call_wrap_script`, `call_prep_closet_script`)
         - Sets `_in_child_context` flag and `_current_child_label` value
+
+- Chat System Update
+    - `_freeze_waiting_contacts` - New variable!
+    - Divide Chat Statements functionality into functions separate from the statements `execute_*`
+        - `chat_start` - New Function!
+        - `chat_end` - New Function!
+    - Online Status Implementation 
+        - Check if: 
+            - In `contact`'s freeze
+            - Player Character contact button
+            - Scheduled Online 
+        - Online Schedule scaffolding for future time based implementation
+            - `contact_online_schedule` - New variable!
+            - `_contact_scheduled_online` - New function!
+        - `is_contact_online` - New function!
+
+- Freeze System Update 
+    - On contact freezes 
+        - Add `flag_name` to `_freeze_waiting_contacts` at the beginning of freeze
+    - `freeze_until` function update 
+        - On Chat App Exit freeze
+            - Discard `active_contact` from `_freeze_waiting_contacts`
+    - `freeze_stash_until` function update 
+        - When `_freeze_stash_met` (previous met condition) is a contact
+            - Discard `_freeze_stash_met` from `_freeze_waiting_contacts` 
+
+- `contact_button` screen update
+    - Online Status implemented (using `is_contact_online`)
+    - Removed Player Character contact check
+        - Already covered in `is_contact_online`
+
+- Bugs & Fixes: 
+    - Chat Contact Disabled after Chat Block with another contact despite being a initially unlocked contact 
+        - Enables the contact for the Chat Block at `chat_start` while disabling the contact for all other contacts
+        - Nothing is turning the other contacts back on 
+        - Fixes:
+            - `chat_end` function update
+                - Re-enable all contacts with history after exiting Chat Block
+    - Date stamp printing on every Chat Block 
+        - Fixes: 
+            - Added `.strftime` to `_chat_date_change` evaluation 
+            - Because `chat_timestamps` already have dates formatted as strings
+

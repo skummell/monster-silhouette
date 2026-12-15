@@ -3103,7 +3103,7 @@ style chat_box:
 
 screen contact_button(name, avatar="#808080", tooltip=None): 
 
-    $ online = False # Implement Disabler / Enabler later
+    $ online = is_contact_online(name)
 
     $ contact_profile_width = 60 
     $ contact_profile_height = contact_profile_width
@@ -3150,7 +3150,7 @@ screen contact_button(name, avatar="#808080", tooltip=None):
 
                 text name
 
-        if online or name == "The Abyss Stares Back": 
+        if online: 
             $ online_status = "online"
             $ color = gui.accent_color
             $ dot = status_online_dot
