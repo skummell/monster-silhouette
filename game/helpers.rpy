@@ -19,10 +19,10 @@
 init offset = -2
 
 ## Child Context Flag 
-default _in_child_context = False
+default ms._in_child_context = False
 
 ## Current Child Context Label flag
-default _current_child_label = None 
+default ms._current_child_label = None 
 
 ################################################################################
 ## Helper Functions, Classes, and Python Init Variables
@@ -224,3 +224,71 @@ init python:
         if path in _animation_cache:
             _animation_cache[path].function.reset()
 
+################################################################################
+## State Snapshotting
+##
+##  Classes
+##      StateSnapshot
+##          .__init__(self, context_type, target_label=None)
+##          .restore(self)
+##
+##  Functions
+##      _snapshot_value(v)
+##      
+##
+##  Variables
+##      _PLAIN_TYPES 
+##      _SKIP
+##
+
+init python:
+    import copy
+    import datetime
+    import pickle
+
+    # Types to deep-copy. 
+    # Others (Displayables, Characters, Transforms, etc.) kept as a plain reference — immutable & heavy
+    _PLAIN_TYPES = (dict, list, tuple, set, frozenset, str, int, float, bool, type(None), datetime.date, datetime.datetime, datetime.time)
+
+    _SKIP = object()
+
+    def _snapshot_value(v):
+        if isinstance(v, _PLAIN_TYPES):
+            return copy.deepcopy(v)
+
+        try:
+            pickle.dumps(v)
+        except Exception:
+            return _SKIP
+
+        return v
+
+    class StateSnapshot:
+        def __init__(self):
+
+            # Variable Snapshot
+            self.store = {}
+
+            for k, v in vars(store.ms).items():
+
+                _value = _snapshot_value(v)
+
+                if _value is not _SKIP: # Skip unpicklable objects
+
+                    self.store[k] = _value
+
+        def restore(self):
+            current_store = vars(store.ms)
+
+            current_store.update(self.store)
+
+            # Restore Open Panels 
+            for name in current_store.get('_open_panel_screens', set()):
+                if renpy.get_screen(name, layer="master") is None:
+                    show_app(name)
+
+            # Catch any missing resets to the notif counter
+            for notif_screen in valid_notif_screens: 
+                if notif_screen not in current_store.get('_open_panel_screens', set()): 
+                    store.ms.notif_counts[notif_screen] = 0
+            

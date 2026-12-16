@@ -22,7 +22,11 @@ init offset = -1
 define total_endings = 0 # Number Of Endings Currently Available
 default persistent.player_endings = 0 # Track How Many Endings Have Been Reached By The Player 
 
-default active_contact = None # Track which Chat Contact is Open / Active
+default ms.active_contact = None # Track which Chat Contact is Open / Active
+
+default ms._tooltip_style_override = None # Override default tooltip style 
+
+default ms._hint_expanded = False # Flag Freze Hint text showing 
 
 # Tooltip Content Dictionary for Long Tooltips
 define tooltip_content = { 
@@ -598,14 +602,14 @@ screen status_bar():
                 fixed: 
                     style "date_text_container"
 
-                    text _(abyss_date.strftime("%a %b %d")): 
+                    text _(ms.abyss_date.strftime("%a %b %d")): 
                         style "date_text"
 
                 # Time Text Container 
                 fixed: 
                     style "time_text_container"
 
-                    textbutton (abyss_time): 
+                    textbutton (ms.abyss_time): 
 
                         style "time_text"
                         text_hover_color gui.hover_color
@@ -620,6 +624,9 @@ screen status_bar():
 
                             action Function(hide_app, "computer_ui_mini")
                             tooltip "Look up"
+
+                            if button_disabled("ui_exit"):
+                                sensitive False
 
 # Status Bar Styles
 
@@ -695,8 +702,6 @@ transform fill_width(height=38):
 ## This screen is used to display tooltips when hovering over buttons and other elements 
 ## that have tooltips defined.
 
-default _tooltip_style_override = None
-
 screen tooltip_hover():
 
     zorder 200
@@ -705,8 +710,8 @@ screen tooltip_hover():
     $ tooltip = GetTooltip()
 
     # Tooltip Style
-    if _tooltip_style_override: 
-        $ style_prefix = _tooltip_style_override
+    if ms._tooltip_style_override: 
+        $ style_prefix = ms._tooltip_style_override
 
     else: 
         $ style_prefix = "tooltip"
@@ -1200,6 +1205,13 @@ style app_header_title:
 
 screen app_exit(id_name): 
 
+    $ in_scene = False
+
+    if not renpy.get_screen("computer_ui_menu") and (renpy.get_screen("computer_ui", layer="master") or renpy.get_screen("computer_ui_mini", layer="master")): 
+        $ in_scene = True
+
+    $ app_name = exit_to_app[id_name]
+
     imagebutton: 
 
         style "app_exit_button"
@@ -1219,7 +1231,7 @@ screen app_exit(id_name):
 
         else: 
         
-            action Hide()
+            action If(in_scene, hide_app(app_name), Hide(app_name))
 
         tooltip "Exit"
 
@@ -2380,13 +2392,11 @@ style exit_disabled_warning_text:
 ## This screen displays a hint for the player in order to end a freeze and 
 ## move on with the story
 
-default _hint_expanded = False
-
 screen freeze_hint_display():
 
     zorder 150
 
-    if not renpy.get_screen("computer_ui_menu") and _current_hint is not None:
+    if not renpy.get_screen("computer_ui_menu") and ms._current_hint is not None:
 
         fixed:
             style "freeze_hint_display_frame"
@@ -2396,18 +2406,18 @@ screen freeze_hint_display():
                 idle hint_icon_idle
                 hover hint_icon_hover
 
-                action ToggleVariable("_hint_expanded")
+                action ToggleVariable("ms._hint_expanded")
 
-                hovered SetVariable("_tooltip_style_override", "hint_tooltip")
-                unhovered SetVariable("_tooltip_style_override", None)
+                hovered SetVariable("ms._tooltip_style_override", "hint_tooltip")
+                unhovered SetVariable("ms._tooltip_style_override", None)
 
                 tooltip "Toggle Hint"
 
             # Hint Text (only when expanded)
-            if _hint_expanded:
+            if ms._hint_expanded:
                 frame:
                     style "hint_text_frame"
-                    text "{b}Hint:{/b} [_current_hint]":
+                    text "{b}Hint:{/b} [ms._current_hint]":
                         style "freeze_hint_display_text"
 
 # Freeze Hint Display Styles 
@@ -2596,7 +2606,7 @@ screen profile_app():
             vbox: 
                 style "profile_id"
 
-                text "[player_name]": 
+                text "[ms.player_name]": 
                     style "profile_player_name_text"
 
                 text "The Abyss Stares Back": 
@@ -2645,7 +2655,7 @@ screen profile_app():
 
                                 add "#000"
 
-                                text "[deadline] days":
+                                text "[ms.deadline] days":
                                     style "deadline_widget_days_text"
 
         # Trackers
@@ -2681,7 +2691,7 @@ screen profile_app():
                                 xysize(wallet_tracker_spotter_width, wallet_tracker_spotter_height)
                                 xalign 0.5
 
-                            text ("Nearby" if wallet_on_person else "Home"):
+                            text ("Nearby" if ms.wallet_on_person else "Home"):
                                 style "wallet_tracker_location_text"
 
             # Stat Tracker
@@ -2713,10 +2723,10 @@ screen profile_app():
                                 text "Suspicion":
                                     style "stat_tracker_row_label"
 
-                                if suspicion is not None:
+                                if ms.suspicion is not None:
                                     bar:
                                         style "stat_tracker_row_bar"
-                                        value StaticValue(suspicion, 10)
+                                        value StaticValue(ms.suspicion, 10)
                                 else:
                                     bar:
                                         style "stat_tracker_row_bar_locked"
@@ -2726,8 +2736,8 @@ screen profile_app():
                         fixed:
                             style "stat_tracker_row_value_container"
 
-                            if suspicion is not None:
-                                text "[suspicion]":
+                            if ms.suspicion is not None:
+                                text "[ms.suspicion]":
                                     style "stat_tracker_row_value"
                             else:
                                 add lock_icon:
@@ -2753,10 +2763,10 @@ screen profile_app():
                                 text "Rapport":
                                     style "stat_tracker_row_label"
 
-                                if rapport is not None:
+                                if ms.rapport is not None:
                                     bar:
                                         style "stat_tracker_row_bar"
-                                        value StaticValue(rapport, 10)
+                                        value StaticValue(ms.rapport, 10)
                                 else:
                                     bar:
                                         style "stat_tracker_row_bar_locked"
@@ -2766,8 +2776,8 @@ screen profile_app():
                         fixed:
                             style "stat_tracker_row_value_container"
 
-                            if rapport is not None:
-                                text "[rapport]":
+                            if ms.rapport is not None:
+                                text "[ms.rapport]":
                                     style "stat_tracker_row_value"
                             else:
                                 add lock_icon:
@@ -3006,7 +3016,7 @@ screen chat_app():
     zorder 10 
     modal True 
 
-    on "hide" action If(_in_chat_block, false=SetVariable("active_contact", None)), If(_in_chat_block, false=Function(nvl_clear))
+    on "hide" action If(ms._in_chat_block, false=SetVariable("ms.active_contact", None)), If(ms._in_chat_block, false=Function(nvl_clear))
 
     # App Screen Dimensions 
     $ window_width = 900
@@ -3068,8 +3078,8 @@ screen chat_app():
                 add chat_box_backdrop:
                     xysize(chat_box_width, chat_box_height)
 
-                if active_contact: 
-                    use chat_box(active_contact)
+                if ms.active_contact: 
+                    use chat_box(ms.active_contact)
 
 # Chat App Styles 
 
@@ -3117,8 +3127,8 @@ screen contact_button(name, avatar="#808080", tooltip=None):
 
         style "contact_button"
 
-        hovered SetVariable("_tooltip_style_override", "profile_preview")
-        unhovered SetVariable("_tooltip_style_override", None)
+        hovered SetVariable("ms._tooltip_style_override", "profile_preview")
+        unhovered SetVariable("ms._tooltip_style_override", None)
 
         if tooltip: 
             tooltip tooltip
@@ -3130,7 +3140,7 @@ screen contact_button(name, avatar="#808080", tooltip=None):
             
         else: 
 
-            action SetVariable("active_contact", name), If(_in_chat_block, false=Function(nvl_clear))
+            action SetVariable("ms.active_contact", name), If(ms._in_chat_block, false=Function(nvl_clear))
 
         add contact_item_backdrop: 
             xysize(contact_button_width, contact_button_height)
@@ -3278,11 +3288,11 @@ screen chat_box(contact):
                 if nvl_list:
                     
                     # Print Chat Date
-                    if _chat_date_change: 
-                        use chat_date_stamp(abyss_date.strftime("%a %b %d"))
+                    if ms._chat_date_change: 
+                        use chat_date_stamp(ms.abyss_date.strftime("%a %b %d"))
 
                     # Print Chat Time 
-                    use chat_time_stamp(abyss_time)
+                    use chat_time_stamp(ms.abyss_time)
                     
                     # Print Chat Bubbles
                     for entry in nvl_list: 
@@ -3552,7 +3562,7 @@ screen draft_file(log_name="epilogue", book_title="To Be Or Not To Be", book_abr
     fixed: 
         style "draft_file_content" 
 
-        if _book_transcript.get(log_name, []): 
+        if ms._book_transcript.get(log_name, []): 
 
             # Book Transcript 
             $ transcript = print_transcript(log_name)
@@ -3793,8 +3803,8 @@ screen draft_tool_icon(idle="#C8C8C8", style="toolbar_icon", tooltip=None, setti
             text_size 14
             text_xalign 0.5
 
-            hovered SetVariable("_tooltip_style_override", "draft_tooltip_icon")
-            unhovered SetVariable("_tooltip_style_override", None)
+            hovered SetVariable("ms._tooltip_style_override", "draft_tooltip_icon")
+            unhovered SetVariable("ms._tooltip_style_override", None)
 
             action NullAction() 
 
@@ -3819,8 +3829,8 @@ screen draft_tool_icon(idle="#C8C8C8", style="toolbar_icon", tooltip=None, setti
 
             style style
 
-            hovered SetVariable("_tooltip_style_override", "draft_tooltip_icon")
-            unhovered SetVariable("_tooltip_style_override", None)
+            hovered SetVariable("ms._tooltip_style_override", "draft_tooltip_icon")
+            unhovered SetVariable("ms._tooltip_style_override", None)
 
             action NullAction()
 
@@ -4001,7 +4011,7 @@ screen bedroom_bookshelf(click_map={}):
         fixed: 
             style "bedroom_bookshelf_drawers"
 
-            add bedroom_bookshelf_drawers: 
+            add ms.bedroom_bookshelf_drawers: 
                 xysize(bookshelf_drawer_width, bookshelf_drawer_height)
 
         # Suitcase 
@@ -4040,7 +4050,7 @@ screen bedroom_bookshelf(click_map={}):
                 xysize(book_stack_width, book_stack_height)
 
         # Medical Paper - Night Medical Paper Click
-        if sprite_status["bedroom_medical_paper"]: 
+        if ms.sprite_status["bedroom_medical_paper"]: 
 
             if "night_medical_paper" in click_map: 
                 $ medical_paper_script = click_map["night_medical_paper"]
@@ -4161,11 +4171,11 @@ screen bedroom_desk(click_map={}):
         if "night_table" in click_map: 
             $ table_script = click_map["night_table"]
 
-            if not sprite_status["key_on_table"]: 
+            if not ms.sprite_status["key_on_table"]: 
                 $ table_interact = Function(show_sprite, "key_on_table")
-            elif not sprite_status["wallet_on_table"]: 
+            elif not ms.sprite_status["wallet_on_table"]: 
                 $ table_interact = Function(show_sprite, "wallet_on_table")
-            elif not sprite_status["laptop_on_table"]: 
+            elif not ms.sprite_status["laptop_on_table"]: 
                 $ table_interact = Function(show_sprite, "laptop_on_table")
             else: 
                 $ table_interact = Function(enable_id, "Monitor")
@@ -4191,12 +4201,6 @@ screen bedroom_desk(click_map={}):
             $ monitor_script = None 
             $ monitor_interact = None 
 
-        # Individual Disable
-        if monitor_clicked: 
-            $ monitor_disable = True
-        else: 
-            $ monitor_disable = False
-
         use bedroom_interactable(
             sprite=bedroom_monitor_body, tooltip="Monitor", 
             xsize=231, ysize=196,                 
@@ -4212,11 +4216,11 @@ screen bedroom_desk(click_map={}):
             add bedroom_laptop_screen: 
                 xysize(bedroom_monitor_screen_width, bedroom_monitor_screen_height)
 
-        if _in_prep_phase and wallet_on_person: 
-            $ sprite_status["wallet_on_table"] = False
+        if ms._in_prep_phase and ms.wallet_on_person: 
+            $ ms.sprite_status["wallet_on_table"] = False
 
         # Wallet - Wallet Click
-        if sprite_status["wallet_on_table"]:
+        if ms.sprite_status["wallet_on_table"]:
 
             if "wallet" in click_map:
                 $ wallet_script = click_map["wallet"]
@@ -4230,11 +4234,11 @@ screen bedroom_desk(click_map={}):
                 script=wallet_script
             )
 
-        if _in_prep_phase and ready_to_leave: 
-            $ sprite_status["key_on_table"] = False 
+        if ms._in_prep_phase and ms.ready_to_leave: 
+            $ ms.sprite_status["key_on_table"] = False 
 
         # Key - Key Click
-        if sprite_status["key_on_table"]: 
+        if ms.sprite_status["key_on_table"]: 
             if "key" in click_map:
                 $ key_script = click_map["key"]
             else: 
@@ -4247,14 +4251,14 @@ screen bedroom_desk(click_map={}):
                 script=key_script
             )
 
-        if _in_prep_phase and laptop_clicked: 
-            $ sprite_status["laptop_on_table"] = False
+        if ms._in_prep_phase and ms.laptop_clicked: 
+            $ ms.sprite_status["laptop_on_table"] = False
 
         # Laptop - Laptop Click
-        if sprite_status["laptop_on_table"]:
+        if ms.sprite_status["laptop_on_table"]:
             if "laptop" in click_map:
                 $ laptop_script = click_map["laptop"]
-                $ laptop_interact = SetVariable("laptop_clicked", True)
+                $ laptop_interact = SetVariable("ms.laptop_clicked", True)
             else: 
                 $ laptop_script = None
                 $ laptop_interact = None
@@ -4315,7 +4319,7 @@ screen bedroom_interactable(sprite, tooltip, xsize, ysize, xpos=0, ypos=0, hover
         elif ui_script: 
             $ call_script = call_ui_script
         else:
-            if _in_wrap_phase: 
+            if ms._in_wrap_phase: 
                 $ call_script = call_wrap_script
 
             else: 
@@ -4341,7 +4345,7 @@ screen bedroom_interactable(sprite, tooltip, xsize, ysize, xpos=0, ypos=0, hover
 
         $ insensitive = script is None
 
-    if _in_wrap_phase: 
+    if ms._in_wrap_phase: 
         $ insensitive = insensitive or button_disabled("wrap_busy")
         if tooltip in valid_button_ids["wrap_busy"]: 
             $ insensitive = insensitive or button_disabled(tooltip)
@@ -4358,8 +4362,8 @@ screen bedroom_interactable(sprite, tooltip, xsize, ysize, xpos=0, ypos=0, hover
 
             hover hover_sprite
 
-        hovered SetVariable("_tooltip_style_override", "bedroom_tooltip")
-        unhovered SetVariable("_tooltip_style_override", None)
+        hovered SetVariable("ms._tooltip_style_override", "bedroom_tooltip")
+        unhovered SetVariable("ms._tooltip_style_override", None)
 
         xysize(xsize, ysize)
 
@@ -4471,14 +4475,14 @@ screen wardrobe_panel(click_map={}):
         textbutton "Dressed":
             style "wardrobe_panel_dressed_button"
 
-            sensitive (top_selected and bottom_selected)
+            sensitive (ms.top_selected and ms.bottom_selected)
 
             if button_disabled("closet_busy"): 
                 action NullAction()
                 
             else:
                 if "dressed" in click_map:
-                    action (SetVariable("closet_clicked", True), Function(close_wardrobe), Function(call_prep_script, click_map["dressed"]))
+                    action (SetVariable("ms.closet_clicked", True), Function(close_wardrobe), Function(call_prep_script, click_map["dressed"]))
 
 # Wardrobe Panel Styles 
 
@@ -4562,7 +4566,7 @@ screen clothing_sprite(sprite_name, idle, hover, selected, script, top=True, too
 
         $ flag_selected = SetVariable(flag, True)
 
-        $ selected_category = SetVariable(category + "_selected", True)
+        $ selected_category = SetVariable("ms." + category + "_selected", True)
 
         $ call_script = Function(call_prep_closet_script, script)
 
@@ -4582,8 +4586,8 @@ screen clothing_sprite(sprite_name, idle, hover, selected, script, top=True, too
 
         selected eval(flag)
 
-        hovered SetVariable("_tooltip_style_override", "wardrobe_select")
-        unhovered SetVariable("_tooltip_style_override", None)
+        hovered SetVariable("ms._tooltip_style_override", "wardrobe_select")
+        unhovered SetVariable("ms._tooltip_style_override", None)
 
         if tooltip:
             tooltip tooltip
@@ -4647,7 +4651,7 @@ screen lounge_look(click_map={}):
             add lounge_look_counter_assemble: 
                 xysize(lounge_look_counter_width, lounge_look_counter_height) 
 
-        $ table_interact = SetVariable("seated_in_lounge", True)
+        $ table_interact = SetVariable("ms.seated_in_lounge", True)
 
         use lounge_click(
             sprite=lounge_look_table_set, 
@@ -4703,11 +4707,11 @@ screen lounge_sit(click_map={}):
 
             style "lounge_sit_chime_door"
 
-            add lounge_sit_chime_door: 
+            add ms.lounge_sit_chime_door: 
                 xysize(chime_door_width, chime_door_height)
 
         ## Silhouette By Door
-        if sprite_status["lounge_sit_silhouette_by_door"]:
+        if ms.sprite_status["lounge_sit_silhouette_by_door"]:
             
             fixed: 
 
@@ -4771,7 +4775,7 @@ screen lounge_sit(click_map={}):
         fixed: 
             
             # Mephisto's Drink
-            if sprite_status["lounge_sit_drink_m"]:
+            if ms.sprite_status["lounge_sit_drink_m"]:
 
                 fixed:
 
@@ -4781,7 +4785,7 @@ screen lounge_sit(click_map={}):
                         xysize(drink_m_width, drink_m_height)
 
             # Player Character's Drink 
-            if sprite_status["lounge_sit_drink_p"]:
+            if ms.sprite_status["lounge_sit_drink_p"]:
                 
                 fixed: 
 
@@ -4993,10 +4997,10 @@ screen computer_ui_locked():
                 vbox: 
                     style "computer_lock_datetime_vbox"
 
-                    text abyss_date.strftime("%A, %B %d"): 
+                    text ms.abyss_date.strftime("%A, %B %d"): 
                         style "computer_lock_date"
                         
-                    text abyss_time: 
+                    text ms.abyss_time: 
                         style "computer_lock_time"
                         
 
@@ -5026,7 +5030,7 @@ screen computer_ui_locked():
                             xalign 0.5
                             
 
-                        text "[player_name]":
+                        text "[ms.player_name]":
                             style "computer_ui_locked_name"
                             
                     # Lock

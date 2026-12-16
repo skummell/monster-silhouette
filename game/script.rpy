@@ -19,27 +19,27 @@ init python:
 # Internal States 
 
 # Hidden Flags 
-default true_name = False # Affects Player Character POV narration, Dialogue options and more
-default early_day = False # Affects time you arrive in Victor's lounge
-default suck_up = False # Unlocks and locks dialogue options in chat with Theo
-default theo_chat_volume = False # Affects how often Theo sends you messages without being prompted
-default wallet_on_person = False # Affects some scenes and narration in the lounge
-default semiformal_top = False # Extra Character Dialogue
-default contour_top = False # Extra Character Dialogue
-default many_pockets = False # Extra scenes
-default heavy_pants = False # Button Selection only (For now)
+default ms.true_name = False # Affects Player Character POV narration, Dialogue options and more
+default ms.early_day = False # Affects time you arrive in Victor's lounge
+default ms.suck_up = False # Unlocks and locks dialogue options in chat with Theo
+default ms.theo_chat_volume = False # Affects how often Theo sends you messages without being prompted
+default ms.wallet_on_person = False # Affects some scenes and narration in the lounge
+default ms.semiformal_top = False # Extra Character Dialogue
+default ms.contour_top = False # Extra Character Dialogue
+default ms.many_pockets = False # Extra scenes
+default ms.heavy_pants = False # Button Selection only (For now)
 
 # Stats
-default rapport = None # Affects Mephisto's attitude towards you 
-default suspicion = None # Affects Player's attitude towards Mephisto 
-default deadline = 7 # Progresses to next game day 
+default ms.rapport = None # Affects Mephisto's attitude towards you 
+default ms.suspicion = None # Affects Player's attitude towards Mephisto 
+default ms.deadline = 7 # Progresses to next game day 
 
 # Visible Flags 
-default player_name = ""
-default abyss_date = datetime.date(2025, 9, 26) # (Fri) Sep 26
-default abyss_time = "3:00 AM"
-default abyss_day = 1
-default clock = { # Default Scheduled Times of Day
+default ms.player_name = ""
+default ms.abyss_date = datetime.date(2025, 9, 26) # (Fri) Sep 26
+default ms.abyss_time = "3:00 AM"
+default ms.abyss_day = 1
+define clock = { # Default Scheduled Times of Day
     # Default
     "wake_up": "11:00 AM",
     "work": "11:15 AM",
@@ -69,7 +69,7 @@ default clock = { # Default Scheduled Times of Day
 define m = Character("Mephisto", color=mephisto_color, image="mephisto_sprite")
 define t = Character("Theo", color=theo_color)
 define v = Character("Victor", color=victor_color, image="victor_sprite")
-define c = Character("[player_name]", color=player_color)
+define c = Character("[ms.player_name]", color=player_color)
 
 define chat_t = nvl_char("And")
 define chat_c = nvl_char("The Abyss Stares Back")

@@ -1770,7 +1770,66 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Light to maintain 
         - Additional bleeding guard between days
 
-### Dec 14, 2026 
+### Dec 14-15, 2026 
+
+- Restore Rollback Forward when Back tracking before a freeze 
+    - Skip freeze wait if rolling back
+    - `custom_systems.rpy` Updates 
+        - `freeze_until` function update 
+        - `freeze_stash` function update 
+        - Rollback Forward Capture workflow
+            - Record resolved freeze with `renpy.checkpoint(met_flag)` 
+            - Check for rollback with `renpy.roll_forward_info()`
+            - Using `ui.interact(roll_forward=rv)`
+    - New Issue: Restore doesn't restore screen & states resolved through user input
+        - Can be solved by implementing the planned custom rollback snapshot class methods 
+        - Ideal implementation results for this will result in not needing custom rollback for phase it will work by itself
+        - Fixes: 
+            - Scene System Update 
+                - `_open_panel_screens` - New variable! 
+                    - Store non-scene screens currently on active
+                - `show_app` - Function update 
+                    - Add to `_open_panel_screens`
+                - `hide_app` - Function update
+                    - Remove from `_open_panel_screens` 
+            - `helpers.rpy` update
+                - `StateSnapshot` - New Class!
+                    - Snapshot states (Native Rollback excluded)
+                    - Mutable user defined states only (`store.ms`)
+                        - Filtering through `ms.` store variables - refactoring completed
+                    - `StateSnapshot.restore()`
+                        - Restore snapshotted states
+                        - Restore open panels (tracked with `_open_panel_screens`)
+                - New variables!
+                    - `_PLAIN_TYPES` - New variable! 
+                        - Plain types to deep-copy
+                    - `_SKIP` - New variable!
+                        - Sentinel value 
+                        - `= object()`
+                - `StateSnapshot` - New class!
+                    - `StateSnapshot()` - Snapshot the relevant states
+                    - `StateSnapshot.restore()` - Restore the snapshotted states
+            - `app_exit` screen update
+                - Conditional action based on `in_scene`
+                - Mirror `app_button` 
+        - Button Disabler System update
+            - `exit_to_app` - New variable!
+                - Reverse mapping of `app_to_exit`
+                - Defined once to be reused 
+    - New Issue: Complaining at save time due to unpicklable variables
+        - `try` and `exception` with `pickle.dump()`
+        - Restore only pickable variables
+    - Custom Rollback no longer a strong contestor 
+
+- Freeze System Update
+    - Breaking down `freeze_until` into parts designated to individual functions so they can be reused
+    - New functions!
+        - `_freeze_setup(flag_name)`
+        - `_freeze_wait(flag_name)`
+        - `_freeze_teardown(flag_name)`
+        - `freeze_on(flag_names)` - AND version of `freeze_stash` 
+
+#### Dec 14, 2026
 
 - Custom Rollback - Brainstorming Continuation
     - For clearing (Slightly more nuanced)
@@ -1828,7 +1887,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - Online Status implemented (using `is_contact_online`)
     - Removed Player Character contact check
         - Already covered in `is_contact_online`
-
+    
 - Bugs & Fixes: 
     - Chat Contact Disabled after Chat Block with another contact despite being a initially unlocked contact 
         - Enables the contact for the Chat Block at `chat_start` while disabling the contact for all other contacts
@@ -1841,3 +1900,195 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - Added `.strftime` to `_chat_date_change` evaluation 
             - Because `chat_timestamps` already have dates formatted as strings
 
+#### Dec 15, 2026 
+
+- Refactoring all mutable variables to `ms.` store variables
+    - Easy filtering in StateSnapshot
+    - NOTE TO SELF: Use `ms.` for all mutable variables
+    - Full list of variables change from `variable_name` to `ms.variable_name`
+        - Organized by file in which they are declared in 
+        - Plus section inside file if applicable 
+        - 'Other files' will list any other files the variable was used in that was also changed to match 
+        - `custom_systems.rpy`: 
+            - Chat System
+                - `ms.chat_ranges`
+                - `ms.chat_timestamps`
+                - `ms._chat_start_index`
+                - `ms._chat_contact`
+                    - Other files: `/script/demo/demo_intro.rpy`
+                - `ms._in_chat_block`
+                    - Other files: `screens.rpy`
+                - `ms._chat_time_change`
+                    - Other files: `screens.rpy` 
+                - `ms._chat_date_change`
+                    - Other files: `screens.rpy`
+                - `ms._freeze_waiting_contacts`
+            - Draft System 
+                - `ms.transcript_log`
+                - `ms._book_transcript`
+                    - Other files: `screens.rpy`
+            - Scene System 
+                - `ms.notif_counts`
+                - `ms._open_panel_screens`
+                    - Other files: `helpers.rpy`
+            - Sprite System 
+                - `ms.sprite_status`
+                    - Other files: 
+                        - `/script/demo/demo_wrap/demo_night_table_click.rpy`
+                        - `screens.rpy`
+                - `ms.bedroom_bookshelf_drawers`
+                    - Other files: `screens.rpy`
+                - `ms.lounge_sit_chime_door`
+                    - Other files: `screens.rpy`
+                - `ms.sprite_character`
+            - Button Disabler System 
+                - `ms.disable_buttons`
+                - `ms.disabled_button_types`
+                - `ms.disabled_button_ids`
+            - Freeze System 
+                - `ms._current_hint`
+                    - Other files: `screens.rpy`
+                - `ms._freeze_stash`
+                - `ms._freeze_stash_met`
+            - Game Mode System 
+                - `ms._in_prep_phase`
+                    - Other files: `screens.rpy`
+                - `ms.ready_to_leave`
+                    - Other files: 
+                        - `/script/demo/demo_prep/demo_key_click.rpy` 
+                        - `screens.rpy` 
+                - `ms.key_attempted`
+                    - Other files: `/script/demo/demo_prep/demo_key_click.rpy`
+                - `ms.closet_clicked`
+                    - Other files: 
+                        - `/script/demo/demo_prep/demo_key_click.rpy`
+                        - `screens.rpy`
+                - `ms.laptop_clicked`
+                    - Other files: 
+                        - `/script/demo/demo_prep/demo_key_click.rpy`
+                        - `screens.rpy` 
+                - `ms.top_selected`
+                    - Other files: `screens.rpy`
+                - `ms.bottom_selected`
+                    - Other files: `screens.rpy`
+                - `ms.seated_in_lounge`
+                    - Other files: `screens.rpy`
+                - `ms._in_wrap_phase`
+                    - Other files: `screens.rpy`
+                - `ms.ready_for_bed`
+                    - Other files: `/script/demo/demo_wrap/demo_night_bed_click.rpy`
+                - `ms.sleep_attempted`
+                    - Other files: `/script/demo/demo_wrap/demo_night_bed_click.rpy`
+                - `ms.table_clicked`
+                    - Other files: `/script/demo/demo_wrap/demo_night_table_click.rpy`
+                - `ms.monitor_clicked`
+                    - Other files: 
+                        - `/script/demo/demo_wrap/demo_night_table_click.rpy`
+                        - `/script/demo/demo_wrap/demo_night_monitor_click.rpy`
+        - `helpers.rpy`: 
+            - `ms._in_child_context`
+                - Other files: `custom_systems.rpy`
+            - `ms._current_child_label`
+                - Other files: `custom_systems.rpy`
+        - `screens.rpy`:
+            - `ms.active_contact`
+                - Other files: 
+                    - `/script/demo/demo_wrap/demo_night_monitor_click.rpy`
+                    - `custom_systems.rpy`
+            - `ms._tooltip_style_override`
+            - `ms._hint_expanded`
+        - `script.rpy`:
+            - Hidden Flags 
+                - `ms.true_name`
+                    - Other files: 
+                        - `/script/demo/demo_intro.rpy`
+                        - `/script/demo/demo_choices/demo_chat_volume_only_choice.rpy`
+                        - `/script/demo/demo_choices/demo_choice2.rpy`
+                        - `/script/demo/demo_choices/demo_choice4.rpy`
+                        - `/script/demo/demo_choices/demo_high_suspicion_only_choice.rpy`
+                        - `/script/demo/demo_choices/demo_early_day_only_choice.rpy`
+                        - `/script/demo/demo_wrap/demo_night_monitor_click.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude4.rpy`
+                - `ms.early_day`
+                    - Other files: 
+                        - `/script/demo/demo_choices/demo_chat_volume_only_choice.rpy`
+                        - `/script/demo/demo_choices/demo_no_wallet_only_choice.rpy`
+                        - `/script/demo/demo_choices/demo_choice1.rpy`
+                        - `/script/demo/demo_choices/demo_early_day_only_choice.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude1.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude2.rpy`
+                        - `/script/demo/demo_prep/demo_bed_click.rpy`
+                - `ms.suck_up`
+                    - Other files: 
+                        - `/script/demo/demo_choices/demo_no_wallet_only_choice.rpy`
+                        - `/script/demo/demo_choices/demo_choice1.rpy`
+                        - `/script/demo/demo_choices/demo_choice5.rpy`
+                - `ms.theo_chat_volume`
+                    - Other files: 
+                        - `/script/demo/demo_choices/demo_choice1.rpy`
+                        - `/script/demo/demo_wrap/demo_night_monitor_click.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude3.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude4.rpy`
+                - `ms.wallet_on_person`
+                    - Other files: 
+                        - `screens.rpy` 
+                        - `/script/demo/demo_choices/demo_choice6.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude4.rpy`
+                        - `/script/demo/demo_wrap/demo_night_monitor_click.rpy`
+                        - `/script/demo/demo_prep/demo_wallet_click.rpy`
+                - `ms.semiformal_top`
+                    - Other files: 
+                        - `custom_systems.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude3.rpy`
+                - `ms.contour_top`
+                    - Other files: 
+                        - `custom_systems.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude3.rpy`
+                - `ms.many_pockets`
+                    - Other files: 
+                        - `custom_systems.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude4.rpy`
+                - `ms.heavy_pants`
+                    - Other files: `custom_systems.rpy`
+            - Stats 
+                - `ms.rapport`
+                    - Other files:
+                        - `screens.rpy`
+                        - `/script/demo/demo_choices/demo_choice2.rpy`
+                        - `/script/demo/demo_choices/demo_choice3.rpy`
+                        - `/script/demo/demo_choices/demo_choice6.rpy`
+                        - `/script/demo/demo_choices/demo_choice5.rpy`
+                        - `/script/demo/demo_choices/demo_high_suspicion_only_choice.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude2.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude3.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude4.rpy`
+                - `ms.suspicion`
+                    - Other files:
+                        - `screens.rpy`
+                        - `/script/demo/demo_choices/demo_chat_volume_only_choice.rpy`
+                        - `/script/demo/demo_choices/demo_choice2.rpy`
+                        - `/script/demo/demo_choices/demo_choice3.rpy`
+                        - `/script/demo/demo_choices/demo_choice4.rpy`
+                        - `/script/demo/demo_choices/demo_choice5.rpy`
+                        - `/script/demo/demo_choices/demo_choice7.rpy`
+                        - `/script/demo/demo_choices/demo_high_suspicion_only_choice.rpy`
+                        - `/script/demo/demo_wrap/demo_night_monitor_click.rpy`
+                        - `/script/demo/demo_book_drafts/demo_book_draft1.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude2.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude4.rpy`
+                - `ms.deadline` 
+                    - Other files: `screens.rpy`
+            - Visible Flags 
+                - `ms.player_name`
+                    - Other files: `screens.rpy`, `/script/demo/demo_intro.rpy`
+                - `ms.abyss_date`
+                    - Other files: `screens.rpy`, `custom_systems.rpy` 
+                - `ms.abyss_time`
+                    - Other files: 
+                        - `/screens.rpy`
+                        - `custom_systems.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude1.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude2.rpy`
+                        - `/script/demo/demo_interludes/demo_interlude4.rpy`
+                        - `/script/demo/demo_prep/demo_bed_click.rpy`
+                - `ms.abyss_day`

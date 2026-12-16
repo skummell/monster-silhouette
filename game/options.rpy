@@ -105,6 +105,31 @@ define config.has_voice = False # Changed
 
 # define config.main_menu_music = "main-menu-theme.ogg"
 
+## Rollback config #############################################################
+##
+## (Added for this project. Which needs config outside of the default)
+## These variables control, rollback length and other settings
+
+define config.rollback_length = 1024 
+## default : 128 (Don't go below)
+## Safe values above default (research) : 256-1024
+
+define config.hard_rollback_limit = 1000
+## default : 100 
+## Averaging at 1000 - Decent rollback ability 
+## (Confirmed to rollback the entire length of day 1)
+## (Tweak to (most likely) less or more for public release later to optimize)
+
+## Save file sizes 
+##  Normal : ~50 KB - ~300 KB 
+##  Check bloating : ~500 KB-1 MB
+
+## Persistent file sizes
+##  Fresh : ~2 KB
+##  Average : ~500 KB
+##  Check bloating : 1-2 MB
+
+##  UploadSync Limit : 10 MB (Saves + Persistent)
 
 ## Transitions #################################################################
 ##
@@ -257,7 +282,7 @@ init python:
 ## The username and project name associated with an itch.io project, separated
 ## by a slash.
 
-# define build.itch_project = "skummell/monster-silhouette"
+define build.itch_project = "skummell/monster-silhouette"
 
 ## Sync Disabled for Demo 
 define config.has_sync = False

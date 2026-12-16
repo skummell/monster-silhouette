@@ -42,7 +42,7 @@ init offset = -1
 ##          
 ##          Show/Hide Sprites 
 ##              Toggle visibility of sprites 
-##              Refer to 'sprite_status' dict for valid sprites and visibility values
+##              Refer to 'ms.sprite_status' dict for valid sprites and visibility values
 ##
 ##          Variant Sprites 
 ##              Change sprite from one variation to another 
@@ -67,9 +67,9 @@ init offset = -1
 ##                  Enabling  only clears level, other level conditions still apply                  
 ##
 ##          Button Disabler Variables 
-##              disable_buttons         - Global Disabler
-##              disabled_button_types   - Button Type Disablers
-##              disabled_button_ids     - Button ID Disablers
+##              ms.disable_buttons         - Global Disabler
+##              ms.disabled_button_types   - Button Type Disablers
+##              ms.disabled_button_ids     - Button ID Disablers
 ##              valid_button_ids        - All Valid Button IDs for Disabling
 ##              app_to_exit             - Maps App Buttons to App Exit Buttons
 ##
@@ -194,7 +194,7 @@ init offset = -1
 ##  Freeze System Utility Functions 
 ##      flag_check                 (flag_name)                 - returns a boolean on whether the flag_name condition is True or False
 ##      app_open                   (app_screen)                - returns a boolean on whether the app_screen is currently open on the master layer
-##      contact_open               (contact_name)              - returns a boolean on whether the contact_name is the current active_contact or not
+##      contact_open               (contact_name)              - returns a boolean on whether the contact_name is the current ms.active_contact or not
 ##      prep_done_condition        ()                          - returns a boolean on whether the prep phase complete conditions are met or not
 ##      lounge_seated_condition    ()                          - returns a boolean on whether the lounge arrival complete conditions are met or not
 ##      computer_ui_mini_open      ()                          - returns a boolean on whether the computer_ui_mini screen is currently open on the master layer
@@ -270,34 +270,34 @@ python early:
 ## Chat System Variables 
 
 ## Chat Range Storage 
-## chat_ranges = { "And": [(0, 5), (12, 18)], "Golden Manager": [(6, 11)], ...}
+## ms.chat_ranges = { "And": [(0, 5), (12, 18)], "Golden Manager": [(6, 11)], ...}
 ## (start_index, end_index)
-default chat_ranges = {}
+default ms.chat_ranges = {}
 
 # Chat Timestamps Storage
-## chat_timestamps = { "And": [(0, "Fri Sep 26", " 3:00 AM"), (12, "", " 5:00 PM")]}
-## (start_index, abyss_date if changed from last date saved otherwise blank, abyss_time)
-default chat_timestamps = {}
+## ms.chat_timestamps = { "And": [(0, "Fri Sep 26", " 3:00 AM"), (12, "", " 5:00 PM")]}
+## (start_index, ms.abyss_date if changed from last date saved otherwise blank, ms.abyss_time)
+default ms.chat_timestamps = {}
 
 ## Temporary state between chat_start and chat_end
-default _chat_start_index = None 
-default _chat_contact = None
+default ms._chat_start_index = None 
+default ms._chat_contact = None
 
 ## In Chat Flag 
-default _in_chat_block = False
+default ms._in_chat_block = False
 
 ## Chat Timestamp flags
-default _chat_time_change = False
-default _chat_date_change = True
+default ms._chat_time_change = False
+default ms._chat_date_change = True
 
 ## Online Status Schedule 
 ## For later feature implementation - Scaffolding
 ## Maps contact to list of time windows when they're online 
 ##   contact_online_schedule["And"] = [("9:00 AM", "11:00 PM")]
-default contact_online_schedule = {}
+define contact_online_schedule = {}
 
 ## When in a contact freeze add contact to set 
-default _freeze_waiting_contacts = set()
+default ms._freeze_waiting_contacts = set()
 
 ## Chat System Statements 
 python early: 
@@ -330,66 +330,66 @@ init python:
 
         contact = renpy.substitute(contact) # Makes "chat_start [variable]" possible
 
-        store._chat_start_index = len(_history_list)
-        store._chat_contact = contact 
-        store._in_chat_block = True
+        store.ms._chat_start_index = len(_history_list)
+        store.ms._chat_contact = contact 
+        store.ms._in_chat_block = True
 
         # Disable all Contact Buttons
         disable_all_type("contact_button")
 
         # Enable Contact Button
-        enable_id(_chat_contact)
+        enable_id(ms._chat_contact)
 
         ## Timestamps
-        existing = store.chat_timestamps.get(contact, [])
+        existing = store.ms.chat_timestamps.get(contact, [])
         last_date = next((e[1] for e in reversed(existing) if e[1]), None) # Last non empty date
 
-        store._chat_date_change = (last_date != store.abyss_date.strftime("%a, %b %d"))
-        store._chat_time_change = True
+        store.ms._chat_date_change = (last_date != store.ms.abyss_date.strftime("%a, %b %d"))
+        store.ms._chat_time_change = True
 
     # End a Chat Block 
     def chat_end(contact): 
 
         contact = renpy.substitute(contact) # Makes "chat_end [variable]" possible
 
-        if contact != store._chat_contact:
+        if contact != store.ms._chat_contact:
             raise Exception(
                 "chat_end contact (%r) doesn't match chat_start (%r)"
-                % (contact, store._chat_contact)
+                % (contact, store.ms._chat_contact)
             )
 
-        store.chat_ranges.setdefault(contact, []).append(
-            (store._chat_start_index, len(_history_list))
+        store.ms.chat_ranges.setdefault(contact, []).append(
+            (store.ms._chat_start_index, len(_history_list))
         )
 
-        if store._chat_date_change:
-            date = date = store.abyss_date.strftime("%a, %b %d")  # "Fri, Sep 26" etc
+        if store.ms._chat_date_change:
+            date = date = store.ms.abyss_date.strftime("%a, %b %d")  # "Fri, Sep 26" etc
         else:
             date = ""
 
-        if store._chat_time_change:
+        if store.ms._chat_time_change:
 
-            time = store.abyss_time
+            time = store.ms.abyss_time
         else:
             time = ""
 
-        store.chat_timestamps.setdefault(contact, []).append(
-            (store._chat_start_index, date, time)
+        store.ms.chat_timestamps.setdefault(contact, []).append(
+            (store.ms._chat_start_index, date, time)
         )
 
-        store._chat_start_index = None
-        store._chat_contact = None
-        store._in_chat_block = False
-        store._chat_date_change = False
-        store._chat_time_change = False
+        store.ms._chat_start_index = None
+        store.ms._chat_contact = None
+        store.ms._in_chat_block = False
+        store.ms._chat_date_change = False
+        store.ms._chat_time_change = False
 
         # Restore every contact with chat history 
-        for c in store.chat_ranges: 
+        for c in store.ms.chat_ranges: 
             enable_id(c)
 
         # Re-enable Chat Exit Button
         if renpy.get_screen("chat_app", layer="master"): 
-            if not store._freeze_stash: 
+            if not store.ms._freeze_stash: 
                 # Enable Exit Button
                 enable_id("Chat")
 
@@ -403,9 +403,9 @@ init python:
 
         result = []
 
-        for i, (start, end) in enumerate(chat_ranges.get(contact, [])):
+        for i, (start, end) in enumerate(ms.chat_ranges.get(contact, [])):
             ## Grab corresponding timestamp
-            ts = chat_timestamps.get(contact, [])[i]
+            ts = ms.chat_timestamps.get(contact, [])[i]
 
             ## If timestamp date not empty append date value
             if ts[1]: 
@@ -422,7 +422,7 @@ init python:
 
     ## Checks contact online schedule - Scaffolding
     def _contact_scheduled_online(contact): 
-        # abyss_time == contact_online_schedule[contact]
+        # ms.abyss_time == contact_online_schedule[contact]
 
         return False 
 
@@ -430,7 +430,7 @@ init python:
     def is_contact_online(contact): 
 
         # Online if in contact's Freeze
-        if contact in store._freeze_waiting_contacts: 
+        if contact in store.ms._freeze_waiting_contacts: 
             return True 
 
         # Online if Player Character
@@ -450,9 +450,9 @@ init python:
 ##      # n is draft_number
 ##      label book_draftn: 
 ##          
-##          if suspicion <= value: 
+##          if ms.suspicion <= value: 
 ##              write_draft "a" # Set up the latest draft version suffix (last character of draft_version)
-##                              # Saves transcript_log (n, last_version + "a")
+##                              # Saves ms.transcript_log (n, last_version + "a")
 ##                              # Calls label book_draft{n}_{last_version + "a"}
 ##                              # Ensure book_draft labels are called in increasing order 0-9 (n) in script
 ##
@@ -472,13 +472,13 @@ init python:
 ## Draft Transcript Log
 ## (draft_number, draft_version)
 ## where draft_version is a series of n (draft_number) letters
-default transcript_log = {
+default ms.transcript_log = {
     "epilogue": [(0, "")]
 }
 
 ## Draft Book Transcript 
 ## Content of book transcript so far
-default _book_transcript = {"epilogue": []}
+default ms._book_transcript = {"epilogue": []}
 
 ## Draft System Statements 
 python early: 
@@ -535,7 +535,7 @@ init python:
         if ch is None: 
             ch = "epilogue"
 
-        store._book_transcript.setdefault(ch, []).append(renpy.substitute(text))
+        store.ms._book_transcript.setdefault(ch, []).append(renpy.substitute(text))
 
     ## Write Transcript Log 
     def write_draft(ver, ch=None): 
@@ -544,7 +544,7 @@ init python:
             ch = "epilogue"
 
         # Transcript Log 
-        log = store.transcript_log.setdefault(ch, [(0, "")])
+        log = store.ms.transcript_log.setdefault(ch, [(0, "")])
         
         # Grab last transcript log
         prev_num, prev_ver = log[-1]
@@ -567,7 +567,7 @@ init python:
         Used by draft_app screen to render book transcript content. 
         """
 
-        return store._book_transcript.get(ch, [])
+        return store.ms._book_transcript.get(ch, [])
 
 ################################################################################
 ## Scene System ################################################################
@@ -589,11 +589,14 @@ init python:
 ##
 
 ## Scene System Variables 
-default valid_notif_screens = { 
+define valid_notif_screens = { 
     "chat_app_notification"
 }
 ## Tracks current displayed notif count per screen
-default notif_counts = {}
+default ms.notif_counts = {}
+
+## Track non-scene screens 
+default ms._open_panel_screens = set()
 
 ## Scene System Statements 
 python early: 
@@ -728,7 +731,9 @@ init python:
     def show_app(screen_name, **kwargs): 
         renpy.show_screen(screen_name, _layer="master", **kwargs) 
 
-        
+        # Add to Active Panel Screen list 
+        store.ms._open_panel_screens.add(screen_name)
+
         # Auto hide app's notification screen when showing an app
         if screen_name.endswith("_app"): 
             notif_screen = screen_name + "_notification"
@@ -747,12 +752,15 @@ init python:
     def hide_app(screen_name): 
         renpy.hide_screen(screen_name, layer="master")
 
+        # Add from Active Panel Screen list 
+        store.ms._open_panel_screens.discard(screen_name)
+
         # Reset notification screen's counts
         if screen_name.endswith("_notification"):
 
             # Notification screen validation
             if screen_name in valid_notif_screens: 
-                store.notif_counts[screen_name] = 0 
+                store.ms.notif_counts[screen_name] = 0 
 
     # Show a screen above the current scene on the scene (master) layer 
     ## and below the dialogue (say screen, which is on a layer above scene)
@@ -770,16 +778,16 @@ init python:
         
         else: 
             # No count - Increment 
-            count = store.notif_counts.get(screen_name, 0) + 1
+            count = store.ms.notif_counts.get(screen_name, 0) + 1
 
-        store.notif_counts[screen_name] = count
+        store.ms.notif_counts[screen_name] = count
         kwargs["msg"] = count 
         
         # Hide notif_screen if already showing 
         if renpy.get_screen(screen_name, "master"): 
-            renpy.hide_screen(screen_name, layer="master")
+            hide_app(screen_name)
 
-        renpy.show_screen(screen_name, _layer="master", **kwargs) 
+        show_app(screen_name, **kwargs)
 
 ################################################################################
 ## Sprite System ###############################################################
@@ -808,7 +816,7 @@ init python:
 ## Sprite System Variables 
 
 ## Show / Hide Sprite State 
-default sprite_status = { 
+default ms.sprite_status = { 
     "key_on_table": True,
     "wallet_on_table": True,
     "laptop_on_table": True,
@@ -832,12 +840,12 @@ define sprite_variants = {
 }
 
 ## Current Variant Sprite 
-default bedroom_bookshelf_drawers = sprite_variants["bedroom_bookshelf_drawers"]["default"]
-default lounge_sit_chime_door = sprite_variants["lounge_sit_chime_door"]["default"]
+default ms.bedroom_bookshelf_drawers = sprite_variants["bedroom_bookshelf_drawers"]["default"]
+default ms.lounge_sit_chime_door = sprite_variants["lounge_sit_chime_door"]["default"]
 
 ## Persistent Character Sprites 
 ## key: image tag, value: {"attributes": tuple, "pos": str}
-default sprite_character = {}
+default ms.sprite_character = {}
 
 ## Position slot order for auto-assignment
 define sprite_pos_order = ["left", "right", "middle"]
@@ -956,19 +964,19 @@ init python:
 
     ## Show a conditional (show/hide) sprite 
     def show_sprite(sprite_name): 
-        if sprite_name not in sprite_status: 
+        if sprite_name not in ms.sprite_status: 
             print(f"show_sprite: '{sprite_name}' is not a valid show/hide sprite.")
             return 
 
-        sprite_status[sprite_name] = True
+        ms.sprite_status[sprite_name] = True
 
     ## Hide a conditional (show/hide) sprite 
     def hide_sprite(sprite_name): 
-        if sprite_name not in sprite_status: 
+        if sprite_name not in ms.sprite_status: 
             print(f"hide_sprite: '{sprite_name}' is not a valid show/hide sprite.")
             return 
 
-        sprite_status[sprite_name] = False
+        ms.sprite_status[sprite_name] = False
 
     ## Set a variant sprite's image
     ## If variant is None or invalid takes it as "default"
@@ -988,7 +996,7 @@ init python:
             value = value()
 
         # Set sprite_name current variation sprite 
-        setattr(store, sprite_name, value)
+        setattr(store.ms, sprite_name, value)
 
     ## Show a character sprite (and register if persistent)
     def show_char(tag, *attrs, persistent=True, pos=None): 
@@ -996,8 +1004,8 @@ init python:
         tag = _sprite_tag(tag)
 
         if pos is None: 
-            if tag in sprite_character: 
-                pos = sprite_character[tag]["pos"]
+            if tag in ms.sprite_character: 
+                pos = ms.sprite_character[tag]["pos"]
 
             else: 
                 pos = _next_sprite_position()
@@ -1006,13 +1014,13 @@ init python:
             attrs = ("default",)
 
         if persistent: 
-            sprite_character[tag] = {
+            ms.sprite_character[tag] = {
                 "attributes": tuple(attrs), 
                 "pos": pos, 
             }
 
         else: 
-            sprite_character.pop(tag, None)
+            ms.sprite_character.pop(tag, None)
 
         renpy.show(
             " ".join((tag,) + attrs), 
@@ -1024,7 +1032,7 @@ init python:
         
         tag = _sprite_tag(tag)
 
-        sprite_character.pop(tag, None)
+        ms.sprite_character.pop(tag, None)
 
         if renpy.showing(tag): 
             renpy.hide(tag)
@@ -1045,7 +1053,7 @@ init python:
     def _snapshot_persistent(): 
         snapshot = {}
         
-        for tag, state in sprite_character.items(): 
+        for tag, state in ms.sprite_character.items(): 
 
             if renpy.showing(tag): 
                 state["attributes"] = tuple(renpy.get_attributes(tag) or state["attributes"])
@@ -1059,7 +1067,7 @@ init python:
 
     ## Next available position slot 
     def _next_sprite_position(): 
-        occupied = {state["pos"] for state in sprite_character.values()}
+        occupied = {state["pos"] for state in ms.sprite_character.values()}
 
         for pos in sprite_pos_order: 
             if pos not in occupied: 
@@ -1146,10 +1154,10 @@ init python:
 ## Button Disabler System Variables 
 
 # Universally disable all buttons that can be disabled
-default disable_buttons = False 
+default ms.disable_buttons = False 
 
 # Universally disable buttons for a specific type
-default disabled_button_types = { 
+default ms.disabled_button_types = { 
     "app_exit": False,           # App Exit buttons
     "app_button": False,         # App buttons
     "contact_button": False,     # Contact buttons
@@ -1161,7 +1169,7 @@ default disabled_button_types = {
 }
 
 # List of individual disabled buttons
-default disabled_button_ids = { 
+default ms.disabled_button_ids = { 
     "app_exit": set(),          # List of Apps with disabled exit button
     "app_button": set(),        # List of disabled Apps
     "contact_button": set(),    # List of disabled contacts
@@ -1207,6 +1215,9 @@ init python:
         "chat_app": "Chat", 
         "draft_app": "Draft"
     }
+
+    # Reverse mapping
+    exit_to_app = {v: k for k, v in app_to_exit.items()}
 
 ## Button Disabler System Statements
 python early: 
@@ -1321,41 +1332,41 @@ init python:
     ## Does not touch lower levels
     def disable_global(): 
 
-        store.disable_buttons = True
+        store.ms.disable_buttons = True
 
     ## Turn off global disabler
     ## Buttons may still be disabled by lower levels
     def enable_global(): 
 
-        store.disable_buttons = False
+        store.ms.disable_buttons = False
 
     ## Turn on all disablers
     ## Disables all buttons in all levels 
     def disable_all(): 
         ## Turn on global disabler
-        store.disable_buttons = True 
+        store.ms.disable_buttons = True 
 
         ## Turn on all button type disablers
-        for t in disabled_button_types:
-            disabled_button_types[t] = True
+        for t in ms.disabled_button_types:
+            ms.disabled_button_types[t] = True
 
         ## Turn on all button id disablers
         for t in valid_button_ids:
-            disabled_button_ids[t] = set(valid_button_ids[t])
+            ms.disabled_button_ids[t] = set(valid_button_ids[t])
     
     ## Turn off all disablers (global, button type, button ids)
     ## Enables all buttons in all levels
     def enable_all(): 
         ## Turn off global disabler 
-        store.disable_buttons = False 
+        store.ms.disable_buttons = False 
 
         ## Turn off all button type disablers 
-        for t in disabled_button_types:
-            disabled_button_types[t] = False
+        for t in ms.disabled_button_types:
+            ms.disabled_button_types[t] = False
 
         ## Turn off all button id disablers
-        for t in disabled_button_ids:
-            disabled_button_ids[t] = set()
+        for t in ms.disabled_button_ids:
+            ms.disabled_button_ids[t] = set()
 
     ## Turn on button type disabler
     ## Prevents valid buttons (for disabling) of button type from working
@@ -1368,7 +1379,7 @@ init python:
             return
 
         # Turn on button type disabler for 'button_type'
-        disabled_button_types[button_type] = True
+        ms.disabled_button_types[button_type] = True
 
         renpy.restart_interaction()
 
@@ -1382,11 +1393,11 @@ init python:
             return
 
         # Turn off global disabler if it's not already off
-        if disable_buttons:
-            store.disable_buttons = False
+        if ms.disable_buttons:
+            store.ms.disable_buttons = False
 
         # Turn off button type disabler for 'button_type'
-        disabled_button_types[button_type] = False
+        ms.disabled_button_types[button_type] = False
 
         renpy.restart_interaction()
 
@@ -1404,8 +1415,8 @@ init python:
         button_type = next((t for t in valid_button_ids if id in valid_button_ids[t]), None)
 
         ## Add button id to set of disabled button ids
-        if id not in disabled_button_ids[button_type]:
-            disabled_button_ids[button_type].add(id)
+        if id not in ms.disabled_button_ids[button_type]:
+            ms.disabled_button_ids[button_type].add(id)
 
     ## Turn on all button disablers for button type
     ## Disables button type in all levels
@@ -1416,10 +1427,10 @@ init python:
             return
         
         ## Turn on button type disabler for 'button_type'
-        disabled_button_types[button_type] = True
+        ms.disabled_button_types[button_type] = True
 
         ## Turn on all button id disablers for 'button_type'
-        disabled_button_ids[button_type] = set(valid_button_ids[button_type])
+        ms.disabled_button_ids[button_type] = set(valid_button_ids[button_type])
 
     ## Turn off all button disablers for button type
     ## Enables button type in all levels
@@ -1431,13 +1442,13 @@ init python:
             return
         
         ## Turn off global disabler
-        store.disable_buttons = False
+        store.ms.disable_buttons = False
 
         ## Turn off button type disabler for 'button_type'
-        disabled_button_types[button_type] = False
+        ms.disabled_button_types[button_type] = False
 
         ## Turn off button id disablers for 'button_type'
-        disabled_button_ids[button_type] = set()
+        ms.disabled_button_ids[button_type] = set()
 
     ## Turn off button id disabler
     ## Enables button id in all levels
@@ -1452,24 +1463,24 @@ init python:
         button_type = next((t for t in valid_button_ids if id in valid_button_ids[t]), None)
 
         ## Remove button id from set of disabled button ids if it's there
-        if id in disabled_button_ids[button_type]:
-            disabled_button_ids[button_type].discard(id)
+        if id in ms.disabled_button_ids[button_type]:
+            ms.disabled_button_ids[button_type].discard(id)
 
         else:
             ## If button_type set is empty and button type disabler is on
             ## add all other valid buttons to button_type set except button id
-            if disabled_button_types[button_type] and not disabled_button_ids[button_type]:
+            if ms.disabled_button_types[button_type] and not ms.disabled_button_ids[button_type]:
                 for other_id in valid_button_ids[button_type]:
                     if other_id != id:
-                        disabled_button_ids[button_type].add(other_id)
+                        ms.disabled_button_ids[button_type].add(other_id)
 
         # Turn off button type disabler if it's not already off
-        if disabled_button_types[button_type]:
-            disabled_button_types[button_type] = False
+        if ms.disabled_button_types[button_type]:
+            ms.disabled_button_types[button_type] = False
 
         # Turn off global disabler if it's not already off
-        if disable_buttons:
-            store.disable_buttons = False
+        if ms.disable_buttons:
+            store.ms.disable_buttons = False
     
 
 ## Debugger Functions 
@@ -1551,14 +1562,14 @@ init python:
             if button in valid_button_ids:
 
                 ## Disabled through global disabler
-                if disable_buttons:
+                if ms.disable_buttons:
                     msg = f"Buttons of '{button}' type are DISABLED globally.\n\n"
 
                     msg += "Flags:\n"
                     msg += "  - global button disabler (True)\n"
 
                     # AND Disabled through button type
-                    if disabled_button_types[button]:
+                    if ms.disabled_button_types[button]:
                         msg += f"  - {button} type disabler (True)"
                     else:
                         msg += f"  - {button} type disabler (False)"
@@ -1571,7 +1582,7 @@ init python:
                 else:
 
                     ## Disabled through button type
-                    if disabled_button_types[button]:
+                    if ms.disabled_button_types[button]:
                         msg = f"Buttons of '{button}' type are DISABLED.\n\n"
 
                         msg += "Flags:\n"
@@ -1602,18 +1613,18 @@ init python:
                 button_type = next((t for t in valid_button_ids if button in valid_button_ids[t]), None)
 
                 ## Disabled through global disabler
-                if disable_buttons:
+                if ms.disable_buttons:
                     msg = f"Button '{button}' of '{button_type}' type is DISABLED globally.\n\n"
 
                     msg += "Flags:\n"
                     msg += "  - global button disabler (True)\n"
 
                     ## AND Disabled through button type disabler
-                    if disabled_button_types[button_type]:
+                    if ms.disabled_button_types[button_type]:
                         msg += f"  - {button_type} type disabler (True)\n"
 
                         ## AND Disabled through button id disabler
-                        if any(button in disabled_button_ids[t] for t in disabled_button_ids):
+                        if any(button in ms.disabled_button_ids[t] for t in ms.disabled_button_ids):
                             msg += f"  - {button} id disabler (True)"
                         else:
                             msg += f"  - {button} id disabler (False)"
@@ -1621,7 +1632,7 @@ init python:
                     else:
                         msg += f"  - {button_type} type disabler (False)\n"
 
-                        if any(button in disabled_button_ids[t] for t in disabled_button_ids):
+                        if any(button in ms.disabled_button_ids[t] for t in ms.disabled_button_ids):
                             msg += f"  - {button} id disabler (True)"
                         else:
                             msg += f"  - {button} id disabler (False)"
@@ -1633,14 +1644,14 @@ init python:
 
                 else:
                     ## Disabled through button type disabler
-                    if disabled_button_types[button_type]:
+                    if ms.disabled_button_types[button_type]:
                         msg = f"Button '{button}' of '{button_type}' type is DISABLED by {button_type} type.\n\n"
 
                         msg += "Flags:\n"
                         msg += "  - global button disabler (False)\n"
                         msg += f"  - {button_type} type disabler (True)\n"
 
-                        if any(button in disabled_button_ids[t] for t in disabled_button_ids):
+                        if any(button in ms.disabled_button_ids[t] for t in ms.disabled_button_ids):
                             msg += f"  - {button} id disabler (True)"
                         else:
                             msg += f"  - {button} id disabler (False)"
@@ -1652,7 +1663,7 @@ init python:
 
                     else:
                         ## Disabled through button id disabler
-                        if any(button in disabled_button_ids[t] for t in disabled_button_ids):
+                        if any(button in ms.disabled_button_ids[t] for t in ms.disabled_button_ids):
                             msg = f"Button '{button}' of '{button_type}' type is individually DISABLED.\n\n"
 
                             msg += "Flags:\n"
@@ -1688,7 +1699,7 @@ init python:
 
         ## Search Global Disabler only
         else:
-            if disable_buttons:
+            if ms.disable_buttons:
                 msg = "Buttons are DISABLED globally.\n\n"
 
                 msg += "Flags:\n"
@@ -1728,7 +1739,7 @@ init python:
             global_btn = True
 
         if global_btn:
-            if disable_buttons:
+            if ms.disable_buttons:
                 report += "Buttons are Globally DISABLED."
             else:
                 report += "Buttons are NOT Globally Disabled."
@@ -1740,8 +1751,8 @@ init python:
             if not disabled and not enabled:
                 disabled = True
 
-            disabled_types = [t for t in disabled_button_types if disabled_button_types[t]]
-            enabled_types = [t for t in disabled_button_types if not disabled_button_types[t]]
+            disabled_types = [t for t in ms.disabled_button_types if ms.disabled_button_types[t]]
+            enabled_types = [t for t in ms.disabled_button_types if not ms.disabled_button_types[t]]
 
             if disabled_types and disabled:
                 report += "The following button types are DISABLED:\n"
@@ -1768,8 +1779,8 @@ init python:
             if not disabled and not enabled:
                 disabled = True
 
-            disabled_btns = [(t, disabled_button_ids[t]) for t in disabled_button_ids if disabled_button_ids[t]]
-            enabled_btns = [id for t in valid_button_ids for id in valid_button_ids[t] if id not in disabled_button_ids[t]]
+            disabled_btns = [(t, ms.disabled_button_ids[t]) for t in ms.disabled_button_ids if ms.disabled_button_ids[t]]
+            enabled_btns = [id for t in valid_button_ids for id in valid_button_ids[t] if id not in ms.disabled_button_ids[t]]
 
             if disabled_btns and disabled:
                 report += "The following button ids are DISABLED:\n\n"
@@ -1812,7 +1823,7 @@ init python:
 ##
 ##      chat_start "The Abyss Stares Back"
 ##
-##      freeze_until "[_chat_contact]" # Grabs _chat_contact of current chat block ("The Abyss Stares Back") 
+##      freeze_until "[ms._chat_contact]" # Grabs ms._chat_contact of current chat block ("The Abyss Stares Back") 
 ##                                     # Freezes until contact button for it is clicked 
 ##
 
@@ -1833,14 +1844,13 @@ init python:
     for app_exit in valid_button_ids["app_exit"]: 
 
         # Get corresponding app 
-        exit_to_app = {v: k for k, v in app_to_exit.items()}
         app_screen = exit_to_app[app_exit]
         
         freeze_conditions[f"{app_exit}"] = f'not app_open("{app_screen}")'
 
     ## Contact Open Conditions
     ## "[contact]"
-    ## _chat_contact - for the chat block's assigned contact 
+    ## ms._chat_contact - for the chat block's assigned contact 
     for contact in valid_button_ids["contact_button"]: 
         freeze_conditions[f"{contact}"] = f'contact_open("{contact}")'
 
@@ -1890,16 +1900,16 @@ init python:
     ## Prep Phase Freeze Hints
     def prep_done_hint(): # Dynamic Hints 
 
-        if store.closet_clicked and store.laptop_clicked: 
+        if store.ms.closet_clicked and store.ms.laptop_clicked: 
             return "Click the key to move the story forward."
 
-        if not store.key_attempted: 
+        if not store.ms.key_attempted: 
             return bedroom_interact_hint
         
-        if not store.closet_clicked: 
+        if not store.ms.closet_clicked: 
             return "Click on the wardrobe to change before going out."
 
-        if not store.laptop_clicked: 
+        if not store.ms.laptop_clicked: 
             return "Click on the laptop to carry it with you."
 
     freeze_hint["prep_done"] = prep_done_hint
@@ -1915,16 +1925,16 @@ init python:
     ## Wrap Phase Freeze Hints 
     def wrap_done_hint(): # Dynamic Hints 
 
-        if store.table_clicked and store.monitor_clicked: 
+        if store.ms.table_clicked and store.ms.monitor_clicked: 
             return "Click the bed to end the day."
 
-        if not store.sleep_attempted: 
+        if not store.ms.sleep_attempted: 
             return bedroom_interact_hint
 
-        if not store.table_clicked: 
+        if not store.ms.table_clicked: 
             return "Click on the table to put your things away."
 
-        if not store.monitor_clicked: 
+        if not store.ms.monitor_clicked: 
             return "Click on the monitor to check your computer."
 
         return 
@@ -1947,11 +1957,11 @@ init python:
         return "\n".join(lines)
 
 ## Freeze Hint Flag
-default _current_hint = None
+default ms._current_hint = None
 
 ## Freeze Stash Variables 
-default _freeze_stash = []        # Remaining (unmet) conditions saved for next freeze_stash "" call
-default _freeze_stash_met = None  # Flag name of whichever condition fired last
+default ms._freeze_stash = []        # Remaining (unmet) conditions saved for next freeze_stash "" call
+default ms._freeze_stash_met = None  # Flag name of whichever condition fired last
 
 ## Freeze System Statements 
 python early: 
@@ -1988,66 +1998,37 @@ init python:
     ## Freeze / Paused script until flag_name condition is met
     def freeze_until(flag_name): 
 
-        ## Invalid input
-        if flag_name not in store.freeze_conditions: 
-            print(f"freeze_until: '{flag_name}' is not a valid freeze flag.")
+        # Set up with foreign flags (to resolve any disabling or enabling needed)
+        if not _freeze_setup(flag_name): 
             return
 
-        _window_hide()
+        rv = renpy.roll_forward_info()
 
-        # If App Open freeze (disable exit)
-        if flag_name.endswith("_app"): 
-            app_exit_button = app_to_exit[flag_name]
-            disable_id(app_exit_button)
-        
-        # If App Exit freeze (enable exit)
-        elif flag_name in app_to_exit.values(): 
-            enable_id(flag_name)
-            
-            if flag_name == "Chat": 
-                store._freeze_waiting_contacts.discard(store.active_contact)
+        if rv is not None: 
+            met_flag, snapshot = rv
+            snapshot.restore()
+            ui.interact(roll_forward=rv)
+        else: 
+            _freeze_wait(flag_name)
+            met_flag = flag_name
+            snapshot = StateSnapshot()
 
-        # Enable Contact
-        if flag_name in valid_button_ids["contact_button"]: 
-            enable_id(flag_name)
-            # Add to waiting contacts
-            store._freeze_waiting_contacts.add(flag_name)
+        renpy.checkpoint((met_flag, snapshot))
 
-        # Enable UI Exit 
-        if flag_name == "laptop_unfocus": 
-            enable_type("ui_exit")
+        # End with any foreign flags that need to be restored or disabled
+        _freeze_teardown(flag_name)
 
-        ## Set Current Hint 
-        hint_source = freeze_hint.get(flag_name)
-        store._current_hint = hint_source() if callable(hint_source) else hint_source
-        
-        ## Loop until (flag_name) condition is met
-        while not flag_check(flag_name):
-            # Support for dynamic hints (if hint_source is a callable function)
-            if callable(hint_source): 
-                store._current_hint = hint_source()
-
-            renpy.pause(0.05)
-
-        # Clear Current Hint
-        store._current_hint = None 
-
-        # Disable UI Exit 
-        if flag_name == "laptop_unfocus": 
-            disable_type("ui_exit")
-
-        return
-
+    # Freeze / Paused script until one of the flag conditions is met
     def freeze_stash(flags):  
 
         # No args - rerun stash
         if not flags: 
 
-            if not store._freeze_stash: 
+            if not store.ms._freeze_stash: 
                 print("freeze_stash: stash is empty. Nothing to freeze on.")
                 return
 
-            freeze_stash_until(store._freeze_stash)
+            freeze_stash_until(store.ms._freeze_stash)
 
         # Single arg - warn, point to freeze_until
         elif len(flags) == 1: 
@@ -2055,15 +2036,15 @@ init python:
 
         # Multiple args - overwrite stash and freeze
         else: 
-            store._freeze_stash = list(flags)
-            freeze_stash_until(store._freeze_stash)
+            store.ms._freeze_stash = list(flags)
+            freeze_stash_until(store.ms._freeze_stash)
 
     ## Freeze until ANY of flag_names is met (OR)
     ## Tracks which fired, stashes the rest for a later no-arg freeze_stash call
     def freeze_stash_until(flag_names): 
 
-        if _freeze_stash_met in valid_button_ids["contact_button"]: 
-            store._freeze_waiting_contacts.discard(_freeze_stash_met)
+        if ms._freeze_stash_met in valid_button_ids["contact_button"]: 
+            store.ms._freeze_waiting_contacts.discard(ms._freeze_stash_met)
 
         for flag_name in flag_names: 
             if flag_name not in store.freeze_conditions: 
@@ -2082,25 +2063,126 @@ init python:
             if flag_name in valid_button_ids["contact_button"]: 
                 enable_id(flag_name)
                 # Add to waiting contacts 
-                store._freeze_waiting_contacts.add(flag_name)
+                store.ms._freeze_waiting_contacts.add(flag_name)
 
-        store._current_hint = _freeze_stash_hint(flag_names)
+        # Set Current Hint 
+        store.ms._current_hint = _freeze_stash_hint(flag_names)
 
-        met = None
-        while met is None: 
+        # Skip user input if rolling back
+        rv = renpy.roll_forward_info()
+
+        # Rolling forward through an already-resolved freeze
+        if rv is not None: 
+            met, snapshot = rv
+
+            snapshot.restore()
+            ui.interact(roll_forward=rv)
+        else: 
+            met = None
+            while met is None: 
+                for flag_name in flag_names: 
+                    if flag_check(flag_name): 
+
+                        met = flag_name
+                        break
+
+                if met is None: 
+                    store.ms._current_hint = _freeze_stash_hint(flag_names)
+                    renpy.pause(0.05)
+            
+            snapshot = StateSnapshot()
+
+        # Record resolved freeze
+        renpy.checkpoint((met, snapshot))
+
+        store.ms._current_hint = None
+        store.ms._freeze_stash_met = met
+        store.ms._freeze_stash = [f for f in flag_names if f != met]
+
+    ## Multiple Freezes until ALL of flag_names are met (AND)
+    ## Tracks which fired, stashes the rest for a later no-arg freeze_stash call
+    def freeze_on(flag_names): 
+        """AND version of freeze_stash - wait for each flag in order, 
+        cached as a single unit so this never spans more than one checkpoint."""
+
+        for flag_name in flag_names: 
+            if flag_name not in store.freeze_conditions: 
+                print(f"freeze_on: '{flag_name}' is not a valid freeze flag.")
+                return
+
+        # Single arg - warn, point to freeze_until
+        if len(flag_names) == 1: 
+            print(f"freeze_stash: only one condition given ('{flag_names[0]}'). Use freeze_until instead.")
+
+        rv = renpy.roll_forward_info()
+
+        if rv is not None: 
+            met_flags, snapshot = rv
+
             for flag_name in flag_names: 
-                if flag_check(flag_name): 
+                _freeze_setup(flag_name)
+                _freeze_teardown(flag_name)
 
-                    met = flag_name
-                    break
+            snapshot.restore()
+            ui.interact(roll_forward=rv)
+        else: 
+            met_flags = []
+            for flag_name in flag_names: 
+                _freeze_setup(flag_name)
+                _freeze_wait(flag_name)
+                _freeze_teardown(flag_name)
+                met_flags.append(flag_name)
 
-            if met is None: 
-                store._current_hint = _freeze_stash_hint(flag_names)
-                renpy.pause(0.05)
+            snapshot = StateSnapshot()
 
-        store._current_hint = None
-        store._freeze_stash_met = met
-        store._freeze_stash = [f for f in flag_names if f != met]
+        renpy.checkpoint((met_flags, snapshot))
+
+    ## Setup for freeze
+    def _freeze_setup(flag_name): 
+        """Per-flag setup - runs every time (live wait or forward replay)."""
+
+        if flag_name not in store.freeze_conditions: 
+            print(f"freeze: '{flag_name}' is not a valid freeze flag.")
+            return False
+
+        _window_hide()
+
+        if flag_name.endswith("_app"): 
+            app_exit_button = app_to_exit[flag_name]
+            disable_id(app_exit_button)
+        elif flag_name in app_to_exit.values(): 
+            enable_id(flag_name)
+            if flag_name == "Chat": 
+                store.ms._freeze_waiting_contacts.discard(store.ms.active_contact)
+
+        if flag_name in valid_button_ids["contact_button"]: 
+            enable_id(flag_name)
+            store.ms._freeze_waiting_contacts.add(flag_name)
+
+        if flag_name == "laptop_unfocus": 
+            enable_type("ui_exit")
+
+        return True
+
+    ## Freeze loop
+    def _freeze_wait(flag_name): 
+        """The actual blocking wait for one flag - only ever run on the live path."""
+
+        hint_source = freeze_hint.get(flag_name)
+        store.ms._current_hint = hint_source() if callable(hint_source) else hint_source
+
+        while not flag_check(flag_name):
+            if callable(hint_source): 
+                store.ms._current_hint = hint_source()
+            renpy.pause(0.05)
+
+        store.ms._current_hint = None
+
+    ## Freeze afterword
+    def _freeze_teardown(flag_name): 
+
+        if flag_name == "laptop_unfocus": 
+            disable_type("ui_exit")
 
     ## Check flag condition 
     def flag_check(flag_name): 
@@ -2110,9 +2192,9 @@ init python:
     def app_open(app_screen): 
         return renpy.get_screen(app_screen, layer="master") is not None
 
-    ## Returns a boolean based on whether a contact is the current active_contact or not 
+    ## Returns a boolean based on whether a contact is the current ms.active_contact or not 
     def contact_open(contact_name): 
-        return active_contact == contact_name
+        return ms.active_contact == contact_name
 
     # Returns a boolean based on whether Computer UI is open inside master layer 
     def computer_ui_mini_open(): 
@@ -2120,11 +2202,11 @@ init python:
 
     ## Prep Done Condition Check 
     def prep_done_condition(): 
-        return store.ready_to_leave
+        return store.ms.ready_to_leave
 
     # Lounge Seated Condition Check 
     def lounge_seated_condition(): 
-        return store.seated_in_lounge
+        return store.ms.seated_in_lounge
 
     # Check if all App Screens are closed
     def apps_closed(): 
@@ -2146,7 +2228,7 @@ init python:
 
     # Wrap Done Condition Check 
     def wrap_done_condition(): 
-        return store.ready_for_bed
+        return store.ms.ready_for_bed
 
 ################################################################################
 ## Game Mode System ############################################################
@@ -2200,36 +2282,36 @@ init python:
 define script_label_prefix = "demo_"  # Official Game Release : "day" + str(day) + "_"
 
 ## Prep Phase Flags 
-default _in_prep_phase = False # Flags being in Prep Phase 
-default ready_to_leave = False # Gate to leave Prep Phase Mode   
-default key_attempted = False  # Affects Prep Phase Hint
-default closet_clicked = False # Prevents Freeze from ending until player clicks on closet sprite in bedroom scene 
-default laptop_clicked = False # Prevents Freeze from ending until player clicks on laptop sprite in bedroom scene
+default ms._in_prep_phase = False # Flags being in Prep Phase 
+default ms.ready_to_leave = False # Gate to leave Prep Phase Mode   
+default ms.key_attempted = False  # Affects Prep Phase Hint
+default ms.closet_clicked = False # Prevents Freeze from ending until player clicks on closet sprite in bedroom scene 
+default ms.laptop_clicked = False # Prevents Freeze from ending until player clicks on laptop sprite in bedroom scene
 ## Closet Click Flags 
-default top_selected = False    # Track if a Top has already been selected
-default bottom_selected = False # Track if a Bottom has already been selected
+default ms.top_selected = False    # Track if a Top has already been selected
+default ms.bottom_selected = False # Track if a Bottom has already been selected
 ## Clothing Selection Name to Flag Mapping 
 define clothing_sprites = {
     "top": {
-        "dress_shirt": "semiformal_top",
-        "thin_turtle_neck": "contour_top",
+        "dress_shirt": "ms.semiformal_top",
+        "thin_turtle_neck": "ms.contour_top",
     },
 
     "bottom": {
-        "lightweight_cargo_pants": "many_pockets",
-        "dress_jeans": "heavy_pants",
+        "lightweight_cargo_pants": "ms.many_pockets",
+        "dress_jeans": "ms.heavy_pants",
     }
 }
 
 ## Lounge Arrival Flags 
-default seated_in_lounge = False # Gate to leave Lounge Arrival Mode 
+default ms.seated_in_lounge = False # Gate to leave Lounge Arrival Mode 
 
 ## Wrap Phase Flags 
-default _in_wrap_phase = False  # Flags being in Wrap Phase 
-default ready_for_bed = False   # Gate to leave Wrap Phase Mode
-default sleep_attempted = False # Affects Wrap Phase Hint
-default table_clicked = False   # Required before Bed - Table Click completed
-default monitor_clicked = False # Required before Bed - Monitor Click completed
+default ms._in_wrap_phase = False  # Flags being in Wrap Phase 
+default ms.ready_for_bed = False   # Gate to leave Wrap Phase Mode
+default ms.sleep_attempted = False # Affects Wrap Phase Hint
+default ms.table_clicked = False   # Required before Bed - Table Click completed
+default ms.monitor_clicked = False # Required before Bed - Monitor Click completed
 
 ## Game Mode System Statements
 python early: 
@@ -2308,7 +2390,7 @@ init python:
             elif label.endswith("dress_jeans_selected"): 
                 click_map["dress_jeans"] = label
 
-        store._in_prep_phase = True 
+        store.ms._in_prep_phase = True 
 
         enable_type("prep_busy")
 
@@ -2318,7 +2400,7 @@ init python:
 
         disable_type("prep_busy")
 
-        store._in_prep_phase = False 
+        store.ms._in_prep_phase = False 
 
     ## Lounge Arrival Mode initiation and freeze until lounge_seated condition is met
     def lounge_arrival(clicks): 
@@ -2346,16 +2428,12 @@ init python:
         show_scene("lounge_sit", click_map=click_map)
 
         # Chat Event
-        if _in_chat_block: 
+        if ms._in_chat_block: 
 
             # Freeze until Computer UI is open
-            freeze_until("open_ui")
-
             # Freeze until Chat is open
-            freeze_until("chat_app")
-
             # Freeze until Chat Box is open
-            freeze_until(_chat_contact)
+            freeze_on(["open_ui", "chat_app", ms._chat_contact])
 
         disable_type("lounge_busy")
 
@@ -2406,7 +2484,7 @@ init python:
             elif label.endswith(mpc): # Medical Paper Click
                 click_map[mp] = label
 
-        store._in_wrap_phase = True 
+        store.ms._in_wrap_phase = True 
 
         enable_all_type("wrap_busy")
         disable_id("Monitor")
@@ -2417,7 +2495,7 @@ init python:
 
         disable_type("wrap_busy")
 
-        store._in_wrap_phase = False
+        store.ms._in_wrap_phase = False
         
     ## Open Wardrobe Panel
     ## Toggle on Bedroom Prep button disabler
@@ -2438,13 +2516,13 @@ init python:
     ## Set current new context label 
     def call_new_context_script(label): 
         
-        store._in_child_context = True 
-        store._current_child_label = label 
+        store.ms._in_child_context = True 
+        store.ms._current_child_label = label 
 
         renpy.call_in_new_context(label)
 
-        store._in_child_context = False
-        store._current_child_label = None 
+        store.ms._in_child_context = False
+        store.ms._current_child_label = None 
 
     ## Call Script in new context
     ## Toggle Bedroom Prep button disabler 
@@ -2481,7 +2559,7 @@ init python:
     ## Hide Computer UI Mini in parent context
     def call_ui_script(label):
         
-        if _in_wrap_phase:
+        if ms._in_wrap_phase:
             call_wrap_script(label) 
         else: 
             call_prep_script(label)
