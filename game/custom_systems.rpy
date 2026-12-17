@@ -301,7 +301,14 @@ default ms._freeze_waiting_contacts = set()
 
 ## Chat System Statements 
 python early: 
-    
+
+    # Parse a Python expression (Character) followed by a string
+    def parse_buffer_chat(lex): 
+        who = lex.simple_expression()
+        what = lex.string() 
+        lex.eol()
+        return (who, what)
+
     ## chat_start "contact"
     def execute_chat_start(contact): 
         chat_start(contact)
@@ -321,6 +328,21 @@ python early:
         parse = parse_std,
         execute = execute_chat_end,
     )
+
+    ## buffer_chat nvl_who "text"
+    def execute_buffer_chat(info): 
+        who, what = info
+        who = eval(who)
+
+        buffer_chat(who, what)
+    
+    renpy.register_statement(
+        name="buffer_chat", 
+        parse = parse_buffer_chat, 
+        execute = execute_buffer_chat
+    )
+
+    
 
 ## Chat System Functions
 init python: 
@@ -392,6 +414,37 @@ init python:
             if not store.ms._freeze_stash: 
                 # Enable Exit Button
                 enable_id("Chat")
+
+    ## Buffer Chat before it's open with messages from other characters
+    def buffer_chat(who, what): 
+
+        contact = who.name
+
+        standalone = not store.ms._in_chat_block 
+
+        if standalone: 
+            start = len(_history_list)
+
+        who(what, interact=False)
+
+        if standalone: 
+            end = len(_history_list)
+
+            ## Evaluate Time Stamps
+            existing = store.ms.chat_timestamps.get(contact, [])
+            last_date = next((e[1] for e in reversed(existing) if e[1]), None)
+
+            last_time = next((e[2] for e in reversed(existing) if e[2]), None)
+
+            today = store.ms.abyss_date.strftime("%a, %b %d")
+            date = today if last_date != today else ""
+
+            now = store.ms.abyss_time
+            time = now # if last_date != now else ""
+
+            ## Update Ranges & Time Stamps 
+            store.ms.chat_ranges.setdefault(contact, []).append((start, end))
+            store.ms.chat_timestamps.setdefault(contact, []).append((start, date, time))
 
     ## Chat History Reader
     def get_chat_entries(contact): 

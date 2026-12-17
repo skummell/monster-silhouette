@@ -1078,8 +1078,6 @@ screen app_button(app_name, tooltip, in_scene=False, app_icon=grid_slot):
 ## For Design consistency
 
 screen app_screen(window_width, window_height, content_width, content_height, screen_title, tool_screen=None): 
-    
-    tag app
 
     if renpy.get_screen("app", "master") and not renpy.get_screen("computer_ui_menu"):
 
@@ -1231,7 +1229,7 @@ screen app_exit(id_name):
 
         else: 
         
-            action If(in_scene, hide_app(app_name), Hide(app_name))
+            action If(in_scene, Function(hide_app, app_name), Hide(app_name))
 
         tooltip "Exit"
 
@@ -1337,8 +1335,6 @@ screen computer_ui_menu():
 ##
 
 screen computer_ui_mini(): 
-
-    modal True
 
     use computer_ui
 
@@ -3289,7 +3285,7 @@ screen chat_box(contact):
                     
                     # Print Chat Date
                     if ms._chat_date_change: 
-                        use chat_date_stamp(ms.abyss_date.strftime("%a %b %d"))
+                        use chat_date_stamp(ms.abyss_date.strftime("%a, %b %d"))
 
                     # Print Chat Time 
                     use chat_time_stamp(ms.abyss_time)

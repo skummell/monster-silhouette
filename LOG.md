@@ -1806,9 +1806,6 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
                     - `_SKIP` - New variable!
                         - Sentinel value 
                         - `= object()`
-                - `StateSnapshot` - New class!
-                    - `StateSnapshot()` - Snapshot the relevant states
-                    - `StateSnapshot.restore()` - Restore the snapshotted states
             - `app_exit` screen update
                 - Conditional action based on `in_scene`
                 - Mirror `app_button` 
@@ -2092,3 +2089,29 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
                         - `/script/demo/demo_interludes/demo_interlude4.rpy`
                         - `/script/demo/demo_prep/demo_bed_click.rpy`
                 - `ms.abyss_day`
+
+### Dec 16, 2026 
+
+- Bugs & Fixes
+    - Live Chat eating nvl lines during rendering 
+        - Configuration issue (`gui.rpy`)
+        - `gui.nvl_list_length` changed to higher 
+    - Apps getting hidden at app exit freezes instead of waiting for user input 
+        - Consequence of: `hide_app(app_screen)` on `app_exit` action based on `_in_scene`
+        - `hide_app(app_screen)` is a plain Python function (i.e. calling it runs the function body immediately)
+        - Fix: 
+            - Changed to `Function(hide_app, app_screen)`
+    - Chat Buffer Rendering Delay 
+        - Rendering delay for pre chat block chat messages when chat begins when chat app is already opened
+            - `interact=False` gets rid of click interaction necessity for dialogue line 
+            - Nothing triggers rendering
+            - Fixes: 
+                - Check Chat System Update below ↓
+                - On Chat Blocks that start upon opening the contact, simply buffer (`buffer_chat`) before Chat App is open to get rid of delay 
+
+- Chat System Update 
+    - `buffer_chat nvl_who "text"` - New statement! 
+    - `buffer_chat(who, what)` - New function!
+        - Refactor of `send_chat` function (removed from `helpers.rpy`)
+        - Automatically sends a dialogue in `interact=False`
+        - When not `ms._in_chat_block` it records the dialogue line onto chat log. 

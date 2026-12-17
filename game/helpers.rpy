@@ -286,6 +286,9 @@ init python:
             for name in current_store.get('_open_panel_screens', set()):
                 if renpy.get_screen(name, layer="master") is None:
                     show_app(name)
+            
+            # Hide Panels that shouldn't be open 
+            
 
             # Catch any missing resets to the notif counter
             for notif_screen in valid_notif_screens: 
