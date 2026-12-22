@@ -26,7 +26,7 @@ default ms.active_contact = None # Track which Chat Contact is Open / Active
 
 default ms._tooltip_style_override = None # Override default tooltip style 
 
-default ms._hint_expanded = False # Flag Freze Hint text showing 
+default ms._hint_expanded = True # Flag Freze Hint text showing 
 
 # Tooltip Content Dictionary for Long Tooltips
 define tooltip_content = { 
@@ -43,6 +43,18 @@ define tooltip_content = {
     "chat_c": "Mystery Horror Writer.\nAuthor of Into The Depths, To Die To Sleep, and many more.",
     "chat_m": "Horror Connoisseur and #1 Faithful Fan of The Abyss Stares Back's book sagas."
 }
+
+## This code ensures that the quick_menu (status_bar & freeze_hint_display & tooltip_hover) screen(s) are 
+## displayed in-game, whenever the player has not explicitly hidden the interface.
+init python:
+    config.overlay_screens.append("quick_menu")
+    config.overlay_screens.append("status_bar")
+    config.overlay_screens.append("freeze_hint_display")
+    config.overlay_screens.append("tooltip_hover")
+
+## Overlay Scren Flags 
+default quick_menu = True
+default status_bar = False
 
 ################################################################################
 ## Styles
@@ -322,8 +334,6 @@ style input_content:
     ypos input_ypos
     padding input_box_pad
 
-
-
 ## Choice screen ###############################################################
 ##
 ## This screen is used to display the in-game choices presented by the menu
@@ -434,17 +444,20 @@ screen quick_menu():
             style "quick_menu"
             
             use qm_button(
-                idle=back_qm_icon, hover=back_qm_icon_hover, insensitive=back_qm_icon_insensitive,
+                idle=back_qm_icon, hover=back_qm_icon_hover, 
+                insensitive=back_qm_icon_insensitive,
                 action=Rollback(), tooltip="Back"
             )
             
             use qm_button(
-                idle=skip_qm_icon, hover=skip_qm_icon_hover, insensitive=skip_qm_icon_insensitive, selected=skip_qm_icon_selected,
+                idle=skip_qm_icon, hover=skip_qm_icon_hover, 
+                insensitive=skip_qm_icon_insensitive, selected=skip_qm_icon_selected,
                 action=Skip(), tooltip="Skip", alternate=Skip(fast=True, confirm=True)
             )
                 
             use qm_button(
-                idle=auto_qm_icon, hover=auto_qm_icon_hover, selected=auto_qm_icon_selected,
+                idle=auto_qm_icon, hover=auto_qm_icon_hover, 
+                selected=auto_qm_icon_selected,
                 action=Preference("auto-forward", "toggle"), tooltip="Auto"
             )
             
@@ -468,17 +481,6 @@ screen quick_menu():
                 action=ShowMenu('preferences'), tooltip="Preferences"
             )
 
-## This code ensures that the quick_menu (status_bar & freeze_hint_display) screen(s) is displayed in-game, whenever
-## the player has not explicitly hidden the interface.
-init python:
-    config.overlay_screens.append("quick_menu")
-    config.overlay_screens.append("status_bar")
-    config.overlay_screens.append("freeze_hint_display")
-    config.overlay_screens.append("tooltip_hover")
-
-default quick_menu = True
-default status_bar = False
-
 style quick_menu is hbox
 style quick_button is default
 style quick_button_text is button_text
@@ -498,6 +500,10 @@ style quick_button:
 
 style quick_button_text:
     properties gui.text_properties("quick_button")
+
+## Quick Menu Button Template ##################################################
+##
+## A template for quick menu buttons 
 
 screen qm_button(idle, hover, action, tooltip=None, insensitive=None, selected=None, alternate=None): 
 
@@ -526,6 +532,7 @@ screen qm_button(idle, hover, action, tooltip=None, insensitive=None, selected=N
 ################################################################################
 
 ## Status Bar screen ###########################################################
+##
 ## This screen is only included in-game and provides you with the
 ## In-game Date and Time
 
@@ -948,6 +955,9 @@ screen navigation_dock():
 
             action MainMenu()
 
+            if not renpy.get_screen("computer_ui_menu"):
+                sensitive False
+
             tooltip "Start Screen"
 
 # Navigation Dock Styles 
@@ -987,10 +997,14 @@ screen dock_button(page_name, tooltip, dock_icon=dock_icon_default):
 
         action ShowMenu(page_name)
 
+        if not renpy.get_screen("computer_ui_menu"):
+            sensitive False
+
         tooltip tooltip
 
 ## App Grid screen #############################################################
-## This screen display in-game apps inside the Computer UI 
+##
+## This screen displays in-game apps inside the Computer UI 
 
 screen app_grid():
 
@@ -1086,6 +1100,11 @@ screen app_screen(window_width, window_height, content_width, content_height, sc
     else: 
 
         key "game_menu" action Hide()
+
+    # Exit button unavailble warning. 
+    # If on computer_ui_menu and Profile App exit button is disabled
+    if renpy.get_screen("computer_ui_menu") and button_disabled(screen_title): 
+        use exit_disabled_warning(screen_title)
 
     window id "app": 
 
@@ -1327,7 +1346,6 @@ screen computer_ui_menu():
     key "game_menu" action [Return(), Return()]
     
     use computer_ui
-    use status_bar
     use tooltip_hover
 
 ## Computer UI Mini screen #####################################################
@@ -1361,6 +1379,9 @@ screen computer_ui():
 
         if not renpy.get_screen("quick_menu"): # Only when Quick Menu is not Available
             use navigation_dock 
+        
+        if not renpy.get_screen("status_bar"): # Explictly use status_bar when overlay of it is hidden
+            use status_bar
 
 ## Scrollable Content screen ###################################################
 ##
@@ -1604,7 +1625,7 @@ screen save_load():
         # In-game - save & load 
         use file_slots()
 
-
+## Save File Slots
 screen file_slots(context=None):
 
     default page_name_value = FilePageNameInputValue(pattern=_("Page {}"), auto=_("Automatic saves"), quick=_("Quick saves"))
@@ -1759,7 +1780,7 @@ style page_hbox:
     xalign 0.5
     spacing gui.page_spacing
 
-# Save or Load Choice Screen - Unified Save & Load Screen Handler
+## Save or Load Choice Screen - Unified Save & Load Screen Handler
 screen save_load_choice(slot): 
 
     modal True
@@ -2421,8 +2442,8 @@ screen freeze_hint_display():
 # Freeze Hint Display Frame
 style freeze_hint_display_frame:
     background None
-    xpos 40
-    ypos status_bar_height + 2
+    xpos 70
+    ypos 5
 
 # Freeze Hint Display Text
 style hint_text_frame:
@@ -2447,7 +2468,7 @@ screen notif_button(app_screen, app_prefix, notif_bg="gui/placeholders/light_gra
     else: 
         
         # Show App Screen 
-        $ action = Function(show_app, app_screen) 
+        $ action = Function(open_app_exclusive, app_screen) 
 
     button: 
 
@@ -2576,11 +2597,6 @@ screen profile_app():
     $ profile_pic_top_pad = 95
 
     $ app_title = "Profile"
-
-    # Exit button unavailble warning. 
-    # If on computer_ui_menu and Profile App exit button is disabled
-    if renpy.get_screen("computer_ui_menu") and button_disabled(app_title): 
-        use exit_disabled_warning(app_title)
     
     use app_screen(window_width, window_height, content_width, content_height, app_title):
                 
@@ -3026,11 +3042,6 @@ screen chat_app():
 
     $ app_title = "Chat"
 
-    # Exit button unavailble warning. 
-    # If on computer_ui_menu and Profile App exit button is disabled
-    if renpy.get_screen("computer_ui_menu") and button_disabled(app_title): 
-        use exit_disabled_warning(app_title)
-
     use app_screen(window_width, window_height, content_width, content_height, app_title):
 
         fixed: 
@@ -3461,11 +3472,6 @@ screen draft_app():
     modal True 
 
     $ app_title = "Draft"
-
-    # Exit button unavailble warning. 
-    # If on computer_ui_menu and Profile App exit button is disabled
-    if renpy.get_screen("computer_ui_menu") and button_disabled(app_title): 
-        use exit_disabled_warning(app_title)
 
     use app_screen(draft_window_width, draft_window_height, draft_scroll_width, draft_scroll_height, app_title, "draft_tools"): 
 
@@ -3900,6 +3906,15 @@ style gear_icon:
 ## 
 ## Interactable Background / Scene for Prep Phase Game Mode
 
+## Roll forward supported version of bedroom (use for phases)
+screen bedroom_live(click_map={}): 
+
+    roll_forward True 
+
+    tag game 
+
+    use bedroom(click_map=click_map)
+
 screen bedroom(click_map={}): 
     
     tag game 
@@ -3915,17 +3930,16 @@ screen bedroom(click_map={}):
         use bedroom_bookshelf(click_map)
 
         # Wardrobe - Closet Click
-        if "closet" in click_map: 
+
+        if "closet" in click_map:
             $ closet_script = click_map["closet"]
-            $ closet_interact = Function(open_wardrobe, click_map)
         else: 
-            $ closet_script = None
-            $ closet_interact = None
+            $ closet_script = None 
 
         use bedroom_interactable(
             sprite=bedroom_wardrobe, tooltip="Wardrobe", 
             xsize=294, ysize=470, xpos=114, ypos=62, 
-            script=closet_script, interact=closet_interact, 
+            script=closet_script, 
             closet_prep=True
         )
 
@@ -4168,13 +4182,17 @@ screen bedroom_desk(click_map={}):
             $ table_script = click_map["night_table"]
 
             if not ms.sprite_status["key_on_table"]: 
+                $ ms.table_click_stage = "key"
                 $ table_interact = Function(show_sprite, "key_on_table")
             elif not ms.sprite_status["wallet_on_table"]: 
+                $ ms.table_click_stage = "wallet"
                 $ table_interact = Function(show_sprite, "wallet_on_table")
             elif not ms.sprite_status["laptop_on_table"]: 
+                $ ms.table_click_stage = "laptop"
                 $ table_interact = Function(show_sprite, "laptop_on_table")
             else: 
-                $ table_interact = Function(enable_id, "Monitor")
+                $ ms.table_click_stage = "done"
+                $ table_interact = None
                 
         else: 
             $ table_script = None
@@ -4185,8 +4203,7 @@ screen bedroom_desk(click_map={}):
             xsize=546, ysize=266,                 
             xpos=0.0, ypos=bedroom_table_y,            
             script=table_script,
-            interact=table_interact,                
-            interact_later=True
+            interact=table_interact
         )
 
         # Monitor - Night Monitor Click
@@ -4230,7 +4247,7 @@ screen bedroom_desk(click_map={}):
                 script=wallet_script
             )
 
-        if ms._in_prep_phase and ms.ready_to_leave: 
+        if not ms._in_wrap_phase and ms.ready_to_leave: 
             $ ms.sprite_status["key_on_table"] = False 
 
         # Key - Key Click
@@ -4303,50 +4320,53 @@ style bedroom_monitor_screen:
 ##
 ## A screen template for interactable objects in the bedroom scene.
 
-screen bedroom_interactable(sprite, tooltip, xsize, ysize, xpos=0, ypos=0, hover_sprite=None, xanchor=0.0, yanchor=0.0, xalign=0.0, yalign=0.0, script=None, interact=None, closet_prep=False, ui_script=False, interact_later=False, interact_only=False):
-
+screen bedroom_interactable(sprite, tooltip, xsize, ysize, xpos=0, ypos=0, hover_sprite=None, xanchor=0.0, yanchor=0.0, xalign=0.0, yalign=0.0, script=None, interact=None, closet_prep=False, ui_script=False, interact_only=False):
     
-    $ action = ""
+    $ action = None
 
     if script: 
 
         if closet_prep: 
-            $ call_script = call_prep_closet_script
+            $ call_script = "call_closet_script"
         elif ui_script: 
-            $ call_script = call_ui_script
+            $ call_script = "call_ui_script"
         else:
             if ms._in_wrap_phase: 
-                $ call_script = call_wrap_script
+                $ call_script = "call_wrap_script"
 
             else: 
-                $ call_script = call_prep_script
+                $ call_script = "call_prep_script"
 
         if interact:
 
-            if interact_later: 
-                $ action = (Function(call_script, script), interact) 
+            $ action = Return((interact, call_script, script))
 
-            else: 
-                $ action = (interact, Function(call_script, script))
+            # $ action = (interact, Function(call_script, script))
 
         else: 
 
-            $ action = Function(call_script, script)
+            # $ action = (Function(call_script, script))
+            $ action = Return((None, call_script, script))
     
     if interact_only and interact: 
 
-        $ action = interact
+        # $ action = (interact)
+        $ action = Return((interact, None, None))
+
         $ insensitive = ""
     else: 
 
         $ insensitive = script is None
 
     if ms._in_wrap_phase: 
+        
         $ insensitive = insensitive or button_disabled("wrap_busy")
+
         if tooltip in valid_button_ids["wrap_busy"]: 
             $ insensitive = insensitive or button_disabled(tooltip)
     else: 
         $ insensitive = insensitive or button_disabled("prep_busy")
+
         if tooltip in valid_button_ids["prep_busy"]: 
             $ insensitive = insensitive or button_disabled(tooltip)
 
@@ -4419,6 +4439,15 @@ screen medical_paper(page="1", doc="appointment"):
 ##
 ## Panel Screen for Closet Click in Bedroom Prep Phase 
 
+## Roll forward supported version of wardrobe_panel (use for phases)
+screen wardrobe_panel_live(click_map={}): 
+
+    roll_forward True 
+
+    modal True 
+
+    use wardrobe_panel(click_map=click_map)
+
 screen wardrobe_panel(click_map={}): 
 
     modal True 
@@ -4467,6 +4496,13 @@ screen wardrobe_panel(click_map={}):
                 script=dress_jeans_script
             )
 
+        if "dressed" in click_map:
+            $ script = click_map["dressed"]
+            $ call_script = "call_prep_script"
+            $ interact = [SetVariable("ms.closet_clicked", True), Function(close_wardrobe)]
+            # $ action = (interact, Function(call_script, script))
+            $ action = Return((interact, call_script, script))
+
         ## Done Button
         textbutton "Dressed":
             style "wardrobe_panel_dressed_button"
@@ -4478,7 +4514,8 @@ screen wardrobe_panel(click_map={}):
                 
             else:
                 if "dressed" in click_map:
-                    action (SetVariable("ms.closet_clicked", True), Function(close_wardrobe), Function(call_prep_script, click_map["dressed"]))
+
+                    action action
 
 # Wardrobe Panel Styles 
 
@@ -4559,14 +4596,12 @@ screen clothing_sprite(sprite_name, idle, hover, selected, script, top=True, too
     if script:
         $ other_flags = get_same_category_flags(sprite_name)
         $ disable_flags = [SetVariable(f, False) for f in other_flags]
-
         $ flag_selected = SetVariable(flag, True)
-
         $ selected_category = SetVariable("ms." + category + "_selected", True)
-
-        $ call_script = Function(call_prep_closet_script, script)
-
-        $ action = (disable_flags, flag_selected, selected_category, call_script)
+        $ interact = [*disable_flags, flag_selected, selected_category]
+        $ call_script = "call_closet_script"
+        $ action = Return((interact, call_script, script))
+        
 
     imagebutton: 
         idle idle

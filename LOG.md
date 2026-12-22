@@ -2090,7 +2090,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
                         - `/script/demo/demo_prep/demo_bed_click.rpy`
                 - `ms.abyss_day`
 
-### Dec 16, 2026 
+### Dec 16-21, 2026 
 
 - Bugs & Fixes
     - Live Chat eating nvl lines during rendering 
@@ -2108,6 +2108,51 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - Fixes: 
                 - Check Chat System Update below ↓
                 - On Chat Blocks that start upon opening the contact, simply buffer (`buffer_chat`) before Chat App is open to get rid of delay 
+    - Draft App showing up in rollback at wrong time 
+        - When opening an app from its notification button while another is open: 
+            - Open app gets replaces because it has tag `app` too
+            - Doesn't get removed from `ms._open_panel_screens`, as no `hide_app` occurs
+        - Fix: 
+            - Scene System updates
+                - `open_app_exclusive(app_screen)` - New Function!
+                    - Hides all apps other than `app_screen` explicitly through `hide_app` 
+                - `all_panel_screens` - New Variable!
+                    - Includes all screens that go through `show_app` and `hide_app`
+            - `notif_button` screen update 
+                - Changed `show_app` in action to `open_app_exclusive`
+            - `StateSnapshot.restore()` update (`helpers.rpy`)
+                - Added a clean up to hide panels that shouldn't be open after restore those that should
+    - Status Bar & Navigation Dock Inconsistency 
+        - When you `h` (hide) while on a computer_ui scene: 
+            - Status Bar is gone (because it's an overlay screen)
+            - Navigation Dock lets you go through meta screens and quit
+        - Fixes: 
+            - Status Bar `use` inside of `computer_ui` if its not already there 
+            - Remove `use status_bar` from `computer_ui_menu` (it will inherit from `computer_ui`)
+            - Set `sensitive False` to Navigation Dock buttons (`dock_button` and power off) when not in `computer_ui_menu` 
+
+- Updated Player Name Formatting (`helpers.rpy`)
+    - Strips all non-letters - New! 
+        - Previously stripped only whitespace
+    - First letter upper case 
+    - All following letters lower case 
+
+- Underscore (`ms._`) variable rule dictation: 
+    - Internal Bookkeeping
+    - Values not determined by player input 
+        - E.g. 
+            - `ms.active_contact` is player input variable
+                - It changes based on what contact was clicked
+            - `ms._chat_contact` is not player input variable
+                - It changes based on what chat block it is on
+                - The player can't initiate a chat block
+                - The chat block needs to already be set up and waiting for them 
+                - They can trigger one, conditionally (when there's multiple waiting)
+                - Dev is the one that 'starts' a chat block and therefore determines who (`ms._chat_contact`) the chat block belongs to
+    - Log type recording 
+        - i.e. `ms._book_transcript`
+            - Logs consequences of player input not the player input itself 
+            - The player input itself is in `ms.transcript_log` (not `ms._`)
 
 - Chat System Update 
     - `buffer_chat nvl_who "text"` - New statement! 
@@ -2115,3 +2160,109 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Refactor of `send_chat` function (removed from `helpers.rpy`)
         - Automatically sends a dialogue in `interact=False`
         - When not `ms._in_chat_block` it records the dialogue line onto chat log. 
+
+- Restoring Rollback for Phases 
+    - Per click rollback (undo / redo) possible 
+    - No longer using `call_in_new_context` for scripts
+        - Blocks roll forward support
+        - Using `call expression` in labels instead
+        - Rollforward supporting screens
+        - Bedroom and Wardrobe Buttons now do `Return` only in actions 
+            - Tuple format: `Return((interact, call_script, script))`
+                - `interact` - Interactions like `SetVariable` or `Function` 
+                - `call_script` - The script type (determines the setup and cleanup after script call)
+                - `script` - The label for the click_script
+            - Pad with `None`
+            - Per screen update details below ↓
+    - `script/demo/demo_wrap/demo_night_table_click.rpy` update
+        - Now enables monitor click alongside disabling table click
+        - Uses `ms.table_click_stage` as guider for lines
+    - `custom_systems.rpy` updates (per system update details below ↓)
+        - Prep and Wrap Phase handling restructure 
+        - Click Handler Labels 
+        - Handler Labels perform the actions based on returns through `call_screen` returnables
+    - Bugs & Fixes:
+        - Empty scene due to being closed by end of `call_screen` interaction
+            - Fix: Divided screens into two versions
+                - Original (show this)
+                - Roll forward supporting (call this)
+        - UI Exit disabled at exactly one frame rollback 
+            - Becomes trapped in `rollback` because there's no feedback to know when to exit
+            - Fixes: 
+                - Early enable during Chat Exit freeze (`_freeze_setup`)
+                - If in `computer_ui_mini` 
+                - Assumption: Chat is the last interaction before exiting it
+        - Key is already on table when Wrap Phase begins 
+            - Likely cause:
+                -  Race between
+                    - `ms.ready_to_leave == True`
+                    - `ms._in_prep_phase == False` 
+                - Causing it to never fullfill `ms._in_prep_phase and ms.ready_to_leave`
+            - Fixes: 
+                - Condition change to `not ms._in_wrap_phase and ms.ready_to_leave`
+                - Gap successfully triggers for `ms.sprite_status` to go `False` before Wrap Phase begins
+    - Note: Had to fight tooth and nail. Delayed my first Beta. 
+
+- `screen.rpy` Updates 
+    - Button actions changed to `Return(())`
+        - Dressed button in `wardrobe_panel` 
+        - `clothing_sprite` buttons 
+        - `bedroom_interact` buttons 
+    - `interact_later` parameter removed for `bedroom_interactable` 
+        - To ensure call_script is always last interaction 
+        - Tuple remains in correct order this way 
+    - `bedroom_desk`'s Table Click `bedroom_interactable` instance update
+        - Got rid of `interact_later`
+        - Last interact is `None`
+        - Assigns `ms.table_click_stage`
+    - Roll forward supporting screens
+        - `roll_forward True`
+        - Screen variants with `_live` suffixes
+        - `bedroom_live` - New Screen!
+        - `wardrobe_panel_live` - New Screen!
+    - Exit warning unavailable
+        - Used in `app_screen` directly
+        - Removed from `profile_app` `chat_app`, `draft_app` where it was being used individually 
+
+- `custom_systems.rpy` Major Update 
+    - Comment Docs updated
+    - Scene System Update 
+        - New Functions 
+            - `call_scene(screen_name, **kwargs)`
+            - `call_panel(screen_name, **kwargs)`
+        - New Labels 
+            - `bedroom_click_handler` 
+                - Performs main loop for prep & wrap phases  
+                - Runs bedroom scene interactions 
+            - `closet_click_handler`
+                - Runs wardrobe_panel interactions 
+    - Freeze System Update 
+        - New Functions 
+            - `prep_hint_set()` - Sets Prep Phase hint 
+            - `wrap_hint_set()` - Set Wrap Phase hint 
+            - `refresh_phase_hint()` - Judges which hint to refresh 
+    - Game Mode System Update
+        - `ms.table_click_stage` - New Wrap Phase variable!
+        - New Labels!
+            - `prep_phase(clicks)`
+            - `wrap_phase(clicks)`
+        - Removed `prep_phase` and `wrap_phase` functions; Labels replace them 
+        - New Functions!
+            - Prep Phase Functions (replace `prep_phase` function)
+                - `prep_phase_clicks(clicks)` - Map Click Scripts for Prep Phase 
+                - `prep_phase_setup(clicks)`  - Set up before Prep Phase begins 
+                - `prep_phase_cleanup()`      - Clean up after Prep Phase ends 
+            - Wrap Phase Functions (replace `wrap_phase` function)
+                - `wrap_phase_clicks(clicks)` - Map Click Scripts for Wrap Phase
+                - `wrap_phase_setup(clicks)`  - Set up before Prep Phase begins 
+                - `wrap_phase_cleanup()`      - Clean up after Prep Phase ends 
+            - Call Script Functions (replaces old ones)
+                - Only set up and clean up, no script calls inside anymore
+                - Replaces `call_prep_script(label)`
+                    - `call_prep_script_before()` & `call_prep_script_after()`
+                - Replaces `call_prep_closet_script(label)`
+                    - `call_closet_script_before()` & `call_closet_script_after()` 
+                - Replaces `call_wrap_script(label)`
+                    - `call_wrap_script_before()` & `call_wrap_script_after()`
+                - Replaces `call_ui_script(label)`
+                    - `call_ui_script_before()` & `call_ui_script_after()` 

@@ -65,7 +65,7 @@ init python:
 init python: 
     # Format Player Name (First Letter Upper + Following Letters Lower)
     def format_player_name(raw): 
-        raw = raw.strip()
+        raw = "".join(ch for ch in raw if ch.isalpha())
         if not raw: 
             return ""
         return raw[0].upper() + raw[1:].lower()
@@ -279,19 +279,22 @@ init python:
 
         def restore(self):
             current_store = vars(store.ms)
-
             current_store.update(self.store)
 
+            should_be_open = set(current_store.get('_open_panel_screens', set()))
+
             # Restore Open Panels 
-            for name in current_store.get('_open_panel_screens', set()):
+            for name in should_be_open:
                 if renpy.get_screen(name, layer="master") is None:
                     show_app(name)
-            
+
             # Hide Panels that shouldn't be open 
-            
+            for name in all_panel_screens:
+                if name not in should_be_open and renpy.get_screen(name, layer="master") is not None:
+                    hide_app(name)
 
             # Catch any missing resets to the notif counter
             for notif_screen in valid_notif_screens: 
-                if notif_screen not in current_store.get('_open_panel_screens', set()): 
+                if notif_screen not in should_be_open: 
                     store.ms.notif_counts[notif_screen] = 0
             

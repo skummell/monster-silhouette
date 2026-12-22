@@ -20,6 +20,20 @@
 
 init offset = -1 
 
+## Variable Categorization Teminology 
+##
+##     Records (Accumulator) - Append-only log (values added, never removed)
+##     State (Register)      - Temporary state (values get replaced)
+##     Flags                 - Boolean (toggles between true / false)
+##     Mapping               - Key -> Value Pairs
+##     Set                   - A list of elements 
+##
+##     Sub Categories
+##       Enum          - values constrained to a valid set
+##       Nullable      - None / empty is a valid value
+##       Costant       - values never change after init 
+##
+
 ## List of Game Systems currently handled: 
 ##      Chat System 
 ##          record, show, and use nvl lines on script as chat instances
@@ -29,29 +43,34 @@ init offset = -1
 ##              nvl lines now display on chat_box screen through this system &
 ##              nvl screen is transparent to the player
 ##
+##          Chat Variables 
+##              Records
+##                  ms.chat_ranges                  - Recorded history ranges for chat blocks and buffers 
+##                  ms.chat_timestamps              - Recorded timestamps to match chat_ranges 
+##              State
+##                Nullable 
+##                  ms._chat_start_index            - History index at start of chat block or buffer
+##                Nullable Enum
+##                  ms._chat_contact                - Current contact for chat block 
+##                Enum Set
+##                 Nullable Set
+##                  ms._freeze_waiting_contacts     - Contacts waiting to be answered (for contact freeze stash)
+##              Flags 
+##                  ms._in_chat_block               - Chat Block flag 
+##                  ms._chat_time_change            - Time changed since last chat block or buffer flag 
+##                  ms._chat_date_change            - Date changed since last chat block or buffer flag
+##              Mapping
+##                Constant
+##                  ms.contact_online_schedule      - Online time windows for contacts
+##
 ##      Draft System 
 ##          record draft variations, log book transcript, and export book transcript
 ##          Draft App feature & functionality
 ##
-##      Scene System
-##          make use of screens as scenes
-##
-##      Sprite System 
-##          manange screen embedded sprites through conditionals and variations 
-##          and automize character sprite show functionality
-##          
-##          Show/Hide Sprites 
-##              Toggle visibility of sprites 
-##              Refer to 'ms.sprite_status' dict for valid sprites and visibility values
-##
-##          Variant Sprites 
-##              Change sprite from one variation to another 
-##              Refer to 'sprite_variants' dict for valid sprites
-##              Each sprite has a variable for current variant (matches keys of dict)
-##
-##          Character Sprites
-##              Auto Position Character Sprites in master layer
-##              Store Sprite information for persistent show through scene transitions
+##          Draft Variables 
+##              Records
+##                  ms.transcript_log               - Recorded Draft Number and Version for transcript 
+##                  ms._book_transcript             - Records correct content of book transcript (similar to _history_list)
 ##
 ##      Button Disabler System 
 ##          disable button functionality
@@ -67,18 +86,92 @@ init offset = -1
 ##                  Enabling  only clears level, other level conditions still apply                  
 ##
 ##          Button Disabler Variables 
-##              ms.disable_buttons         - Global Disabler
-##              ms.disabled_button_types   - Button Type Disablers
-##              ms.disabled_button_ids     - Button ID Disablers
-##              valid_button_ids        - All Valid Button IDs for Disabling
-##              app_to_exit             - Maps App Buttons to App Exit Buttons
+##              Flags 
+##                  ms.disable_buttons              - Global Disabler
+##              Mapping
+##                Flags
+##                  ms.disabled_button_types        - Button Type Disablers
+##                Enum Set
+##                 Nullable Set
+##                  ms.disabled_button_ids          - Button ID Disablers
+##                Constant 
+##                  valid_button_ids                - All Valid Button IDs Mapped to their Button Types for Disabling
+##                  app_to_exit                     - Maps App Buttons to App Exit Buttons
+##                  exit_to_app                     - Reverse Mapping : App Exit to App Buttons
 ##
 ##          For Valid Button Types & IDs refer to 'valid_button_ids' Dictionary Variable
 ##              usage of invalid button types and ids cause statements and functions to fail,
 ##               causing a error message to be printed to console and the function to return without doing anything
 ##
+##      Scene System
+##          make use of screens as scenes
+##          route button actions through click handlers for free-order interactive scenes 
+##
+##          Scene Variables 
+##              Set
+##                Constant 
+##                  valid_notif_screens             - All Valid App Notification Screens
+##                  all_panel_screens               - All Panel Type Screens (screens that will be open with show_app)
+##              Mapping  
+##                Nullable
+##                  ms.notif_counts                 - Notification Counter mapped to screen
+##              State  
+##                Enum Set
+##                 Nullable Set
+##                  ms._open_panel_screens          - Panel Screens that are open
+##
+##      Sprite System 
+##          manange screen embedded sprites through conditionals and variations 
+##          and automize character sprite show functionality
+##
+##          Sprite Variables 
+##              Mapping
+##               Flags
+##                  ms.sprite_status                - Visiblity flag for sprites 
+##               Constant 
+##                  sprite_variants                 - All valid sprite variants 
+##                  sprite_pos_xpos                 - Position to xpos value 
+##               Nullable 
+##                  ms.sprite_character             - Persistent Character Sprites to carry over to next scene
+##              Sets 
+##               Constant 
+##                  sprite_pos_order                - Ordered list of positions 
+##              State 
+##               Enum 
+##                  ms.bedroom_bookshelf_drawers    - Current Bedroom Bookshelf Drawer Sprite Variant
+##                  ms.lounge_sit_chime_door        - Current Lounge Sit Chime Door Sprite Variant 
+##              Tranforms 
+##                  _sprite_transform(pos)          - Transform for Character Sprite Positioning
+##                  _sprite_centered                - Transform for Prop Sprite Positioning 
+##          
+##          Show/Hide Sprites 
+##              Toggle visibility of sprites 
+##              Refer to 'ms.sprite_status' dict for valid sprites and visibility values
+##
+##          Variant Sprites 
+##              Change sprite from one variation to another 
+##              Refer to 'sprite_variants' dict for valid sprites
+##              Each sprite has a variable for current variant (matches keys of dict)
+##
+##          Character Sprites
+##              Auto Position Character Sprites in master layer
+##              Store Sprite information for persistent show through scene transitions (gets stored to 'ms.sprite_character')
+##
 ##      Freeze System
 ##          freeze script progression until conditions are met
+##          
+##          Freeze Variables 
+##            Constant
+##             Mapping 
+##              freeze_conditions                   - Freeze Conditions per flag_name 
+##              freeze_hint                         - Freeze Hints per flag_name 
+##            State 
+##             Nullable Enum 
+##              ms._current_hint                    - Current Freeze Hint
+##              ms._freeze_stash_met                - Last flag_name for condition met in last freeze_stash call
+##            Enum Set
+##             Nullable Set
+##              ms._freeze_stash                    - Remaning conditions for next freeze_stash call 
 ##
 ##      Game Mode System
 ##          change from regular script progression to a specific game mode with its own rules and conditions
@@ -88,14 +181,44 @@ init offset = -1
 ##              Lounge Arrival  - A game mode that transitions the player's arrival at the tea lounge to the main lounge narrative
 ##              Lounge Event    - A game mode for narrative events that occur once seated in the tea lounge
 ##
+##          Game Mode Variables 
+##            States
+##              Enum 
+##                ms.script_label_prefix                 - Prefix for script labels 
+##            Prep Phase Mode Variables
+##              Mapping
+##                Constant 
+##                  clothing_sprites                    - Category to Flag to Variable for clothing sprites 
+##              Flags 
+##                  ms._in_prep_phase                   - Prep Phase Flag 
+##                  ms.ready_to_leave                   - Prep Phase Exit Flag 
+##                  ms.key_attempted                    - Prep Phase Dynamic Hint Gater Flag
+##                  ms.closet_clicked                   - Prep Phase Gating Flag for Exit (Completed closet click)
+##                  ms.laptop_clicked                   - Prep Phase Gating Flag for Exit (Completed laptop click)
+##                  ms.top_selected                     - Top Selected Flag 
+##                  ms.bottom_selected                  - Bottom Selected Flag 
+##            Lounge Arrival Variables
+##              Flags 
+##                  ms.seated_in_lounge                 - Lounge Arrival Exit Flag 
+##            Wrap Phase Variables 
+##              Flags
+##                  ms._in_wrap_phase                   - Wrap Phase Flag 
+##                  ms.ready_for_bed                    - Wrap Phase Exit Flag 
+##                  ms.sleep_attempted                  - Wrap Phase Dynamic Hint Gater Flag
+##                  ms.table_clicked                    - Wrap Phase Gating Flag for Exit (Completed table click)
+##                  ms.monitor_clicked                  - Wrap Phase Gating Flag for Exit (Completed monitor click)
+##              State
+##                Enum
+##                  ms.table_click_stage                - Track Table Click stage (key/wallet/laptop/done)
 ##
 ##
 ## (Note: Statements are intended for usage in script files.)
 ##
-## List of Statements currently registered: 
+## List of Game System Statements currently registered: 
 ##  Chat System Statements
 ##      chat_start       "contact"      - begin recording chat range 
 ##      chat_end         "contact"      - end recording chat range
+##      buffer_chat      nvl_who "text" - buffer message for chat 
 ##  Draft System Statements 
 ##      write_draft     "ver"           - record draft version suffix
 ##                                        supports the ch kwarg (ch="epilogue" by default)
@@ -103,6 +226,17 @@ init offset = -1
 ##      transcript_line "text"          - record paragraph for transcript draft
 ##                                        supports the ch kwarg (ch="epilogue" by default)
 ##                                          transcript_line "text" ch "chapter"
+##  Button Disabler System Statements
+##      disable_global                  - disable ALL buttons (that can be disabled) with global disabler override 
+##      enable_global                   - disable global disabler (button status now dependent on button type and id disablers)
+##      disable_all                     - disable ALL buttons (that can be disabled) at all disabler levels
+##      enable_all                      - enable ALL buttons (that can be disabled) at all disabler levels 
+##      disable_type     "button_type"  - disable ALL buttons of button_type with button type disabler override
+##      enable_type      "button_type"  - disable button type disabler for button_type (button status now dependent on id disablers)
+##      disable_all_type "button_type"  - disable ALL buttons of button_type at all disabler levels
+##      enable_all_type  "button_type"  - enable ALL buttons of button_type at all disabler levels 
+##      disable_id       "button_id"    - disable buton with button_id at all disabler levels 
+##      enable_id        "button_id"    - enable buton with button_id at all disabler levels 
 ##  Scene System Statements
 ##      show_scene       "screen"       - shows a screen on the scene layer (acts exactly like scene "picture.png")
 ##                                        character sprite persistence support with Sprite System
@@ -129,17 +263,8 @@ init offset = -1
 ##                                           show_char "tag" "attrs" pos "pos" (left/right/middle)
 ##                                        uses default image when no attrs are provided
 ##                                           show_char "tag"
-##  Button Disabler System Statements
-##      disable_global                  - disable ALL buttons (that can be disabled) with global disabler override 
-##      enable_global                   - disable global disabler (button status now dependent on button type and id disablers)
-##      disable_all                     - disable ALL buttons (that can be disabled) at all disabler levels
-##      enable_all                      - enable ALL buttons (that can be disabled) at all disabler levels 
-##      disable_type     "button_type"  - disable ALL buttons of button_type with button type disabler override
-##      enable_type      "button_type"  - disable button type disabler for button_type (button status now dependent on id disablers)
-##      disable_all_type "button_type"  - disable ALL buttons of button_type at all disabler levels
-##      enable_all_type  "button_type"  - enable ALL buttons of button_type at all disabler levels 
-##      disable_id       "button_id"    - disable buton with button_id at all disabler levels 
-##      enable_id        "button_id"    - enable buton with button_id at all disabler levels 
+##      hide_char       "tag"           - hides a character sprite 
+##                                        removes from persistent character sprite list 
 ##  Freeze System Statements 
 ##      freeze_until     "flag_name"    - freeze script progression until flag_name condition is achieved
 ##  Game Mode System Statements
@@ -150,6 +275,10 @@ init offset = -1
 ##                                        supports click_scripts but does not require them 
 ##      lounge_event      ""            - activates Lounge Event Game Mode and feeds click scripts to lounge_sit scene 
 ##                                        supports click_scripts but does not require them 
+##      wrap_phase        ""            - activates Wrap Phase Game Mode and feed click scripts to bedroom scene 
+##                                        automatically finds all fixed click_scripts or wrap_phase, 
+##                                        feed any additional scripts or one to overwrite the automatically found one
+##                                           wrap_phase "optional_click_script_1" ... "click_script_for_override_n"
 ##
 ##
 ## Game System Functions: 
@@ -168,16 +297,30 @@ init offset = -1
 ## List of Game System Utility Functions:
 ##  Chat System Utility Functions
 ##      get_chat_entries           (contact)                   - read chat entries / history linked to contact 
+##      _contact_scheduled_online  (contact)                   - check if a contact is scheduled to be online 
+##      is_contact_online          (contact)                   - check if a contact is online 
 ##  Draft System Utility Functions 
 ##      print_transcript           (ch="epilogue")             - read book transcript for chapter ch
+##  Button Disabler System Utility Functions 
+##      button_disabled            (button=None, report=False) - returns a boolean on whether buttons are globally disabled, 
+##                                                               a specific button type is disabled or 
+##                                                               a specific button id is disabled depending on input
+##                                                               (optionally use report=True to receive console printed report 
+##                                                                on global disabler, or button id / button type requested.)
 ##  Scene System Utility Functions
-##      show_scene                 (screen_name, **kwargs)     - show a screen on scene (master) layer
-##      show_app                   (screen_name, **kwargs)     - show a app screen on scene (master layer) on top of current scene,
+##      show_scene                 (screen_name, **kwargs)     - show a screen on scene (master) layer 
+##                                                               handles reshowing persistent character sprites 
+##      show_app                   (screen_name, **kwargs)     - show a app screen on scene (master) layer on top of current scene,
 ##                                                               used for show_panel statement as well
 ##      hide_app                   (screen_name)               - hide a app screen on scene (master layer) + used in hide_panel too
 ##      show_notif                 (screen_name, **kwargs)     - show a notif screen on scene (master layer) on top of current scene 
 ##                                                               input validation with valid_notif_screens 
 ##                                                               if notif_screen is already showing hides it first 
+##      open_app_exclusive         (app_screen)                - shows an app and explicitly hides all other apps 
+##                                                               forces up keep for _open_panel_screens 
+##      call_scene                 (screen_name, **kwargs)     - calls a screen on scene (master) layer
+##                                                               handles reshowing persistent character sprites 
+##      call_panel                 (screen_name, **kwargs)     - calls a panel screen on scene (master) layer on top of current scene
 ##  Sprite System Utility Functions 
 ##      _snapshot_persistent       ()                          - takes a snapshot of character sprite
 ##                                                               information, saving tag to attr and pos
@@ -185,30 +328,32 @@ init offset = -1
 ##                                                               based on sprite_pos_order
 ##      _sprite_tag                (tag)                       - makes sure tag has the "_sprite" suffix, 
 ##                                                               if not, attach it to the end of the tag
-##  Button Disabler System Utility Functions 
-##      button_disabled            (button=None, report=False) - returns a boolean on whether buttons are globally disabled, 
-##                                                               a specific button type is disabled or 
-##                                                               a specific button id is disabled depending on input
-##                                                               (optionally use report=True to receive console printed report 
-##                                                                on global disabler, or button id / button type requested.)
 ##  Freeze System Utility Functions 
 ##      flag_check                 (flag_name)                 - returns a boolean on whether the flag_name condition is True or False
 ##      app_open                   (app_screen)                - returns a boolean on whether the app_screen is currently open on the master layer
 ##      contact_open               (contact_name)              - returns a boolean on whether the contact_name is the current ms.active_contact or not
+##      computer_ui_mini_open      ()                          - returns a boolean on whether the computer_ui_mini screen is currently open on the master layer
 ##      prep_done_condition        ()                          - returns a boolean on whether the prep phase complete conditions are met or not
 ##      lounge_seated_condition    ()                          - returns a boolean on whether the lounge arrival complete conditions are met or not
-##      computer_ui_mini_open      ()                          - returns a boolean on whether the computer_ui_mini screen is currently open on the master layer
-##      app_closed                 ()                          - returns a boolean on whether all app screens are currently closed
+##      apps_closed                ()                          - returns a boolean on whether all app screens are currently closed
 ##      is_computer_ui             ()                          - returns a boolean on whether any variation of the Computer UI is currently open
+##      wrap_done_condition        ()                          - returns a boolean on whether the wrap phase complete conditions are met or not 
+##      prep_hint_set              ()                          - sets up Prep Phase Hint 
+##      wrap_hint_set              ()                          - sets up Wrap Phase Hint 
+##      refresh_phase_hint         ()                          - automatically refresh the appropriate Phase's hint, or reset hint if not in any phase
 ##  Game Mode System Utility Functions
-##    Prep Phase Game Mode Utility Functions
 ##      open_wardrobe              (click_map)                 - shows wardrobe panel on scene (master layer) and sets Bedroom Button Disabler =True
 ##      close_wardrobe             ()                          - hides wardrobe panel on scene (master layer) and sets Bedroom Button Disabler =False 
-##      call_prep_script           (label)                     - calls label script in new context and sets Bedroom Button Disabler on and off
-##      call_prep_closet_script    (label)                     - calls label script in new context and sets Closet Button Disabler on and off
+##      call_prep_script_before    ()                          - Does set up to call a prep phase script 
+##      call_prep_script_after     ()                          - Does clean up after calling a prep phase script
+##      call_closet_script_before  ()                          - Does set up to call a closet script 
+##      call_closet_script_after   ()                          - Does clean up after calling a closet script
+##      call_wrap_script_before    ()                          - Does set up to call a wrap phase script 
+##      call_wrap_script_after     ()                          - Does clean up after calling a wrap phase script
+##      call_ui_script_before      ()                          - Does set up to call a ui script 
+##      call_ui_script_after       ()                          - Does clean up after calling a ui script
 ##      get_clothing_info          (sprite_name)               - returns category and flag as clothing info for sprite_name
 ##      get_same_category_flags    (sprite_name)               - returns flags for all sprite_names in the same category as sprite_name except sprite_name itself
-##    
 ##      
 ##
 ## (Note: Debugger Functions are intended for usage in console.)
@@ -226,6 +371,27 @@ init offset = -1
 ##      button_disabler_status (global_btn=True, btn_type=True, btn_id=True, disabled=True, enabled=True, inline=False)
 ##          - Check button disabler status 
 ##          - (prints organized list of status of disablers to console)
+##
+##
+## Game System Labels: 
+##
+## (Note: More detailed Documentation on usage of specific Labels are located above their own respective label blocks.)
+##
+## (Note: Not all systems will have labels.)
+## (System labels take care of setting up phases or handling actions/clicks through calls.)
+## (Label workflows are generally creted for the purpose of rollback and roll forward compatibility.)
+##
+## List of Game System Labels:
+##  Scene System Labels
+##      bedroom_click_handler        - Uses call screen on bedroom_live and bedroom and routes click functionality
+##                                     through Return actions in buttons attached to bedroom scene 
+##      closet_click_handler         - Uses call screen on wardrobe_panel_live and wardrobe_panel and routes click 
+##                                     functionality through Return actions in buttons attached to wardrobe panel 
+##  Game Mode System Labels
+##      prep_phase                   - Sets up Prep Phase, calls bedroom_click_handler for interactive part of scene
+##                                     then cleans up afterward before turning to the label it was called from
+##      wrap_phase                   - Sets up Wrap Phase, calls bedroom_click_handler for interactive part of scene
+##                                     then cleans up afterward before turning to the label it was called from
 ##
 
 ## Parsing 
@@ -259,12 +425,23 @@ python early:
 ## per-conversation history and stay accurate across save / load. 
 ##
 ## Usage format: 
-##      chat_start "contact"
+##
+##      buffer_chat nvl_who "message buffer 1" (records) # Use when Chat is not open. 
+##                                                        # Helps trigger render for buffered messages 
+##                                                        # outside of a chat block
+##                                                        # Recorded as an individual chat range entry 
+##      "narration 1"
+##      "narration 2"
+##
+##      show_scene "computer_ui"
+##      show_app "chap_app"
+##
+##      chat_start "contact" 
 ##      nvl_character "message 1" (records)
 ##      nvl_character "message 2" (records)
-##      "narration 1"
+##      "narration 3"
 ##      nvl_character "message 3" (records)
-##      "narration 2"
+##      "narration 4"
 ##      chat_end "contact"
 
 ## Chat System Variables 
@@ -287,7 +464,7 @@ default ms._chat_contact = None
 default ms._in_chat_block = False
 
 ## Chat Timestamp flags
-default ms._chat_time_change = False
+default ms._chat_time_change = True
 default ms._chat_date_change = True
 
 ## Online Status Schedule 
@@ -342,8 +519,6 @@ python early:
         execute = execute_buffer_chat
     )
 
-    
-
 ## Chat System Functions
 init python: 
 
@@ -365,9 +540,15 @@ init python:
         ## Timestamps
         existing = store.ms.chat_timestamps.get(contact, [])
         last_date = next((e[1] for e in reversed(existing) if e[1]), None) # Last non empty date
+        last_time = next((e[2] for e in reversed(existing) if e[2]), None) # Last non empty time
 
-        store.ms._chat_date_change = (last_date != store.ms.abyss_date.strftime("%a, %b %d"))
+        today = store.ms.abyss_date.strftime("%a, %b %d")
+        now = store.ms.abyss_time
+
+        store.ms._chat_date_change = (last_date != today)
         store.ms._chat_time_change = True
+        # store.ms_chat_time_change = (last_time != now) 
+        # Change to this after mapping and changing last clock times on script 
 
     # End a Chat Block 
     def chat_end(contact): 
@@ -385,7 +566,7 @@ init python:
         )
 
         if store.ms._chat_date_change:
-            date = date = store.ms.abyss_date.strftime("%a, %b %d")  # "Fri, Sep 26" etc
+            date = store.ms.abyss_date.strftime("%a, %b %d")  # "Fri, Sep 26" etc
         else:
             date = ""
 
@@ -432,15 +613,15 @@ init python:
 
             ## Evaluate Time Stamps
             existing = store.ms.chat_timestamps.get(contact, [])
-            last_date = next((e[1] for e in reversed(existing) if e[1]), None)
-
-            last_time = next((e[2] for e in reversed(existing) if e[2]), None)
+            last_date = next((e[1] for e in reversed(existing) if e[1]), None) # Last non empty date
+            last_time = next((e[2] for e in reversed(existing) if e[2]), None) # Last non empty time
 
             today = store.ms.abyss_date.strftime("%a, %b %d")
             date = today if last_date != today else ""
 
             now = store.ms.abyss_time
             time = now # if last_date != now else ""
+            # Change to this after mapping and changing last clock times on script 
 
             ## Update Ranges & Time Stamps 
             store.ms.chat_ranges.setdefault(contact, []).append((start, end))
@@ -621,520 +802,6 @@ init python:
         """
 
         return store.ms._book_transcript.get(ch, [])
-
-################################################################################
-## Scene System ################################################################
-##
-## Allows Screens to be treated the same way as Scenes by putting them in the 
-## Master (Scene) Layer 
-##
-## Usage format: 
-##      show_scene "screen"     # Show screen as scene 
-##      character "line 1"
-##      "narration 1"
-##      character "line 2"
-##      "narration 2"
-##      "narration 3"
-##      show_app "app_screen"   # Shows app_screen on top of scene (below dialogue)
-##      "narration 4"
-##      "narration 5"
-##      hide_app "app_screen"   # Hides app_screen on top of scene
-##
-
-## Scene System Variables 
-define valid_notif_screens = { 
-    "chat_app_notification"
-}
-## Tracks current displayed notif count per screen
-default ms.notif_counts = {}
-
-## Track non-scene screens 
-default ms._open_panel_screens = set()
-
-## Scene System Statements 
-python early: 
-
-    # Kwargs Parsing
-    # A String 
-    # Any Kwargs (all keys accepted)
-    def parse_kwarg(lex):
-
-        screen = lex.string()
-        kwargs = {}
-        
-        while not lex.eol(): 
-            key = lex.name()
-            val = lex.string() 
-
-            # Convert Intergers 
-            try: 
-                val = int(val)
-            except (ValueError, TypeError):
-                pass
-
-            kwargs[key] = val
-
-        return (screen, kwargs)
-    
-    ## show_scene "screen"
-    def execute_show_scene(screen): 
-        show_scene(screen)
-
-    renpy.register_statement(
-        name = "show_scene",
-        parse = parse_std, 
-        execute = execute_show_scene,
-    )
-
-    ## show_app "app_screen"
-    def execute_show_app(app_screen):
-        
-        # Show app_screen on scene (master) layer
-        show_app(app_screen) 
-
-        # Disable corresponding exit button
-        app_exit_button = app_to_exit[app_screen]
-        disable_id(app_exit_button)
-        
-
-    renpy.register_statement(
-        name = "show_app", 
-        parse = parse_std,
-        execute = execute_show_app,
-    )
-
-    ## hide_app "app_screen"
-    def execute_hide_app(app_screen): 
-        
-        # Hide app_screen on scene (master) layer
-        hide_app(app_screen)
-
-        # Enable corresponding exit button
-        app_exit_button = app_to_exit[app_screen]
-        enable_id(app_exit_button)
-
-    renpy.register_statement(
-        name = "hide_app",
-        parse = parse_std, 
-        execute = execute_hide_app,
-    )
-
-    ## show_panel "panel_screen"
-    def execute_show_panel(panel_screen): 
-        
-        # Show panel_screen on scene (master) layer
-        show_app(panel_screen)
-
-    renpy.register_statement(
-        name = "show_panel", 
-        parse = parse_std,
-        execute = execute_show_panel,
-    )
-
-    ## hide_panel "panel_screen"
-    def execute_hide_panel(panel_screen): 
-        
-        # Hide app_screen on scene (master) layer
-        hide_app(panel_screen)
-
-    renpy.register_statement(
-        name = "hide_panel",
-        parse = parse_std, 
-        execute = execute_hide_panel,
-    )
-
-    ## show_notfi "notif_screen"
-    ## show_notif "notif_screen" kwarg "value"
-    def execute_show_notif(info):
-
-        screen, kwargs = info
-
-        # Show notif_screen on scene (master) layer 
-        show_notif(screen, **kwargs)
-
-    renpy.register_statement(
-        name = "show_notif", 
-        parse = parse_kwarg, 
-        execute = execute_show_notif, 
-    )
-
-## Scene System Functions
-## Call Screens on Master (Scene) Layer
-init python: 
-
-    ## Show a screen on scene (master) layer 
-    ## Acts like a classic scene and clears master layer to replace 
-    ## previous scenes and prevent endless stacking
-    def show_scene(screen_name, **kwargs):
-        snapshot = _snapshot_persistent()
-
-        renpy.scene(layer="master") # Clear Layer
-        renpy.show_screen(screen_name, _layer="master", **kwargs) 
-
-        if not is_computer_ui(): 
-            for tag, s in snapshot.items(): 
-                renpy.show(
-                    " ".join((tag,) + s["attributes"]), 
-                    at_list=[_sprite_transform(s["pos"])]
-                )
-
-    ## Show a screen above the current scene on the scene (master) layer
-    ## and below the dialogue (say screen, which is on a layer above scene)
-    ## Intended for modal screens
-    def show_app(screen_name, **kwargs): 
-        renpy.show_screen(screen_name, _layer="master", **kwargs) 
-
-        # Add to Active Panel Screen list 
-        store.ms._open_panel_screens.add(screen_name)
-
-        # Auto hide app's notification screen when showing an app
-        if screen_name.endswith("_app"): 
-            notif_screen = screen_name + "_notification"
-
-            # Notification screen validation 
-            if notif_screen in valid_notif_screens: 
-
-                # Hide notification if shown 
-                if renpy.get_screen(notif_screen, layer="master"): 
-                    hide_app(notif_screen)
-
-    ## Hide a screen on the scene (master) layer 
-    ## Intended for screens shown through show_app
-    ## As those shown with show_scene will get replaced by any new scene 
-    ## shown automatically
-    def hide_app(screen_name): 
-        renpy.hide_screen(screen_name, layer="master")
-
-        # Add from Active Panel Screen list 
-        store.ms._open_panel_screens.discard(screen_name)
-
-        # Reset notification screen's counts
-        if screen_name.endswith("_notification"):
-
-            # Notification screen validation
-            if screen_name in valid_notif_screens: 
-                store.ms.notif_counts[screen_name] = 0 
-
-    # Show a screen above the current scene on the scene (master) layer 
-    ## and below the dialogue (say screen, which is on a layer above scene)
-    ## Intended for notification screens 
-    ## Refer to valid_notif_screns for valid screen_names
-    def show_notif(screen_name, **kwargs): 
-        # Invalid input
-        if screen_name not in valid_notif_screens: 
-            print("Error: Invalid Notification Screen name")
-            return 
-
-        if "msg" in kwargs: 
-            # Use directly to display number 
-            count = kwargs["msg"]
-        
-        else: 
-            # No count - Increment 
-            count = store.ms.notif_counts.get(screen_name, 0) + 1
-
-        store.ms.notif_counts[screen_name] = count
-        kwargs["msg"] = count 
-        
-        # Hide notif_screen if already showing 
-        if renpy.get_screen(screen_name, "master"): 
-            hide_app(screen_name)
-
-        show_app(screen_name, **kwargs)
-
-################################################################################
-## Sprite System ###############################################################
-## 
-## Manage screen imbedded sprites that are only conditionally present or 
-## that have visual variations 
-## 
-## Usage Format: 
-##      
-##      set_sprite "lounge_sit_chime_door" "animated" # Changes chime_door to animated version
-##                                                      in Lounge - Seating Down
-##      
-##      "narration 1"
-##      "narration 2"
-##
-##      show_sprite "lounge_sit_drink_m" # Shows Mephisto's Drink in Lounge - Seating Down
-##
-##      "narration 3"
-##
-##      m "dialogue 1"
-##      m "dialogue 2"
-##
-##      hide_sprite "lounge_sit_drink_m" # Hides Mephisto's Drink
-##
-
-## Sprite System Variables 
-
-## Show / Hide Sprite State 
-default ms.sprite_status = { 
-    "key_on_table": True,
-    "wallet_on_table": True,
-    "laptop_on_table": True,
-    "bedroom_medical_paper": False, 
-    "lounge_sit_drink_m": False, 
-    "lounge_sit_drink_p": False,
-    "lounge_sit_silhouette_by_door": False,
-}
-
-## Variant Sprite Variation Mapping 
-define sprite_variants = {
-    "bedroom_bookshelf_drawers": { 
-        "default": bedroom_bookshelf_drawers_def, 
-        "open": bedroom_bookshelf_drawers_a, 
-    }, 
-
-    "lounge_sit_chime_door": { 
-        "default": lounge_sit_chime_door_static, 
-        "animated": lounge_sit_chime_door_animated,
-    },
-}
-
-## Current Variant Sprite 
-default ms.bedroom_bookshelf_drawers = sprite_variants["bedroom_bookshelf_drawers"]["default"]
-default ms.lounge_sit_chime_door = sprite_variants["lounge_sit_chime_door"]["default"]
-
-## Persistent Character Sprites 
-## key: image tag, value: {"attributes": tuple, "pos": str}
-default ms.sprite_character = {}
-
-## Position slot order for auto-assignment
-define sprite_pos_order = ["left", "right", "middle"]
-
-## Position to xalign mapping 
-define sprite_pos_xpos = { 
-    "left": 0, 
-    "middle": 0.5, 
-    "right": 1.0,
-}
-
-# Character Sprite Position Transform 
-transform _sprite_transform(pos): 
-    xalign sprite_pos_xpos[pos]
-    yalign 1.0 
-
-# Prop Sprite Position Transform 
-transform _sprite_centered(): 
-    xalign 0.5 
-    yalign 0.5 
-
-## Sprite System Statements 
-python early: 
-
-    # Set Sprite Parsing 
-    # A String (sprite_name) 
-    # A Second String (variant) - Optional
-    def parse_set_sprite(lex): 
-        sprite_name = lex.string()
-
-        if lex.eol(): 
-            return (sprite_name, None)
-
-        variant = lex.string()
-        lex.eol()
-        return (sprite_name, variant)
-
-    # Character Sprite Parsing
-    # A String (tag)
-    # Multiple Strings following (attrs) - Optional
-    # Kwargs support for "persistent" and "pos"
-    def parse_show_char(lex):
-        tag = lex.string()
-        attrs = []
-        persistent = True
-        pos = None
-
-        while not lex.eol():
-
-            if lex.keyword("persistent"):
-                persistent = lex.name() == "True"
-
-            elif lex.keyword("pos"):
-                pos = lex.string()
-                
-            else: 
-                attrs.append(lex.string())
-
-        return (tag, attrs, persistent, pos)
-
-    ## show_sprite "sprite_name"
-    def execute_show_sprite(sprite_name): 
-        show_sprite(sprite_name) 
-    
-    renpy.register_statement(
-        name="show_sprite",
-        parse=parse_std,
-        execute=execute_show_sprite,
-    )
-
-    ## hide_sprite "sprite_name"
-    def execute_hide_sprite(sprite_name): 
-        hide_sprite(sprite_name)
-
-    renpy.register_statement(
-        name="hide_sprite", 
-        parse=parse_std, 
-        execute=execute_hide_sprite,
-    )
-
-    ## set_sprite "sprite_name" "variant"
-    ## set_sprite "sprite_name" ""
-    def execute_set_sprite(info): 
-        sprite_name, variant = info
-        set_sprite(sprite_name, variant)
-
-    renpy.register_statement(
-        name="set_sprite",
-        parse=parse_set_sprite,
-        execute=execute_set_sprite,
-    )
-
-    ## show_char "tag" "attr1" "attr2" persistent False position "left"
-    def execute_show_char(info): 
-        tag, attrs, persistent, pos = info 
-        show_char(tag, *attrs, persistent=persistent, pos=pos)
-
-    renpy.register_statement( 
-        name="show_char", 
-        parse=parse_show_char, 
-        execute=execute_show_char
-    )
-
-    ## hide_char "tag"
-    def execute_hide_char(tag): 
-        hide_char(tag)
-
-    renpy.register_statement( 
-        name="hide_char", 
-        parse=parse_std, 
-        execute=execute_hide_char
-    )
-
-## Sprite System Functions 
-init python: 
-
-    ## Show a conditional (show/hide) sprite 
-    def show_sprite(sprite_name): 
-        if sprite_name not in ms.sprite_status: 
-            print(f"show_sprite: '{sprite_name}' is not a valid show/hide sprite.")
-            return 
-
-        ms.sprite_status[sprite_name] = True
-
-    ## Hide a conditional (show/hide) sprite 
-    def hide_sprite(sprite_name): 
-        if sprite_name not in ms.sprite_status: 
-            print(f"hide_sprite: '{sprite_name}' is not a valid show/hide sprite.")
-            return 
-
-        ms.sprite_status[sprite_name] = False
-
-    ## Set a variant sprite's image
-    ## If variant is None or invalid takes it as "default"
-    def set_sprite(sprite_name, variant=None): 
-        if sprite_name not in sprite_variants: 
-            print(f"set_sprite: '{sprite_name}' is not a valid show/hide sprite.")
-            return 
-
-        # Variations of sprite_name
-        variations = sprite_variants[sprite_name]
-
-        if variant is None or variant not in variations: 
-            variant = "default"
-        
-        value = variations[variant]
-        if callable(value) and not isinstance(value, str):  
-            value = value()
-
-        # Set sprite_name current variation sprite 
-        setattr(store.ms, sprite_name, value)
-
-    ## Show a character sprite (and register if persistent)
-    def show_char(tag, *attrs, persistent=True, pos=None): 
-
-        tag = _sprite_tag(tag)
-
-        if pos is None: 
-            if tag in ms.sprite_character: 
-                pos = ms.sprite_character[tag]["pos"]
-
-            else: 
-                pos = _next_sprite_position()
-        
-        if not attrs: 
-            attrs = ("default",)
-
-        if persistent: 
-            ms.sprite_character[tag] = {
-                "attributes": tuple(attrs), 
-                "pos": pos, 
-            }
-
-        else: 
-            ms.sprite_character.pop(tag, None)
-
-        renpy.show(
-            " ".join((tag,) + attrs), 
-            at_list=[_sprite_transform(pos)]
-        )
-
-    ## Hide a character sprite and unregister it 
-    def hide_char(tag): 
-        
-        tag = _sprite_tag(tag)
-
-        ms.sprite_character.pop(tag, None)
-
-        if renpy.showing(tag): 
-            renpy.hide(tag)
-
-    def toggle_prop(sprite_name): 
-
-        if renpy.showing(sprite_name): 
-            renpy.hide(sprite_name)
-
-        else: 
-
-            renpy.show(
-                sprite_name,
-                at_list=[_sprite_centered]
-            )
-
-    ## Snapshot persistent sprites 
-    def _snapshot_persistent(): 
-        snapshot = {}
-        
-        for tag, state in ms.sprite_character.items(): 
-
-            if renpy.showing(tag): 
-                state["attributes"] = tuple(renpy.get_attributes(tag) or state["attributes"])
-
-            snapshot[tag] = { 
-                "attributes": state["attributes"], 
-                "pos": state["pos"], 
-            }
-
-        return snapshot
-
-    ## Next available position slot 
-    def _next_sprite_position(): 
-        occupied = {state["pos"] for state in ms.sprite_character.values()}
-
-        for pos in sprite_pos_order: 
-            if pos not in occupied: 
-                return pos
-
-        return sprite_pos_order[-1]
-
-    ## Put _sprite suffix if missing 
-    def _sprite_tag(tag): 
-        if not tag.endswith("_sprite"): 
-            tag = tag + "_sprite"
-
-        return tag 
-        
 
 ################################################################################
 ## Button Disabler System ######################################################
@@ -1534,7 +1201,6 @@ init python:
         # Turn off global disabler if it's not already off
         if ms.disable_buttons:
             store.ms.disable_buttons = False
-    
 
 ## Debugger Functions 
 ##   button_disabled(button=None, report=False)
@@ -1861,6 +1527,666 @@ init python:
         print(report)
 
 ################################################################################
+## Scene System ################################################################
+##
+## Allows Screens to be treated the same way as Scenes by putting them in the 
+## Master (Scene) Layer 
+##
+## Usage format: 
+##      show_scene "screen"     # Show screen as scene 
+##      character "line 1"
+##      "narration 1"
+##      character "line 2"
+##      "narration 2"
+##      "narration 3"
+##      show_app "app_screen"   # Shows app_screen on top of scene (below dialogue)
+##      "narration 4"
+##      "narration 5"
+##      hide_app "app_screen"   # Hides app_screen on top of scene
+##
+
+## Scene System Variables 
+
+## Valid Notification Screens 
+define valid_notif_screens = { 
+    "chat_app_notification"
+}
+
+## Panel Screens 
+define all_panel_screens = set(app_to_exit.keys()) | {"computer_ui_mini", "wardrobe_panel", "medical_paper"} | set(valid_notif_screens)
+
+## Tracks current displayed notif count per screen
+default ms.notif_counts = {}
+
+## Track non-scene screens 
+default ms._open_panel_screens = set()
+
+## Scene System Statements 
+python early: 
+
+    # Kwargs Parsing
+    # A String 
+    # Any Kwargs (all keys accepted)
+    def parse_kwarg(lex):
+
+        screen = lex.string()
+        kwargs = {}
+        
+        while not lex.eol(): 
+            key = lex.name()
+            val = lex.string() 
+
+            # Convert Intergers 
+            try: 
+                val = int(val)
+            except (ValueError, TypeError):
+                pass
+
+            kwargs[key] = val
+
+        return (screen, kwargs)
+    
+    ## show_scene "screen"
+    def execute_show_scene(screen): 
+        show_scene(screen)
+
+    renpy.register_statement(
+        name = "show_scene",
+        parse = parse_std, 
+        execute = execute_show_scene,
+    )
+
+    ## show_app "app_screen"
+    def execute_show_app(app_screen):
+        
+        # Show app_screen on scene (master) layer
+        show_app(app_screen) 
+
+        # Disable corresponding exit button
+        app_exit_button = app_to_exit[app_screen]
+        disable_id(app_exit_button)
+        
+
+    renpy.register_statement(
+        name = "show_app", 
+        parse = parse_std,
+        execute = execute_show_app,
+    )
+
+    ## hide_app "app_screen"
+    def execute_hide_app(app_screen): 
+        
+        # Hide app_screen on scene (master) layer
+        hide_app(app_screen)
+
+        # Enable corresponding exit button
+        app_exit_button = app_to_exit[app_screen]
+        enable_id(app_exit_button)
+
+    renpy.register_statement(
+        name = "hide_app",
+        parse = parse_std, 
+        execute = execute_hide_app,
+    )
+
+    ## show_panel "panel_screen"
+    def execute_show_panel(panel_screen): 
+        
+        # Show panel_screen on scene (master) layer
+        show_app(panel_screen)
+
+    renpy.register_statement(
+        name = "show_panel", 
+        parse = parse_std,
+        execute = execute_show_panel,
+    )
+
+    ## hide_panel "panel_screen"
+    def execute_hide_panel(panel_screen): 
+        
+        # Hide app_screen on scene (master) layer
+        hide_app(panel_screen)
+
+    renpy.register_statement(
+        name = "hide_panel",
+        parse = parse_std, 
+        execute = execute_hide_panel,
+    )
+
+    ## show_notfi "notif_screen"
+    ## show_notif "notif_screen" kwarg "value"
+    def execute_show_notif(info):
+
+        screen, kwargs = info
+
+        # Show notif_screen on scene (master) layer 
+        show_notif(screen, **kwargs)
+
+    renpy.register_statement(
+        name = "show_notif", 
+        parse = parse_kwarg, 
+        execute = execute_show_notif, 
+    )
+
+## Scene System Functions
+## Call Screens on Master (Scene) Layer
+init python: 
+
+    ## Show a screen on scene (master) layer 
+    ## Acts like a classic scene and clears master layer to replace 
+    ## previous scenes and prevent endless stacking
+    def show_scene(screen_name, **kwargs):
+        snapshot = _snapshot_persistent()
+
+        renpy.scene(layer="master") # Clear Layer
+        renpy.show_screen(screen_name, _layer="master", **kwargs) 
+
+        if not is_computer_ui(): 
+            for tag, s in snapshot.items(): 
+                renpy.show(
+                    " ".join((tag,) + s["attributes"]), 
+                    at_list=[_sprite_transform(s["pos"])]
+                )
+
+    ## Show a screen above the current scene on the scene (master) layer
+    ## and below the dialogue (say screen, which is on a layer above scene)
+    ## Intended for modal screens
+    def show_app(screen_name, **kwargs): 
+        renpy.show_screen(screen_name, _layer="master", **kwargs) 
+
+        # Add to Active Panel Screen list 
+        store.ms._open_panel_screens.add(screen_name)
+
+        # Auto hide app's notification screen when showing an app
+        if screen_name.endswith("_app"): 
+            notif_screen = screen_name + "_notification"
+
+            # Notification screen validation 
+            if notif_screen in valid_notif_screens: 
+
+                # Hide notification if shown 
+                if renpy.get_screen(notif_screen, layer="master"): 
+                    hide_app(notif_screen)
+
+    ## Hide a screen on the scene (master) layer 
+    ## Intended for screens shown through show_app
+    ## As those shown with show_scene will get replaced by any new scene 
+    ## shown automatically
+    def hide_app(screen_name): 
+        renpy.hide_screen(screen_name, layer="master")
+
+        # Add from Active Panel Screen list 
+        store.ms._open_panel_screens.discard(screen_name)
+
+        # Reset notification screen's counts
+        if screen_name.endswith("_notification"):
+
+            # Notification screen validation
+            if screen_name in valid_notif_screens: 
+                store.ms.notif_counts[screen_name] = 0 
+
+    # Show a screen above the current scene on the scene (master) layer 
+    ## and below the dialogue (say screen, which is on a layer above scene)
+    ## Intended for notification screens 
+    ## Refer to valid_notif_screns for valid screen_names
+    def show_notif(screen_name, **kwargs): 
+        # Invalid input
+        if screen_name not in valid_notif_screens: 
+            print("Error: Invalid Notification Screen name")
+            return 
+
+        if "msg" in kwargs: 
+            # Use directly to display number 
+            count = kwargs["msg"]
+        
+        else: 
+            # No count - Increment 
+            count = store.ms.notif_counts.get(screen_name, 0) + 1
+
+        store.ms.notif_counts[screen_name] = count
+        kwargs["msg"] = count 
+        
+        # Hide notif_screen if already showing 
+        if renpy.get_screen(screen_name, "master"): 
+            hide_app(screen_name)
+
+        show_app(screen_name, **kwargs)
+    
+    def open_app_exclusive(app_screen):
+        for other in app_to_exit:
+            if other != app_screen and app_open(other):
+                hide_app(other)
+
+        show_app(app_screen)
+    
+    def call_scene(screen_name, **kwargs): 
+
+        snapshot = _snapshot_persistent()
+
+        renpy.scene(layer="master") # Clear Layer
+        
+        result = renpy.call_screen(screen_name, _layer="master", **kwargs)
+
+        for tag, s in snapshot.items(): 
+            renpy.show(
+                " ".join((tag,) + s["attributes"]), 
+                at_list=[_sprite_transform(s["pos"])]
+            )
+        
+        return result
+
+    def call_panel(screen_name, **kwargs): 
+        
+        result = renpy.call_screen(screen_name, _layer="master", **kwargs)
+
+        return result
+
+## Scene System Labels 
+
+## Bedroom Click Handler 
+## Route clicks through Return(()) in button actions and perform the bedroom screen interactions through the label 
+label bedroom_click_handler: 
+
+    ## Loop Body 
+    label .loop: 
+        ## Call the rollback supported bedroom scene 
+        $ interact, call_script, script = call_scene("bedroom_live", click_map=store.current_click_map)
+
+        ## Run any interacts 
+        if interact: 
+            $ renpy.run(interact)
+        
+        ## Play any scripts
+        if script: 
+            ## Pull script type before and after functions
+            $ before = globals()[call_script + "_before"]
+            $ after = globals()[call_script + "_after"]
+
+            ## Re-show bedroom before normal interaction
+            $ show_scene("bedroom", click_map=store.current_click_map)
+
+            ## Re-show computer_ui_mini if script type is ui_script 
+            if call_script == "call_ui_script": 
+                $ show_app("computer_ui_mini")
+
+            ## Re-show wardrobe_panel if script is for closet 
+            elif script == store.current_click_map.get("closet"): 
+                $ open_wardrobe(click_map=store.current_click_map)
+
+            ## Re-show medical_paper if script is night_medical_paper
+            elif script == store.current_click_map.get("night_medical_paper"): 
+                $ show_app("medical_paper")
+
+            ## Call script 
+            $ before()
+            call expression script
+            $ after()
+
+            ## Refresh the phase hint 
+            $ refresh_phase_hint()
+
+            # Re-show bedroom after normal interaction
+            $ show_scene("bedroom", click_map=store.current_click_map)
+
+            ## Jump to closet_click_handler if script is for closet 
+            if script == store.current_click_map.get("closet"): 
+                jump closet_click_handler
+
+            ## Re-show medical_paper if script is night_medical_paper
+            ## This keeps the screen up until it's manually closed by the player
+            elif script == store.current_click_map.get("night_medical_paper"): 
+                $ show_app("medical_paper")
+
+        ## Exit or Loop 
+        if ms._in_prep_phase and ms.ready_to_leave: 
+            return # Return to prep_phase label
+
+        elif ms._in_wrap_phase and ms.ready_for_bed: 
+            return # Return to wrap_phase label
+
+        elif not ms._in_wrap_phase and not ms._in_prep_phase: 
+            return # Return to whatever label you were on 
+        
+        else: 
+            jump .loop # Loop 
+
+## Closet Click Handler 
+## Route clicks through Return(()) in button actions and perform the wardrobe screen interactions through the label 
+label closet_click_handler: 
+
+    ## Loop Body 
+    label .loop: 
+        ## Call the rollback supported wardrobe_panel panel 
+        $ interact, call_script, script = call_panel("wardrobe_panel_live", click_map=store.current_click_map)
+
+        ## Run any interacts
+        if interact: 
+            $ renpy.run(interact)
+        
+        ## Play any scripts
+        if script: 
+            ## Pull script type before and after functions
+            $ before = globals()[call_script + "_before"]
+            $ after = globals()[call_script + "_after"]
+
+            ## Re-show wardrobe_panel if script is NOT dressed
+            if script != store.current_click_map.get("dressed"):
+                $ open_wardrobe(click_map=store.current_click_map)
+
+            ## Call script 
+            $ before()
+            call expression script
+            $ after()
+
+            # Jump back to bedroom_click_handler if script is dressed
+            if script == store.current_click_map.get("dressed"): 
+                jump bedroom_click_handler
+
+            # Re-show wardrobe_panel after normal interaction
+            $ open_wardrobe(click_map=store.current_click_map)
+
+        ## Exit or Loop 
+        if not ms._in_wrap_phase and not ms._in_prep_phase: 
+            jump bedroom_click_handler # Jump back to bedroom_click_handler
+
+        else: 
+            jump .loop # Loop 
+
+################################################################################
+## Sprite System ###############################################################
+## 
+## Manage screen imbedded sprites that are only conditionally present or 
+## that have visual variations 
+## 
+## Usage Format: 
+##      
+##      set_sprite "lounge_sit_chime_door" "animated" # Changes chime_door to animated version
+##                                                      in Lounge - Seating Down
+##      
+##      "narration 1"
+##      "narration 2"
+##
+##      show_sprite "lounge_sit_drink_m" # Shows Mephisto's Drink in Lounge - Seating Down
+##
+##      "narration 3"
+##
+##      m "dialogue 1"
+##      m "dialogue 2"
+##
+##      hide_sprite "lounge_sit_drink_m" # Hides Mephisto's Drink
+##
+
+## Sprite System Variables 
+
+## Show / Hide Sprite State 
+default ms.sprite_status = { 
+    "key_on_table": True,
+    "wallet_on_table": True,
+    "laptop_on_table": True,
+    "bedroom_medical_paper": False, 
+    "lounge_sit_drink_m": False, 
+    "lounge_sit_drink_p": False,
+    "lounge_sit_silhouette_by_door": False,
+}
+
+## Variant Sprite Variation Mapping 
+define sprite_variants = {
+    "bedroom_bookshelf_drawers": { 
+        "default": bedroom_bookshelf_drawers_def, 
+        "open": bedroom_bookshelf_drawers_a, 
+    }, 
+
+    "lounge_sit_chime_door": { 
+        "default": lounge_sit_chime_door_static, 
+        "animated": lounge_sit_chime_door_animated,
+    },
+}
+
+## Current Variant Sprite 
+default ms.bedroom_bookshelf_drawers = sprite_variants["bedroom_bookshelf_drawers"]["default"]
+default ms.lounge_sit_chime_door = sprite_variants["lounge_sit_chime_door"]["default"]
+
+## Persistent Character Sprites 
+## key: image tag, value: {"attributes": tuple, "pos": str}
+default ms.sprite_character = {}
+
+## Position slot order for auto-assignment
+define sprite_pos_order = ["left", "right", "middle"]
+
+## Position to xalign mapping 
+define sprite_pos_xpos = { 
+    "left": 0, 
+    "middle": 0.5, 
+    "right": 1.0,
+}
+
+# Character Sprite Position Transform 
+transform _sprite_transform(pos): 
+    xalign sprite_pos_xpos[pos]
+    yalign 1.0 
+
+# Prop Sprite Position Transform 
+transform _sprite_centered(): 
+    xalign 0.5 
+    yalign 0.5 
+
+## Sprite System Statements 
+python early: 
+
+    # Set Sprite Parsing 
+    # A String (sprite_name) 
+    # A Second String (variant) - Optional
+    def parse_set_sprite(lex): 
+        sprite_name = lex.string()
+
+        if lex.eol(): 
+            return (sprite_name, None)
+
+        variant = lex.string()
+        lex.eol()
+        return (sprite_name, variant)
+
+    # Character Sprite Parsing
+    # A String (tag)
+    # Multiple Strings following (attrs) - Optional
+    # Kwargs support for "persistent" and "pos"
+    def parse_show_char(lex):
+        tag = lex.string()
+        attrs = []
+        persistent = True
+        pos = None
+
+        while not lex.eol():
+
+            if lex.keyword("persistent"):
+                persistent = lex.name() == "True"
+
+            elif lex.keyword("pos"):
+                pos = lex.string()
+                
+            else: 
+                attrs.append(lex.string())
+
+        return (tag, attrs, persistent, pos)
+
+    ## show_sprite "sprite_name"
+    def execute_show_sprite(sprite_name): 
+        show_sprite(sprite_name) 
+    
+    renpy.register_statement(
+        name="show_sprite",
+        parse=parse_std,
+        execute=execute_show_sprite,
+    )
+
+    ## hide_sprite "sprite_name"
+    def execute_hide_sprite(sprite_name): 
+        hide_sprite(sprite_name)
+
+    renpy.register_statement(
+        name="hide_sprite", 
+        parse=parse_std, 
+        execute=execute_hide_sprite,
+    )
+
+    ## set_sprite "sprite_name" "variant"
+    ## set_sprite "sprite_name" ""
+    def execute_set_sprite(info): 
+        sprite_name, variant = info
+        set_sprite(sprite_name, variant)
+
+    renpy.register_statement(
+        name="set_sprite",
+        parse=parse_set_sprite,
+        execute=execute_set_sprite,
+    )
+
+    ## show_char "tag" "attr1" "attr2" persistent False position "left"
+    def execute_show_char(info): 
+        tag, attrs, persistent, pos = info 
+        show_char(tag, *attrs, persistent=persistent, pos=pos)
+
+    renpy.register_statement( 
+        name="show_char", 
+        parse=parse_show_char, 
+        execute=execute_show_char
+    )
+
+    ## hide_char "tag"
+    def execute_hide_char(tag): 
+        hide_char(tag)
+
+    renpy.register_statement( 
+        name="hide_char", 
+        parse=parse_std, 
+        execute=execute_hide_char
+    )
+
+## Sprite System Functions 
+init python: 
+
+    ## Show a conditional (show/hide) sprite 
+    def show_sprite(sprite_name): 
+        if sprite_name not in ms.sprite_status: 
+            print(f"show_sprite: '{sprite_name}' is not a valid show/hide sprite.")
+            return 
+
+        ms.sprite_status[sprite_name] = True
+
+    ## Hide a conditional (show/hide) sprite 
+    def hide_sprite(sprite_name): 
+        if sprite_name not in ms.sprite_status: 
+            print(f"hide_sprite: '{sprite_name}' is not a valid show/hide sprite.")
+            return 
+
+        ms.sprite_status[sprite_name] = False
+
+    ## Set a variant sprite's image
+    ## If variant is None or invalid takes it as "default"
+    def set_sprite(sprite_name, variant=None): 
+        if sprite_name not in sprite_variants: 
+            print(f"set_sprite: '{sprite_name}' is not a valid show/hide sprite.")
+            return 
+
+        # Variations of sprite_name
+        variations = sprite_variants[sprite_name]
+
+        if variant is None or variant not in variations: 
+            variant = "default"
+        
+        value = variations[variant]
+        if callable(value) and not isinstance(value, str):  
+            value = value()
+
+        # Set sprite_name current variation sprite 
+        setattr(store.ms, sprite_name, value)
+
+    ## Show a character sprite (and register if persistent)
+    def show_char(tag, *attrs, persistent=True, pos=None): 
+
+        tag = _sprite_tag(tag)
+
+        if pos is None: 
+            if tag in ms.sprite_character: 
+                pos = ms.sprite_character[tag]["pos"]
+
+            else: 
+                pos = _next_sprite_position()
+        
+        if not attrs: 
+            attrs = ("default",)
+
+        if persistent: 
+            ms.sprite_character[tag] = {
+                "attributes": tuple(attrs), 
+                "pos": pos, 
+            }
+
+        else: 
+            ms.sprite_character.pop(tag, None)
+
+        renpy.show(
+            " ".join((tag,) + attrs), 
+            at_list=[_sprite_transform(pos)]
+        )
+
+    ## Hide a character sprite and unregister it 
+    def hide_char(tag): 
+        
+        tag = _sprite_tag(tag)
+
+        ms.sprite_character.pop(tag, None)
+
+        if renpy.showing(tag): 
+            renpy.hide(tag)
+
+    # Scaffolding for prop toggling and auto centered positioning 
+    def toggle_prop(sprite_name): 
+
+        if renpy.showing(sprite_name): 
+            renpy.hide(sprite_name)
+
+        else: 
+
+            renpy.show(
+                sprite_name,
+                at_list=[_sprite_centered]
+            )
+
+    ## Snapshot persistent sprites 
+    def _snapshot_persistent(): 
+        snapshot = {}
+        
+        for tag, state in ms.sprite_character.items(): 
+
+            if renpy.showing(tag): 
+                state["attributes"] = tuple(renpy.get_attributes(tag) or state["attributes"])
+
+            snapshot[tag] = { 
+                "attributes": state["attributes"], 
+                "pos": state["pos"], 
+            }
+
+        return snapshot
+
+    ## Next available position slot 
+    def _next_sprite_position(): 
+        occupied = {state["pos"] for state in ms.sprite_character.values()}
+
+        for pos in sprite_pos_order: 
+            if pos not in occupied: 
+                return pos
+
+        return sprite_pos_order[-1]
+
+    ## Put _sprite suffix if missing 
+    def _sprite_tag(tag): 
+        if not tag.endswith("_sprite"): 
+            tag = tag + "_sprite"
+
+        return tag 
+
+################################################################################
 ## Freeze System ###############################################################
 ##
 ## Freeze script progression to open different game modes
@@ -2046,6 +2372,7 @@ python early:
 
 
 ## Freeze System Functions 
+## Rollback restored through state snapshotting for freezes 
 init python: 
 
     ## Freeze / Paused script until flag_name condition is met
@@ -2205,6 +2532,9 @@ init python:
             disable_id(app_exit_button)
         elif flag_name in app_to_exit.values(): 
             enable_id(flag_name)
+            # Early enable UI Exit (prevent rollback trap)
+            if renpy.get_screen("computer_ui_mini", layer="master"): # Assumes Chat Exit is last action before exiting computer_ui_mini
+                enable_type("ui_exit") 
             if flag_name == "Chat": 
                 store.ms._freeze_waiting_contacts.discard(store.ms.active_contact)
 
@@ -2283,6 +2613,27 @@ init python:
     def wrap_done_condition(): 
         return store.ms.ready_for_bed
 
+    ## Set up Prep Phase Hint 
+    def prep_hint_set(): 
+
+        hint_source = freeze_hint.get("prep_done")
+        store.ms._current_hint = hint_source() if callable(hint_source) else hint_source
+
+    ## Set up Wrap Phase Hint 
+    def wrap_hint_set(): 
+
+        hint_source = freeze_hint.get("wrap_done")
+        store.ms._current_hint = hint_source() if callable(hint_source) else hint_source
+
+    ## Refresh Phase Hint
+    def refresh_phase_hint(): 
+        if ms._in_wrap_phase:
+            wrap_hint_set()
+        elif ms._in_prep_phase:
+            prep_hint_set()
+        else:
+            store.ms._current_hint = None
+
 ################################################################################
 ## Game Mode System ############################################################
 ##
@@ -2332,7 +2683,7 @@ init python:
 ## Game Mode System Variables 
 
 ## Script Label Prefix
-define script_label_prefix = "demo_"  # Official Game Release : "day" + str(day) + "_"
+default ms.script_label_prefix = "demo_"  # Official Game Release : "day" + str(day) + "_"
 
 ## Prep Phase Flags 
 default ms._in_prep_phase = False # Flags being in Prep Phase 
@@ -2360,18 +2711,19 @@ define clothing_sprites = {
 default ms.seated_in_lounge = False # Gate to leave Lounge Arrival Mode 
 
 ## Wrap Phase Flags 
-default ms._in_wrap_phase = False  # Flags being in Wrap Phase 
-default ms.ready_for_bed = False   # Gate to leave Wrap Phase Mode
-default ms.sleep_attempted = False # Affects Wrap Phase Hint
-default ms.table_clicked = False   # Required before Bed - Table Click completed
-default ms.monitor_clicked = False # Required before Bed - Monitor Click completed
+default ms._in_wrap_phase = False       # Flags being in Wrap Phase 
+default ms.ready_for_bed = False        # Gate to leave Wrap Phase Mode
+default ms.sleep_attempted = False      # Affects Wrap Phase Hint
+default ms.table_clicked = False        # Required before Bed - Table Click completed
+default ms.monitor_clicked = False      # Required before Bed - Monitor Click completed
+default ms.table_click_stage = "key"    # Track table interact stage : "key" -> "wallet" -> "laptop" -> "done"
 
 ## Game Mode System Statements
 python early: 
     
     ## prep_phase "click_script_1" "click_script_2" "click_script_3" ... "click_script_n"
     def execute_prep_phase(info): 
-        prep_phase(info)
+        renpy.call("prep_phase", info)
 
     renpy.register_statement(
         name="prep_phase", 
@@ -2386,7 +2738,7 @@ python early:
 
     renpy.register_statement(
         name="lounge_arrival", 
-        parse=parse_clicks,
+        parse=parse_clicks, 
         execute=execute_lounge_arrival
     )
 
@@ -2403,20 +2755,20 @@ python early:
 
     ## wrap_phase "click_script_1" "click_script_2" "click_script_3" ... "click_script_n"
     def execute_wrap_phase(info): 
-        wrap_phase(info)
+        renpy.call("wrap_phase", info)
 
     renpy.register_statement(
         name="wrap_phase", 
         parse=parse_clicks,
         execute=execute_wrap_phase
     )
-        
+
 
 ## Game Mode System Functions
 init python:
 
     ## Prep Phase initiation and freeze until prep_done condition is met
-    def prep_phase(clicks):
+    def prep_phase_clicks(clicks):
 
         click_map = {}
 
@@ -2443,13 +2795,28 @@ init python:
             elif label.endswith("dress_jeans_selected"): 
                 click_map["dress_jeans"] = label
 
-        store.ms._in_prep_phase = True 
+        return click_map 
 
+    def prep_phase_setup(clicks): 
+
+        # Map click scripts
+        click_map = prep_phase_clicks(clicks)
+        store.current_click_map = click_map 
+
+        store.ms._in_prep_phase = True 
         enable_type("prep_busy")
 
+        # Show mapped scene
         show_scene("bedroom", click_map=click_map)
 
-        freeze_until("prep_done")
+        _window_hide() 
+
+        # Set up hint 
+        prep_hint_set()
+
+    def prep_phase_cleanup(): 
+
+        store.ms._current_hint = None 
 
         disable_type("prep_busy")
 
@@ -2491,9 +2858,9 @@ init python:
         disable_type("lounge_busy")
 
     ## Wrap Phase initiation and freeze until wrap_done condition is met
-    def wrap_phase(clicks): 
+    def wrap_phase_clicks(clicks): 
 
-        prefix = script_label_prefix
+        prefix = ms.script_label_prefix
 
         n = "night_"
         c = "_click"
@@ -2537,22 +2904,37 @@ init python:
             elif label.endswith(mpc): # Medical Paper Click
                 click_map[mp] = label
 
-        store.ms._in_wrap_phase = True 
+        return click_map
 
+    def wrap_phase_setup(clicks): 
+
+        # Map click scripts
+        click_map = wrap_phase_clicks(clicks)
+        store.current_click_map = click_map 
+
+        store.ms._in_wrap_phase = True  
         enable_all_type("wrap_busy")
         disable_id("Monitor")
 
+        # Show mapped scene
         show_scene("bedroom", click_map=click_map)
 
-        freeze_until("wrap_done")
+        _window_hide() 
+
+        # Set up hint 
+        wrap_hint_set()
+
+    def wrap_phase_cleanup(): 
+
+        store.ms._current_hint = None 
 
         disable_type("wrap_busy")
 
-        store.ms._in_wrap_phase = False
+        store.ms._in_wrap_phase = False 
         
     ## Open Wardrobe Panel
     ## Toggle on Bedroom Prep button disabler
-    def open_wardrobe(click_map):
+    def open_wardrobe(click_map=None):
 
         disable_type("prep_busy")
 
@@ -2579,43 +2961,50 @@ init python:
 
     ## Call Script in new context
     ## Toggle Bedroom Prep button disabler 
-    def call_prep_script(label):
+    def call_prep_script_before():
         
         disable_type("prep_busy")
         
-        call_new_context_script(label)
+    def call_prep_script_after():
         
         enable_type("prep_busy")
 
     ## Call Script in new context
     ## Toggle Wardrobe button disabler
-    def call_prep_closet_script(label):
+    def call_closet_script_before():
 
         disable_type("closet_busy")
 
-        call_new_context_script(label)
+    def call_closet_script_after():
 
         enable_type("closet_busy")
 
     ## Call Script in new context 
     ## Toggle Bedroom Wrap button disabler
-    def call_wrap_script(label): 
+    def call_wrap_script_before(): 
 
         disable_type("wrap_busy")
 
-        call_new_context_script(label)
+    def call_wrap_script_after(): 
 
         enable_type("wrap_busy")
 
     ## Call Script in new context 
     ## Toggle Bedroom Prep OR Wrap button disabler
     ## Hide Computer UI Mini in parent context
-    def call_ui_script(label):
+    def call_ui_script_before():
         
         if ms._in_wrap_phase:
-            call_wrap_script(label) 
+            call_wrap_script_before()
         else: 
-            call_prep_script(label)
+            call_prep_script_before()
+
+    def call_ui_script_after():
+        
+        if ms._in_wrap_phase:
+            call_wrap_script_after()
+        else: 
+            call_prep_script_after()
 
         if renpy.get_screen("computer_ui_mini", layer="master"):
             hide_app("computer_ui_mini")
@@ -2642,3 +3031,29 @@ init python:
             return []
         
         return [f for f in clothing_sprites[category].values() if f != flag]
+
+label prep_phase(clicks):
+
+    # Set up
+    $ prep_phase_setup(clicks)
+
+    # Prep Phase Loop on Click Handler
+    call bedroom_click_handler
+
+    # Clean up
+    $ prep_phase_cleanup()
+
+    return
+
+label wrap_phase(clicks): 
+
+    # Set up 
+    $ wrap_phase_setup(clicks)
+
+    # Wrap Phase Loop on Click handler 
+    call bedroom_click_handler 
+
+    # Clean
+    $ wrap_phase_cleanup()
+
+    return 
