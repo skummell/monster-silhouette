@@ -1790,7 +1790,7 @@ label bedroom_click_handler:
     ## Loop Body 
     label .loop: 
         ## Call the rollback supported bedroom scene 
-        $ interact, call_script, script = call_scene("bedroom_live", click_map=store.current_click_map)
+        $ interact, call_script, script = call_scene("bedroom_live", click_map=store.ms.live_click_map)
 
         ## Run any interacts 
         if interact: 
@@ -1803,18 +1803,18 @@ label bedroom_click_handler:
             $ after = globals()[call_script + "_after"]
 
             ## Re-show bedroom before normal interaction
-            $ show_scene("bedroom", click_map=store.current_click_map)
+            $ show_scene("bedroom", click_map=store.ms.live_click_map)
 
             ## Re-show computer_ui_mini if script type is ui_script 
             if call_script == "call_ui_script": 
                 $ show_app("computer_ui_mini")
 
             ## Re-show wardrobe_panel if script is for closet 
-            elif script == store.current_click_map.get("closet"): 
-                $ open_wardrobe(click_map=store.current_click_map)
+            elif script == store.ms.live_click_map.get("closet"): 
+                $ open_wardrobe(click_map=store.ms.live_click_map)
 
             ## Re-show medical_paper if script is night_medical_paper
-            elif script == store.current_click_map.get("night_medical_paper"): 
+            elif script == store.ms.live_click_map.get("night_medical_paper"): 
                 $ show_app("medical_paper")
 
             ## Call script 
@@ -1826,15 +1826,15 @@ label bedroom_click_handler:
             $ refresh_phase_hint()
 
             # Re-show bedroom after normal interaction
-            $ show_scene("bedroom", click_map=store.current_click_map)
+            $ show_scene("bedroom", click_map=store.ms.live_click_map)
 
             ## Jump to closet_click_handler if script is for closet 
-            if script == store.current_click_map.get("closet"): 
+            if script == store.ms.live_click_map.get("closet"): 
                 jump closet_click_handler
 
             ## Re-show medical_paper if script is night_medical_paper
             ## This keeps the screen up until it's manually closed by the player
-            elif script == store.current_click_map.get("night_medical_paper"): 
+            elif script == store.ms.live_click_map.get("night_medical_paper"): 
                 $ show_app("medical_paper")
 
         ## Exit or Loop 
@@ -1857,7 +1857,7 @@ label closet_click_handler:
     ## Loop Body 
     label .loop: 
         ## Call the rollback supported wardrobe_panel panel 
-        $ interact, call_script, script = call_panel("wardrobe_panel_live", click_map=store.current_click_map)
+        $ interact, call_script, script = call_panel("wardrobe_panel_live", click_map=store.ms.live_click_map)
 
         ## Run any interacts
         if interact: 
@@ -1870,8 +1870,8 @@ label closet_click_handler:
             $ after = globals()[call_script + "_after"]
 
             ## Re-show wardrobe_panel if script is NOT dressed
-            if script != store.current_click_map.get("dressed"):
-                $ open_wardrobe(click_map=store.current_click_map)
+            if script != store.ms.live_click_map.get("dressed"):
+                $ open_wardrobe(click_map=store.ms.live_click_map)
 
             ## Call script 
             $ before()
@@ -1879,11 +1879,11 @@ label closet_click_handler:
             $ after()
 
             # Jump back to bedroom_click_handler if script is dressed
-            if script == store.current_click_map.get("dressed"): 
+            if script == store.ms.live_click_map.get("dressed"): 
                 jump bedroom_click_handler
 
             # Re-show wardrobe_panel after normal interaction
-            $ open_wardrobe(click_map=store.current_click_map)
+            $ open_wardrobe(click_map=store.ms.live_click_map)
 
         ## Exit or Loop 
         if not ms._in_wrap_phase and not ms._in_prep_phase: 
@@ -2685,6 +2685,9 @@ init python:
 ## Script Label Prefix
 default ms.script_label_prefix = "demo_"  # Official Game Release : "day" + str(day) + "_"
 
+## Current Click Map 
+default ms.live_click_map = ""
+
 ## Prep Phase Flags 
 default ms._in_prep_phase = False # Flags being in Prep Phase 
 default ms.ready_to_leave = False # Gate to leave Prep Phase Mode   
@@ -2801,7 +2804,7 @@ init python:
 
         # Map click scripts
         click_map = prep_phase_clicks(clicks)
-        store.current_click_map = click_map 
+        store.ms.live_click_map = click_map 
 
         store.ms._in_prep_phase = True 
         enable_type("prep_busy")
@@ -2910,7 +2913,7 @@ init python:
 
         # Map click scripts
         click_map = wrap_phase_clicks(clicks)
-        store.current_click_map = click_map 
+        store.ms.live_click_map = click_map 
 
         store.ms._in_wrap_phase = True  
         enable_all_type("wrap_busy")

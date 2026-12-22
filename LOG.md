@@ -2183,9 +2183,13 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
         - Handler Labels perform the actions based on returns through `call_screen` returnables
     - Bugs & Fixes:
         - Empty scene due to being closed by end of `call_screen` interaction
-            - Fix: Divided screens into two versions
-                - Original (show this)
-                - Roll forward supporting (call this)
+            - Fixes: 
+                - Divided screens into two versions
+                    - Original (show this)
+                    - Roll forward supporting (call this)
+                - Show visual version of scene before and after normal interactions 
+                    - Erases the gap where the frame has no scene 
+                    - 
         - UI Exit disabled at exactly one frame rollback 
             - Becomes trapped in `rollback` because there's no feedback to know when to exit
             - Fixes: 
@@ -2242,6 +2246,7 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
             - `wrap_hint_set()` - Set Wrap Phase hint 
             - `refresh_phase_hint()` - Judges which hint to refresh 
     - Game Mode System Update
+        - `ms.live_click_map` - New Variable!
         - `ms.table_click_stage` - New Wrap Phase variable!
         - New Labels!
             - `prep_phase(clicks)`
