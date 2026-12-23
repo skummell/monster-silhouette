@@ -2292,3 +2292,18 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
 - Web & Beta Build Configs 
     - `config.web_input = False` - So custom input screen will appear on web build 
     - `config.developer = True` - For beta-only, giving beta players access to Developer Tools 
+
+- Monster Silhouette - Demo Beta Build (v0.1.0-beta) distributed 
+    - For all supported platforms: Windows, Linux, MacOS, & Web
+    - Closed Beta (not publically available)
+
+### Dec 23, 2026 
+
+- Beta Player Guide (v0.1.0) Public Copy added to Documentation
+    - Can be found through search 
+    - Not on default site navigation
+    - Disclaimer: Beta Player Guides contain spoilers for game content 
+
+- Monster Silhouette - Closed Beta Launch (v0.1.0-beta)
+
+- Dev Log 
