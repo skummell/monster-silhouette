@@ -2305,5 +2305,3 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
     - Disclaimer: Beta Player Guides contain spoilers for game content 
 
 - Monster Silhouette - Closed Beta Launch (v0.1.0-beta)
-
-- Dev Log 
