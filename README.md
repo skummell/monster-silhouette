@@ -11,7 +11,7 @@ Monster Silhouette © 2026 SkumMell
 - **Demo in Progress**
     - Created as a semester-long Senior Project
 - **Demo Release Date (Est):** Late December, 2026
-- **Platform:** Windows, Linux, MacOS, Web
+- **Platform:** Windows, Linux, MacOS, Web (Desktop)
 - **Language Support:** English
     - Planned to add after demo release: 
         - Brazilian Portuguese
@@ -25,6 +25,8 @@ Monster Silhouette © 2026 SkumMell
 **Project Page now live on [itch.io](https://skummell.itch.io/monster-silhouette)!**
 
 The Demo for Monster Silhouette is currently being built. 
+<br> 
+First Closed Beta has been distributed. 
 <br>
 Progress can be observed through this repository. 
 
@@ -34,11 +36,11 @@ Track development timeline through the [Build Log](LOG.md) & repository [commits
 
 ### Demo
 
-Nearing completion for Closed Beta of Demo.
+On the first Beta Build.
 <br>
-First version of Final Assets fully implemented.
+First version of Final Assets fully implemented. Demo script fully implemented. 
 <br>
-Demo script fully implemented. In the process of doing debugging and minor polishes before Beta Testing.
+Continuing polishes and final additions while waiting for beta player feedback.
 
 ### Full Game
 

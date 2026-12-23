@@ -923,7 +923,7 @@ init python:
         "lounge_busy": { },
 
         "wrap_busy": { 
-            "Table", "Monitor", "Bed"
+            "Night Table", "Night Monitor", "Night Bed"
         },
 
         "ui_exit": { }
@@ -1819,7 +1819,7 @@ label bedroom_click_handler:
 
             ## Call script 
             $ before()
-            call expression script
+            call expression script from _call_expression
             $ after()
 
             ## Refresh the phase hint 
@@ -1875,7 +1875,7 @@ label closet_click_handler:
 
             ## Call script 
             $ before()
-            call expression script
+            call expression script from _call_expression_1
             $ after()
 
             # Jump back to bedroom_click_handler if script is dressed
@@ -2917,7 +2917,7 @@ init python:
 
         store.ms._in_wrap_phase = True  
         enable_all_type("wrap_busy")
-        disable_id("Monitor")
+        disable_id("Night Monitor")
 
         # Show mapped scene
         show_scene("bedroom", click_map=click_map)
@@ -3041,7 +3041,7 @@ label prep_phase(clicks):
     $ prep_phase_setup(clicks)
 
     # Prep Phase Loop on Click Handler
-    call bedroom_click_handler
+    call bedroom_click_handler from _call_bedroom_click_handler
 
     # Clean up
     $ prep_phase_cleanup()
@@ -3054,7 +3054,7 @@ label wrap_phase(clicks):
     $ wrap_phase_setup(clicks)
 
     # Wrap Phase Loop on Click handler 
-    call bedroom_click_handler 
+    call bedroom_click_handler from _call_bedroom_click_handler_1 
 
     # Clean
     $ wrap_phase_cleanup()

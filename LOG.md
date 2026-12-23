@@ -2189,7 +2189,6 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
                     - Roll forward supporting (call this)
                 - Show visual version of scene before and after normal interactions 
                     - Erases the gap where the frame has no scene 
-                    - 
         - UI Exit disabled at exactly one frame rollback 
             - Becomes trapped in `rollback` because there's no feedback to know when to exit
             - Fixes: 
@@ -2271,3 +2270,25 @@ For a detailed Documentation on the project's source code, refer to **[Monster S
                     - `call_wrap_script_before()` & `call_wrap_script_after()`
                 - Replaces `call_ui_script(label)`
                     - `call_ui_script_before()` & `call_ui_script_after()` 
+
+### Dec 22, 2026 
+
+- Beta Player Guide (v0.1.0)
+
+- Button Disable ID updated for Wrap Phase ID Disables
+    - Before: `tooltip` (Now `prep_phase` ID disabler)
+    - Now: `"Night " + tooltip`
+    - To differentiate IDs for `wrap_phase` and `prep_phase` 
+        - In case `prep_phase` ever needs any ID Disablers
+    - Files touched: 
+        - `custom_systems.rpy` 
+            - `wrap_phase_setup` function on `disable_id` call
+            - `valid_button_ids` variable declaration 
+        - `screens.rpy`
+            - `bedroom_interactable` screen on `insensitive` logic
+        - `demo/demo_wrap/demo_night_table_click.rpy` 
+            - `disable_id` and `enable_id` calls
+
+- Web & Beta Build Configs 
+    - `config.web_input = False` - So custom input screen will appear on web build 
+    - `config.developer = True` - For beta-only, giving beta players access to Developer Tools 

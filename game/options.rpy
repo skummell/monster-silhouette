@@ -26,8 +26,6 @@
 
 define config.name = _("Monster Silhouette")
 
-# define config.log = "debuglog.txt"
-
 ## Determines if the title given above is shown on the main menu screen. Set
 ## this to False to hide the title.
 
@@ -39,6 +37,13 @@ define gui.show_name = True
 define config.version = "0.1.0-beta"
 
 define gui.version_title = "Demo Closed Beta"
+
+## Developer / Testing 
+
+# define config.log = "debuglog.txt"
+
+# For beta testing build distributions
+define config.developer = True # Comment out for official release 
 
 ## Text that is placed on the game's about screen. Place the text between the
 ## triple-quotes, and leave a blank line between paragraphs.
@@ -67,6 +72,10 @@ Perhaps a source inspiration will come along to help you out.
 ## Overwrite Escape Key to prevent going to old broken Save Menu. 
 
 define config.game_menu_action = ShowHome("computer_ui_menu")
+
+## Web Input 
+
+define config.web_input = False
 
 ## Save Delete Key Configuration ###############################################
 ##

@@ -101,7 +101,7 @@ label start:
 
     # Day 1 (Demo) Start
 
-    call demo_intro # script/demo/demo_intro.rpy
+    call demo_intro from _call_demo_intro # script/demo/demo_intro.rpy
 
     pause 
     
