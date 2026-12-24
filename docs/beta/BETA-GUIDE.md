@@ -58,6 +58,7 @@ Read **Before You Play** first - it lists choices and inputs that will carry and
 			  - (Websitino) `http://localhost:8123`
 
 **Open terminal at a folder (shortcut)**
+
 - Windows: 
 	1. Right click file explorer while inside folder
 	2. Select "Open in Terminal"
@@ -70,12 +71,12 @@ Read **Before You Play** first - it lists choices and inputs that will carry and
 
 **Relevant Links** 
 
-[Itch.io Page](https://skummell.itch.io/monster-silhouette)
-[Public Git Repo](https://github.com/skummell/monster-silhouette)
-[Source Code Docs](https://skummell.github.io/monster-silhouette/)
-[0.1.0 Beta Release Notes](https://github.com/skummell/monster-silhouette/releases/tag/v0.1.0-beta)
-[Latest Beta Player Guide - Public Copy](https://skummell.github.io/monster-silhouette/beta/BETA-GUIDE/)
-[Current Beta Player Guide - Public Copy](https://skummell.github.io/monster-silhouette/beta/BETA-GUIDE-0.1.0/) (If guide is deprecated)
+- [Itch.io Page](https://skummell.itch.io/monster-silhouette)
+- [Public Git Repo](https://github.com/skummell/monster-silhouette)
+- [Source Code Docs](https://skummell.github.io/monster-silhouette/)
+- [0.1.0 Beta Release Notes](https://github.com/skummell/monster-silhouette/releases/tag/v0.1.0-beta)
+- [Latest Beta Player Guide - Public Copy](https://skummell.github.io/monster-silhouette/beta/BETA-GUIDE/)
+- [Current Beta Player Guide - Public Copy](https://skummell.github.io/monster-silhouette/beta/BETA-GUIDE-0.1.0/) (If guide is deprecated)
 
 ## Game Info Guide 
 
@@ -298,6 +299,7 @@ Bed lets you sleep early. The hint never changes or points at the wrong next ste
 ### Rollback / Rollforward 
 
 **How to test:**
+
 - **Scroll up** — rollback
 - **Scroll down** — roll forward
 - **Back button** (quick menu) — rollback
@@ -350,7 +352,6 @@ Bed lets you sleep early. The hint never changes or points at the wrong next ste
 - More script / narrative content (expansion of Day 1, Day 2+)
 - Larger library of sprites / assets (character / props)
 - Endings 
-- In web version the input screen is not customized. This is an engine limitation. 
 
 **Save compatibility:** Saves are not guaranteed to work across beta builds. When a new beta is released, start a fresh save.
 ## Developer Mode & Testing Tools 
@@ -471,6 +472,7 @@ Both are snapshots taken at the moment you open them. If values have changed sin
 **What it is:** A list of the game's variables and their current values, sorted alphabetically, one per line in `name = value` form.
 
 **What it shows:**
+
 - Every variable that has been changed at least once since the game started — the variables that actually hold state. In this build that includes variables all variables with the `ms.` prefix.
 - Values in Python form: 
 	- `True`/`False` for booleans, numbers as numbers, strings in quotes, lists/dicts in `[...]`/`{...}` notation. 
@@ -495,6 +497,7 @@ You can check all variable current values through console by entering the variab
 **What it is:** The same kind of list, but for `persistent` data — values that are not tied to a save slot. Persistent data survives across saves, new games, and restarts.
 
 **What it shows:**
+
 - Fields on the `persistent` object, one per line in `name = value` form, sorted alphabetically.
 - Underscore-prefixed fields (Ren'Py's own bookkeeping — seen text, preferences, etc.) are hidden, same as the Variable Viewer.
 - No deleted-entry tracking, so there is no Hide/Show deleted button.
